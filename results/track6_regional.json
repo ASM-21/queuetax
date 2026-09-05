@@ -1,0 +1,217 @@
+{
+  "table": [
+    {
+      "region": "NYISO",
+      "n_groups": 314,
+      "p_withdraw": 0.821917808219178,
+      "timing_borrowed": true,
+      "mean_group_size": 4.493630573248407,
+      "mean_survivor_mw_share": 0.1781224615229047,
+      "stranded_share_of_initial": 0.6905293508329113,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.2347221918667795,
+      "median_inflation_restudy": 1.3660095463726614,
+      "weighted_inflation_follows_upgrade": 2.2352833958045477,
+      "median_inflation_follows_upgrade": 2.7347727218389055
+    },
+    {
+      "region": "CAISO",
+      "n_groups": 323,
+      "p_withdraw": 0.8577154308617234,
+      "timing_borrowed": false,
+      "mean_group_size": 6.848297213622291,
+      "mean_survivor_mw_share": 0.14253500938645947,
+      "stranded_share_of_initial": 0.6794466484468089,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.2183613585571946,
+      "median_inflation_restudy": 1.277696318609885,
+      "weighted_inflation_follows_upgrade": 2.2112048335698624,
+      "median_inflation_follows_upgrade": 2.797973613752339
+    },
+    {
+      "region": "West",
+      "n_groups": 1269,
+      "p_withdraw": 0.8104660244727936,
+      "timing_borrowed": true,
+      "mean_group_size": 4.38849487785658,
+      "mean_survivor_mw_share": 0.18987595351272019,
+      "stranded_share_of_initial": 0.6731451305834125,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1989153649384645,
+      "median_inflation_restudy": 1.2996778680316219,
+      "weighted_inflation_follows_upgrade": 2.082959608159954,
+      "median_inflation_follows_upgrade": 2.45185064693381
+    },
+    {
+      "region": "MISO",
+      "n_groups": 680,
+      "p_withdraw": 0.8456057007125891,
+      "timing_borrowed": false,
+      "mean_group_size": 3.0661764705882355,
+      "mean_survivor_mw_share": 0.1541633914885437,
+      "stranded_share_of_initial": 0.74833913341835,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1731218747458303,
+      "median_inflation_restudy": 1.177326088032412,
+      "weighted_inflation_follows_upgrade": 1.955783720976396,
+      "median_inflation_follows_upgrade": 2.0420961718020543
+    },
+    {
+      "region": "Southeast",
+      "n_groups": 651,
+      "p_withdraw": 0.8638018936635106,
+      "timing_borrowed": true,
+      "mean_group_size": 3.294930875576037,
+      "mean_survivor_mw_share": 0.1351484294379425,
+      "stranded_share_of_initial": 0.7563919730688274,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1676067798286862,
+      "median_inflation_restudy": 1.173137343402304,
+      "weighted_inflation_follows_upgrade": 1.907287093336573,
+      "median_inflation_follows_upgrade": 1.933823503225143
+    },
+    {
+      "region": "PJM",
+      "n_groups": 1498,
+      "p_withdraw": 0.7372415598010992,
+      "timing_borrowed": false,
+      "mean_group_size": 3.932576769025367,
+      "mean_survivor_mw_share": 0.2627823303821009,
+      "stranded_share_of_initial": 0.6063063204600062,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1596543811458815,
+      "median_inflation_restudy": 1.3844069861104513,
+      "weighted_inflation_follows_upgrade": 1.8283308175843274,
+      "median_inflation_follows_upgrade": 2.6726046976167517
+    },
+    {
+      "region": "SPP",
+      "n_groups": 462,
+      "p_withdraw": 0.8059479553903346,
+      "timing_borrowed": true,
+      "mean_group_size": 2.898268398268398,
+      "mean_survivor_mw_share": 0.19375545248677478,
+      "stranded_share_of_initial": 0.6661190497612868,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.124108024233904,
+      "median_inflation_restudy": 1.1414154931986158,
+      "weighted_inflation_follows_upgrade": 1.6932327323527523,
+      "median_inflation_follows_upgrade": 1.8179958276677337
+    },
+    {
+      "region": "ISO-NE",
+      "n_groups": 231,
+      "p_withdraw": 0.69009009009009,
+      "timing_borrowed": false,
+      "mean_group_size": 3.9047619047619047,
+      "mean_survivor_mw_share": 0.3105548337360201,
+      "stranded_share_of_initial": 0.4812601805921519,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1210768295614073,
+      "median_inflation_restudy": 1.3337978254661096,
+      "weighted_inflation_follows_upgrade": 1.5896410781413641,
+      "median_inflation_follows_upgrade": 2.385003930846297
+    },
+    {
+      "region": "ERCOT",
+      "n_groups": 478,
+      "p_withdraw": 0.5892116182572614,
+      "timing_borrowed": false,
+      "mean_group_size": 3.8786610878661087,
+      "mean_survivor_mw_share": 0.410700104837086,
+      "stranded_share_of_initial": 0.4464423937083706,
+      "weighted_inflation_sunk_stays": 1.0,
+      "median_inflation_sunk_stays": 1.0,
+      "weighted_inflation_restudy": 1.1204078289886867,
+      "median_inflation_restudy": 1.2235520130231872,
+      "weighted_inflation_follows_upgrade": 1.5774896523584774,
+      "median_inflation_follows_upgrade": 2.032752823386904
+    }
+  ],
+  "generality": {
+    "treatment": "follows_upgrade",
+    "n_regions": 9,
+    "n_regions_measured_timing": 5,
+    "min_region": "ERCOT",
+    "min_inflation": 1.5774896523584774,
+    "max_region": "NYISO",
+    "max_inflation": 2.2352833958045477,
+    "spread_ratio": 1.4169876756165178,
+    "median_inflation": 1.907287093336573,
+    "all_regions_above_one": true,
+    "all_regions_above_1_5": true,
+    "pjm_inflation": 1.8283308175843274,
+    "pjm_rank_of_n": [
+      6,
+      9
+    ],
+    "measured_timing_range": [
+      1.5774896523584774,
+      2.2112048335698624
+    ],
+    "pearson_r_with_withdrawal_rate": 0.7430053345267966,
+    "pearson_p": 0.021800706835680295,
+    "spearman_rho_with_withdrawal_rate": 0.7333333333333334,
+    "spearman_p": 0.024554150071469705
+  },
+  "generality_restudy": {
+    "treatment": "restudy",
+    "n_regions": 9,
+    "n_regions_measured_timing": 5,
+    "min_region": "ERCOT",
+    "min_inflation": 1.1204078289886867,
+    "max_region": "NYISO",
+    "max_inflation": 1.2347221918667795,
+    "spread_ratio": 1.1020292432098375,
+    "median_inflation": 1.1676067798286862,
+    "all_regions_above_one": true,
+    "all_regions_above_1_5": false,
+    "pjm_inflation": 1.1596543811458815,
+    "pjm_rank_of_n": [
+      6,
+      9
+    ],
+    "measured_timing_range": [
+      1.1204078289886867,
+      1.2183613585571946
+    ],
+    "pearson_r_with_withdrawal_rate": 0.6582078376109748,
+    "pearson_p": 0.05393264959107677,
+    "spearman_rho_with_withdrawal_rate": 0.7333333333333334,
+    "spearman_p": 0.024554150071469705
+  },
+  "structural_predictors": {
+    "p_withdraw": {
+      "pearson_r": 0.7430053345267966,
+      "p_value": 0.021800706835680295
+    },
+    "mean_group_size": {
+      "pearson_r": 0.5853525983844657,
+      "p_value": 0.09773809646926611
+    },
+    "mean_survivor_mw_share": {
+      "pearson_r": -0.7415409488087082,
+      "p_value": 0.02220377319083983
+    },
+    "two_variable_fit": {
+      "intercept": 0.07618688866489788,
+      "coef_p_withdraw": 1.807282336271682,
+      "coef_mean_group_size": 0.10093222381618853,
+      "r_squared": 0.7741900831755468
+    }
+  },
+  "regions_with_borrowed_timing": [
+    "NYISO",
+    "West",
+    "Southeast",
+    "SPP"
+  ]
+}

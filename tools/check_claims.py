@@ -1,0 +1,232 @@
+"""Pair every number quoted in the prose with the result file that produces it.
+
+Exits non-zero if a documented figure has drifted from what the pipeline
+actually computed, if a required caveat has been deleted, or if a universal
+phrasing has appeared outside the places entitled to use one.
+
+    python tools/check_claims.py            # check README.md and FINDINGS.md
+    python tools/check_claims.py --list     # print every claim and its value
+
+Why this exists: in carbon-signal-atlas a retracted claim lived only in README
+prose, so nothing failed when it stopped being true. A claim that is not
+checked by something that can fail is not a claim, it is a habit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+DOCS = ("README.md", "FINDINGS.md", "FALSIFICATION.md")
+
+
+def _load(name: str) -> dict:
+    path = RESULTS / f"{name}.json"
+    if not path.exists():
+        raise SystemExit(
+            f"missing {path.relative_to(ROOT)}; run python -m queuetax.run_all first"
+        )
+    return json.loads(path.read_text())
+
+
+@dataclass
+class Claim:
+    """One quoted figure, the text that must contain it, and how to recompute it."""
+
+    key: str
+    pattern: str
+    value: Callable[[], float]
+    fmt: Callable[[float], str]
+    tolerance: float = 0.0
+
+    def check(self, text: str) -> tuple[bool, str]:
+        found = re.findall(self.pattern, text)
+        if not found:
+            return False, f"claim text not found in the docs: /{self.pattern}/"
+        expected = self.value()
+        for raw in found:
+            quoted = float(str(raw).replace(",", "").replace("%", "").replace("x", ""))
+            if abs(quoted - expected) > self.tolerance:
+                return (
+                    False,
+                    f"quoted {quoted} but results say {self.fmt(expected)} "
+                    f"(tolerance {self.tolerance})",
+                )
+        return True, f"ok ({len(found)} mention(s), value {self.fmt(expected)})"
+
+
+def build_claims() -> list[Claim]:
+    t0 = _load("track0_data")
+    t1 = _load("track1_cluster_vs_serial")
+    t2 = _load("track2_cascade")
+    t3 = _load("track3_readiness")
+    t4 = _load("track4_technology")
+    t5 = _load("track5_cost_hazard")
+    t6 = _load("track6_regional")
+    t7 = _load("track7_independent")
+    t8 = _load("track8_falsification")
+
+    pct = lambda v: f"{v:.1f}%"  # noqa: E731
+    mult = lambda v: f"{v:.2f}x"  # noqa: E731
+    plain = lambda v: f"{v:g}"  # noqa: E731
+
+    def d(*path, source):
+        node = source
+        for key in path:
+            node = node[key]
+        return float(node)
+
+    return [
+        Claim("population", r"([\d,]+) interconnection requests",
+              lambda: d("n_requests", source=t0), plain),
+        Claim("loci", r"([\d,]+) study areas",
+              lambda: d("n_loci", source=t0), plain),
+        Claim("real_cluster_share", r"([\d.]+)% of requests carry a published cluster label",
+              lambda: d("share_with_real_cluster_label", source=t0) * 100, pct, 0.05),
+        Claim("dated_share", r"only ([\d.]+)% of withdrawn projects report a withdrawal date",
+              lambda: d("dated_subsample_bias", "dated_share", source=t0) * 100, pct, 0.05),
+        Claim("t1_pays_less", r"([\d.]+)% of projects are assigned less",
+              lambda: d("paired_test_postage_stamp", "share_pays_less_under_cluster",
+                        source=t1) * 100, pct, 0.05),
+        Claim("t1_pays_more", r"([\d.]+)% are assigned more",
+              lambda: d("paired_test_postage_stamp", "share_pays_more_under_cluster",
+                        source=t1) * 100, pct, 0.05),
+        Claim("t1_saving", r"cuts total upgrade spend by ([\d.]+)%",
+              lambda: d("system_totals", "cluster_saving_share", source=t1) * 100, pct, 0.05),
+        Claim("t1_saving_linear", r"falls to ([\d.]+)% on a linear cost curve",
+              lambda: [r for r in t8["attacks"]["d_no_scale_economies"]["table"]
+                       if r["exponent"] == 1.0][0]["cluster_saving_share"] * 100, pct, 0.1),
+        Claim("t2_committed", r"pay ([\d.]+)x their original assignment",
+              lambda: d("headline", "weighted_inflation_follows_upgrade", source=t2),
+              mult, 0.01),
+        Claim("t2_restudy", r"([\d.]+)x if the upgrade is re-scoped",
+              lambda: d("headline", "weighted_inflation_restudy", source=t2), mult, 0.01),
+        Claim("t2_stranded", r"([\d.]+)% of scoped upgrade cost is stranded",
+              lambda: d("headline", "stranded_share_of_initial", source=t2) * 100, pct, 0.05),
+        Claim("t2_depth", r"([\d.]+)x in groups of twenty or more",
+              lambda: [r for r in t2["by_queue_depth"] if r["depth"] == "20+"][0][
+                  "weighted_inflation"], mult, 0.01),
+        Claim("t3_auc", r"AUC of ([\d.]+) on a later cohort",
+              lambda: d("readiness_fit", "auc_out_of_sample", source=t3), plain, 0.01),
+        Claim("t3_waste", r"([\d.]+) percentage points of early study capacity",
+              lambda: abs(d("real_signal", "waste_change_share_points", source=t3)) * 100,
+              pct, 0.05),
+        Claim("t3_null", r"the null signal moves it ([\d.]+) points",
+              lambda: abs(d("noise_signal", "waste_change_share_points", source=t3)) * 100,
+              pct, 0.05),
+        Claim("t4_spread", r"spread of \$([\d.]+)/kW across technologies",
+              lambda: d("regime_interaction_test", "spread_usd_per_kw", source=t4), plain, 0.5),
+        Claim("t5_negative_control", r"hazard ratio of ([\d.]+) per doubling",
+              lambda: d("negative_control", "cost_hazard_ratio_per_doubling", source=t5),
+              plain, 0.01),
+        Claim("t5_implied", r"odds ratio of ([\d.]+) per doubling of assigned cost",
+              lambda: d("implied_coupling", "implied_odds_ratio_per_doubling", source=t5),
+              plain, 0.01),
+        Claim("t6_min", r"ranges from ([\d.]+)x",
+              lambda: d("generality", "min_inflation", source=t6), mult, 0.01),
+        Claim("t6_max", r"to ([\d.]+)x across the nine regions",
+              lambda: d("generality", "max_inflation", source=t6), mult, 0.01),
+        Claim("t6_corr", r"correlates with the regional withdrawal rate at r = ([\d.]+)",
+              lambda: d("generality", "pearson_r_with_withdrawal_rate", source=t6),
+              plain, 0.01),
+        Claim("t7_gap", r"agree to within ([\d.]+)%",
+              lambda: max(g["relative_gap"] for g in t7["gaps"].values()) * 100, pct, 0.05),
+        Claim("t8_survived", r"([\d]+) of six attacks",
+              lambda: float(t8["n_survived"]), plain),
+    ]
+
+
+#: Caveats that must survive editing. Deleting one breaks the build.
+REQUIRED_CAVEATS = [
+    ("costs in this repo are modeled", "the substitution notice must stay in the README"),
+    ("no technology term", "track 4 depends on the cost model being technology-blind"),
+    ("cannot be used to explain cost escalation",
+     "the failed held-out calibration check must stay stated"),
+    ("dollar-weighted", "the headline statistic must be named wherever it is quoted"),
+    ("synthetic policy counterfactual", "track 3 must stay labelled as a simulation"),
+]
+
+#: Phrasings that overstate what a nine-region, one-country, modeled-cost study
+#: can support. Allowed only inside a blockquote that scopes them.
+FORBIDDEN_PHRASES = [
+    "proves",
+    "in every grid",
+    "always pays",
+    "universal",
+    "any interconnection queue",
+]
+
+
+def _flatten(text: str) -> str:
+    """Collapse whitespace so a claim survives the prose being re-wrapped.
+
+    Without this, adding a word to a paragraph moves a line break into the
+    middle of a claim and the guard reports a missing claim rather than a
+    changed number, which trains people to ignore it.
+    """
+    return re.sub(r"\s+", " ", text)
+
+
+def check_docs(texts: dict[str, str], verbose: bool = False) -> list[str]:
+    failures: list[str] = []
+    joined = _flatten("\n".join(texts.values()))
+
+    for claim in build_claims():
+        ok, message = claim.check(joined)
+        if verbose or not ok:
+            print(f"[{'ok ' if ok else 'FAIL'}] {claim.key}: {message}")
+        if not ok:
+            failures.append(f"{claim.key}: {message}")
+
+    for phrase, why in REQUIRED_CAVEATS:
+        if phrase.lower() not in joined.lower():
+            failures.append(f"missing required caveat {phrase!r}: {why}")
+            print(f"[FAIL] caveat {phrase!r} missing: {why}")
+        elif verbose:
+            print(f"[ok ] caveat present: {phrase!r}")
+
+    for name, text in texts.items():
+        for line in text.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(">") or stripped.startswith("#"):
+                continue  # scoped blockquotes and headings are exempt
+            for phrase in FORBIDDEN_PHRASES:
+                if re.search(rf"\b{re.escape(phrase)}\b", stripped, flags=re.I):
+                    failures.append(f"{name}: overclaiming phrase {phrase!r} in: {stripped[:90]}")
+                    print(f"[FAIL] {name}: overclaiming phrase {phrase!r}")
+    return failures
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Verify documented claims against results/")
+    ap.add_argument("--list", action="store_true", help="print every claim checked")
+    ap.add_argument("--docs", nargs="*", default=None, help="documents to check")
+    args = ap.parse_args(argv)
+
+    names = args.docs or DOCS
+    texts = {}
+    for name in names:
+        path = ROOT / name
+        if not path.exists():
+            print(f"[FAIL] {name} not found")
+            return 1
+        texts[name] = path.read_text()
+
+    failures = check_docs(texts, verbose=args.list)
+    n_claims = len(build_claims())
+    if failures:
+        print(f"\n{len(failures)} problem(s) across {n_claims} checked claims")
+        return 1
+    print(f"\nall {n_claims} claims and {len(REQUIRED_CAVEATS)} caveats verified")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

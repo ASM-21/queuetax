@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "QueueTax: interconnection cost allocation and the withdrawal cascade"
+message: "If you use this software or its findings, please cite it, and cite Berkeley Lab for the underlying queue data."
+type: software
+authors:
+  - given-names: Andrew
+    affiliation: "Independent research"
+version: 0.1.0
+date-released: "2026-09-05"
+license: MIT
+keywords:
+  - interconnection queue
+  - cost allocation
+  - FERC Order 2023
+  - network upgrades
+  - power systems
+abstract: >-
+  QueueTax measures how interconnection network upgrade cost is redistributed
+  across a real queue population under different study methodologies and
+  cost-causation rules, and quantifies how much of a withdrawn project's
+  assigned cost lands on the projects still waiting behind it. The queue
+  population, capacities, technologies, locations, cluster labels, statuses and
+  withdrawal timing are real, from Berkeley Lab's "Queued Up" dataset. The
+  dollar figures are modeled, because project-level interconnection cost data
+  was not reachable from the build environment.
+references:
+  - type: dataset
+    title: "Queued Up: Characteristics of Power Plants Seeking Transmission Interconnection"
+    authors:
+      - name: "Lawrence Berkeley National Laboratory"
+    url: "https://emp.lbl.gov/queues"
+    year: 2025

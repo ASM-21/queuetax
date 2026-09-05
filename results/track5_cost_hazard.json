@@ -1,0 +1,67 @@
+{
+  "regions_with_reported_timing": [
+    "CAISO",
+    "ERCOT",
+    "ISO-NE",
+    "MISO",
+    "PJM"
+  ],
+  "cox_real_covariates": {
+    "n": 17274,
+    "n_events": 8244,
+    "concordance": 0.6236975249096447,
+    "hazard_ratios": {
+      "log_mw": 0.9530985706493919,
+      "cohort": 0.9803336620733346,
+      "technology_Gas": 0.9422673101548912,
+      "technology_Offshore Wind": 1.2832408452669681,
+      "technology_Other": 0.9287188121564306,
+      "technology_Solar": 1.1350775375833746,
+      "technology_Solar+Battery": 0.7887491251935916,
+      "technology_Wind": 0.9987388943992725,
+      "region_ERCOT": 0.3106383277789238,
+      "region_ISO-NE": 0.6591181725977858,
+      "region_MISO": 0.5367491467303717,
+      "region_PJM": 0.7794848269792968
+    },
+    "p_values": {
+      "log_mw": 1.9228551962432392e-10,
+      "cohort": 5.029779436904316e-15,
+      "technology_Gas": 0.24366990499212499,
+      "technology_Offshore Wind": 0.02553109179055283,
+      "technology_Other": 0.16095411702250495,
+      "technology_Solar": 0.0001260942926179021,
+      "technology_Solar+Battery": 1.705697654440455e-06,
+      "technology_Wind": 0.9788154429152853,
+      "region_ERCOT": 4.5454378961760716e-98,
+      "region_ISO-NE": 1.4955420247841286e-17,
+      "region_MISO": 8.311583181065807e-47,
+      "region_PJM": 1.2657098951510426e-15
+    }
+  },
+  "negative_control": {
+    "cost_hazard_ratio_per_doubling": 0.9941444274562636,
+    "ci": [
+      0.9871871097571453,
+      1.0011507776732178
+    ],
+    "p_value": 0.10121587378250517,
+    "ci_covers_one": true,
+    "within_tolerance": true,
+    "passes": true,
+    "tolerance": 0.05,
+    "concordance": 0.6234761460129448
+  },
+  "implied_coupling": {
+    "target_ratio_withdrawn_over_complete": 7.929577464788732,
+    "ratio_with_zero_coupling": 1.17541438009784,
+    "share_of_gap_from_exposure_alone": 0.025313863794607,
+    "implied_beta_log_odds_per_doubling": 0.5272450191938816,
+    "implied_odds_ratio_per_doubling": 1.6942582241801956,
+    "achieved_ratio": 7.929205442228238,
+    "solved": true,
+    "base_withdrawal_rate": 0.49345837675118676,
+    "is_simulated_branch": true
+  },
+  "cost_input_is_simulated": true
+}

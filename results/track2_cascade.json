@@ -1,0 +1,108 @@
+{
+  "config": {
+    "n_draws": 200,
+    "scope_day": 547.0,
+    "rule": "postage_stamp",
+    "probability_basis": "resolved"
+  },
+  "headline": {
+    "n_groups": 5906,
+    "n_projects_in_groups": 23408,
+    "mean_group_size": 3.9634270233660684,
+    "mean_survivor_mw_share": 0.2179055784626474,
+    "initial_survivor_usd_total": 146512035617.84082,
+    "weighted_inflation_sunk_stays": 1.0,
+    "median_group_inflation_sunk_stays": 1.0,
+    "p90_group_inflation_sunk_stays": 1.0,
+    "mean_of_ratios_sunk_stays": 1.0,
+    "weighted_inflation_restudy": 1.17110284744535,
+    "median_group_inflation_restudy": 1.2537084704337156,
+    "p90_group_inflation_restudy": 1.8342399925264168,
+    "mean_of_ratios_restudy": 1.5571268724531035,
+    "weighted_inflation_follows_upgrade": 1.9114093827961507,
+    "median_group_inflation_follows_upgrade": 2.2337950401238333,
+    "p90_group_inflation_follows_upgrade": 6.758153871482202,
+    "mean_of_ratios_follows_upgrade": 6.58223226905147,
+    "stranded_usd_total": 273638029485.687,
+    "stranded_share_of_initial": 0.6512864145772791
+  },
+  "by_queue_depth": [
+    {
+      "depth": "2",
+      "n_groups": 2471,
+      "weighted_inflation": 1.3612715775807538,
+      "median_inflation": 1.557142857142857,
+      "mean_survivor_share": 0.21360189467595936
+    },
+    {
+      "depth": "3-4",
+      "n_groups": 2026,
+      "weighted_inflation": 1.7296507202334368,
+      "median_inflation": 2.3460687864441683,
+      "mean_survivor_share": 0.2202788891283545
+    },
+    {
+      "depth": "5-9",
+      "n_groups": 1084,
+      "weighted_inflation": 2.2280776343050523,
+      "median_inflation": 3.6227616437475643,
+      "mean_survivor_share": 0.22529119744517903
+    },
+    {
+      "depth": "10-19",
+      "n_groups": 270,
+      "weighted_inflation": 2.6054337977301962,
+      "median_inflation": 4.878052688139978,
+      "mean_survivor_share": 0.2184653723158431
+    },
+    {
+      "depth": "20+",
+      "n_groups": 55,
+      "weighted_inflation": 3.0177877715527033,
+      "median_inflation": 5.061023563415801,
+      "mean_survivor_share": 0.17552230411276543
+    }
+  ],
+  "by_survivor_share": [
+    {
+      "survivor_mw_share_bin": "[0.0, 0.15)",
+      "bin_mid": 0.075,
+      "n_groups": 1100,
+      "weighted_inflation": 2.1005197481287925,
+      "median_inflation": 2.140305029608087,
+      "mean_size": 4.152727272727272
+    },
+    {
+      "survivor_mw_share_bin": "[0.15, 0.25)",
+      "bin_mid": 0.2,
+      "n_groups": 2984,
+      "weighted_inflation": 1.9928123198243262,
+      "median_inflation": 2.2165068788304394,
+      "mean_size": 3.8579088471849867
+    },
+    {
+      "survivor_mw_share_bin": "[0.25, 0.35)",
+      "bin_mid": 0.3,
+      "n_groups": 1338,
+      "weighted_inflation": 1.7894078878140727,
+      "median_inflation": 2.5920055960181285,
+      "mean_size": 4.0807174887892375
+    },
+    {
+      "survivor_mw_share_bin": "[0.35, 0.45)",
+      "bin_mid": 0.4,
+      "n_groups": 460,
+      "weighted_inflation": 1.5900536118868687,
+      "median_inflation": 2.036952564765648,
+      "mean_size": 3.9260869565217393
+    },
+    {
+      "survivor_mw_share_bin": "[0.45, 0.6)",
+      "bin_mid": 0.525,
+      "n_groups": 24,
+      "weighted_inflation": 1.3848810426507894,
+      "median_inflation": 1.6866304837027042,
+      "mean_size": 2.5833333333333335
+    }
+  ]
+}

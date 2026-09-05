@@ -1,0 +1,193 @@
+"""Run every track and write results/ and figures/.
+
+    python -m queuetax.run_all            # everything
+    python -m queuetax.run_all --tracks 1 2 6
+    python -m queuetax.run_all --quick    # fewer Monte Carlo draws, for CI
+
+Each track writes results/trackN_*.json. tools/check_claims.py reads those
+files and refuses to pass if the prose in README.md or FINDINGS.md has drifted
+from them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .shared import costgen, plotting
+from .shared.data import queue_frame
+from .tracks import track1_cluster_vs_serial as t1
+from .tracks import track2_cascade as t2
+from .tracks import track3_readiness as t3
+from .tracks import track4_technology as t4
+from .tracks import track5_cost_hazard as t5
+from .tracks import track6_regional as t6
+from .tracks import track7_independent as t7
+from .tracks import track8_falsification as t8
+
+RESULTS = Path(__file__).resolve().parents[1] / "results"
+
+
+def _write(name: str, payload: dict) -> Path:
+    RESULTS.mkdir(exist_ok=True)
+    path = RESULTS / name
+    path.write_text(json.dumps(payload, indent=2, default=_json_default))
+    return path
+
+
+def _json_default(obj):
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating,)):
+        return float(obj)
+    if isinstance(obj, (np.bool_,)):
+        return bool(obj)
+    if isinstance(obj, pd.Timestamp):
+        return obj.isoformat()
+    raise TypeError(f"not JSON serializable: {type(obj)}")
+
+
+def run_track0(df: pd.DataFrame) -> dict:
+    """Dataset provenance and the two ingest traps, recorded as numbers."""
+    from .shared import hazard, ingest
+
+    payload = {
+        "n_requests": int(len(df)),
+        "n_loci": int(df["locus"].nunique()),
+        "n_regions": int(df["region"].nunique()),
+        "q_year_range": [int(df["q_year"].min()), int(df["q_year"].max())],
+        "total_gw": float(df["mw"].sum() / 1000.0),
+        "outcome_shares": df["outcome"].value_counts(normalize=True).round(4).to_dict(),
+        "mature_cohort_rates": ingest.cohort_outcome_rates(df).round(4).to_dict(),
+        "withdrawal_probability_resolved_mature": hazard.withdrawal_probability(df),
+        "withdrawal_probability_by_region": {
+            k: float(v) for k, v in hazard.withdrawal_probability(df, by=["region"]).items()
+        },
+        "dated_subsample_bias": hazard.dated_subsample_bias(df),
+        "share_with_real_cluster_label": float(df["real_cluster_key"].notna().mean()),
+        "technology_shares": df["technology"].value_counts(normalize=True).round(4).to_dict(),
+    }
+    return payload
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="Run the QueueTax pipeline")
+    ap.add_argument("--tracks", nargs="*", default=None, help="subset, e.g. --tracks 1 2 8")
+    ap.add_argument("--quick", action="store_true", help="fewer draws, for CI")
+    args = ap.parse_args(argv)
+
+    draws = 40 if args.quick else 200
+    want = set(args.tracks) if args.tracks else {str(i) for i in range(9)}
+    params = costgen.DEFAULT_PARAMS
+    t_start = time.time()
+
+    df = queue_frame(params)
+    print(f"loaded {len(df):,} interconnection requests")
+
+    if "0" in want:
+        _write("track0_data.json", run_track0(df))
+        print("track 0 (provenance) written")
+
+    if "1" in want:
+        t0 = time.time()
+        paired = t1.paired_frame(df, params=params)
+        payload = {
+            "paired_test_postage_stamp": t1.paired_test(paired),
+            "system_totals": t1.system_totals(paired),
+            "distribution_shift": t1.distribution_shift(paired).to_dict("records"),
+            "by_rule": t1.rule_comparison(df, params=params).to_dict("records"),
+            "real_cluster_check": t1.real_cluster_check(df, params=params),
+        }
+        _write("track1_cluster_vs_serial.json", payload)
+        plotting.fig_track1_distribution(paired)
+        print(f"track 1 done in {time.time() - t0:.0f}s")
+
+    groups = None
+    if {"2", "6"} & want:
+        cfg = t2.CascadeConfig(n_draws=draws)
+        t0 = time.time()
+        groups = t2.simulate(df, cfg, params)
+        print(f"cascade simulated over {len(groups):,} study groups in {time.time() - t0:.0f}s")
+
+    if "2" in want:
+        by_surv = t2.by_withdrawal_rate(groups)
+        by_depth = t2.by_queue_depth(groups)
+        payload = {
+            "config": {
+                "n_draws": draws,
+                "scope_day": t2.CascadeConfig().scope_day,
+                "rule": t2.CascadeConfig().rule,
+                "probability_basis": t2.CascadeConfig().probability_basis,
+            },
+            "headline": t2.headline(groups),
+            "by_queue_depth": by_depth.to_dict("records"),
+            "by_survivor_share": by_surv.to_dict("records"),
+        }
+        _write("track2_cascade.json", payload)
+        plotting.fig_track2_cascade(by_surv, by_depth)
+        print("track 2 done")
+
+    if "3" in want:
+        t0 = time.time()
+        payload = t3.run(df, n_draws=10 if args.quick else 40)
+        _write("track3_readiness.json", payload)
+        plotting.fig_track3_readiness(payload)
+        print(f"track 3 done in {time.time() - t0:.0f}s")
+
+    if "4" in want:
+        t0 = time.time()
+        payload = t4.run(df, params=params)
+        _write("track4_technology.json", payload)
+        plotting.fig_track4_technology(
+            pd.DataFrame(payload["regime_interaction_test"]["by_technology"])
+        )
+        print(f"track 4 done in {time.time() - t0:.0f}s")
+
+    if "5" in want:
+        t0 = time.time()
+        payload = t5.run(df, params=params)
+        _write("track5_cost_hazard.json", payload)
+        plotting.fig_track5_hazard(payload["cox_real_covariates"])
+        print(f"track 5 done in {time.time() - t0:.0f}s")
+
+    if "6" in want:
+        table = t2.by_region(groups)
+        payload = {
+            "table": table.to_dict("records"),
+            "generality": t6.generality(table),
+            "generality_restudy": t6.generality(table, treatment="restudy"),
+            "structural_predictors": t6.structural_predictors(table),
+            "regions_with_borrowed_timing": table.loc[
+                table["timing_borrowed"], "region"
+            ].tolist(),
+        }
+        _write("track6_regional.json", payload)
+        plotting.fig_track6_regional(table)
+        print("track 6 done")
+
+    if "7" in want:
+        t0 = time.time()
+        cfg = t7.LedgerConfig(n_draws=30 if args.quick else 60)
+        payload = t7.compare_with_track2(df, cfg, params)
+        _write("track7_independent.json", payload)
+        print(f"track 7 done in {time.time() - t0:.0f}s, agree={payload['agree']}")
+
+    if "8" in want:
+        t0 = time.time()
+        payload = t8.run(df, params=params, n_draws=30 if args.quick else 60)
+        _write("track8_falsification.json", payload)
+        print(
+            f"track 8 done in {time.time() - t0:.0f}s, "
+            f"{payload['n_survived']}/{payload['n_attacks']} claims survived"
+        )
+
+    print(f"total {time.time() - t_start:.0f}s")
+
+
+if __name__ == "__main__":
+    main()

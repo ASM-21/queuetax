@@ -1,0 +1,20 @@
+{
+  "locus_sigma": 1.4999999999999998,
+  "scale_usd": 388594.69806552585,
+  "fixed_usd": 1600000.0,
+  "exponent": 0.7,
+  "headroom_median_mw": 120.0,
+  "fitted": {
+    "median_usd_per_kw": 110.88461980118245,
+    "mean_usd_per_kw": 403.9775732753697
+  },
+  "targets": {
+    "median_usd_per_kw": 110.0,
+    "mean_usd_per_kw": 430.0
+  },
+  "held_out_check": {
+    "early_mean_usd_per_kw": 467.7112219165058,
+    "recent_over_early_mean": 0.863732906856544,
+    "lbnl_reported_rise": 2.0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "attacks": {
+    "a_wider_cluster_window": {
+      "attack": "cluster window doubled to 24 months",
+      "metric": "share of projects paying more under cluster study",
+      "baseline": 0.17003662327270488,
+      "attacked": 0.15744929677161235,
+      "baseline_median_delta_usd": -2123366.5146514224,
+      "attacked_median_delta_usd": -2748275.1243336415,
+      "direction_held": true,
+      "survived": true
+    },
+    "b_wide_socialization": {
+      "attack": "network upgrade cost socialized across the provider's whole queue window",
+      "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+      "baseline": 1.9065369817548263,
+      "attacked": 2.7527491500937136,
+      "baseline_restudy": 1.1709092571442035,
+      "attacked_restudy": 1.0639432374890263,
+      "survived": true,
+      "note": "Wider socialization spreads the same stranded dollars over more payers. It changes who is billed, not whether the bill exists."
+    },
+    "c_swap_cohorts": {
+      "attack": "calibration and evaluation cohorts moved (2014/2015 -> 2012/2013)",
+      "metric": "change in early-cycle capacity wasted on projects that never interconnect",
+      "baseline": -0.06274020193247205,
+      "attacked": -0.05654328478964402,
+      "baseline_auc": 0.6196393587085325,
+      "attacked_auc": 0.6546312882690628,
+      "baseline_null": -0.003550103137552929,
+      "attacked_null": -0.0046723300970873734,
+      "survived": true
+    },
+    "d_no_scale_economies": {
+      "attack": "upgrade cost curve made linear in capacity (exponent 0.7 -> 1.0)",
+      "metric": "cluster study's system-wide saving, and the cascade",
+      "table": [
+        {
+          "exponent": 0.7,
+          "cluster_saving_share": 0.2876565375679823,
+          "share_pays_more_under_cluster": 0.17003662327270488,
+          "cascade_follows_upgrade": 1.9065369817548263,
+          "cascade_restudy": 1.1709092571442035
+        },
+        {
+          "exponent": 0.85,
+          "cluster_saving_share": 0.16949971409215875,
+          "share_pays_more_under_cluster": 0.20195118948696641,
+          "cascade_follows_upgrade": 1.9718808973107405,
+          "cascade_restudy": 1.0731722808407809
+        },
+        {
+          "exponent": 1.0,
+          "cluster_saving_share": 0.027455874611543665,
+          "share_pays_more_under_cluster": 0.34918290093250853,
+          "cascade_follows_upgrade": 2.0345594468154986,
+          "cascade_restudy": 0.9880894530171968
+        }
+      ],
+      "baseline": 0.2876565375679823,
+      "attacked": 0.027455874611543665,
+      "cascade_baseline": 1.9065369817548263,
+      "cascade_attacked": 2.0345594468154986,
+      "survived": true
+    },
+    "e_withdrawal_assumptions": {
+      "attack": "lowest defensible withdrawal rate plus earlier withdrawal timing",
+      "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+      "baseline": 1.9065369817548263,
+      "attacked": 1.4645291894157044,
+      "late_withdrawals": 2.1377992875255565,
+      "survived": true
+    },
+    "f_statistic_choice": {
+      "attack": "summarize the cascade as a mean of per-group ratios",
+      "metric": "reported cost inflation, committed-upgrade rule",
+      "baseline": 1.9065369817548263,
+      "attacked": 6.9478215349195915,
+      "median_group": 2.2121859913694504,
+      "ratio_of_statistics": 3.6442102101395566,
+      "survived": true,
+      "note": "The headline uses the dollar-weighted figure. The mean of ratios is reported here only so the gap between the two is on the record."
+    }
+  },
+  "n_attacks": 6,
+  "n_survived": 6
+}

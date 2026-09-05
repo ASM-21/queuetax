@@ -1,0 +1,61 @@
+{
+  "readiness_fit": {
+    "auc_in_sample": 0.6922080932191716,
+    "auc_out_of_sample": 0.6196393587085325,
+    "n_calibration": 8385,
+    "n_evaluation": 13375,
+    "calibration_through": 2014,
+    "evaluation_from": 2015
+  },
+  "config": {
+    "cycle_days": 365.0,
+    "base_study_days": 540.0,
+    "restudy_penalty_days": 90.0,
+    "spill_share": 0.5,
+    "capacity_ratio": 1.0
+  },
+  "real_signal": {
+    "fcfs_early_cycle_waste_share": 0.7808354141786994,
+    "frfs_early_cycle_waste_share": 0.7184561936814677,
+    "waste_change_share_points": -0.06237922049723157,
+    "fcfs_restudy_days_per_completed": 193.45280258949117,
+    "frfs_restudy_days_per_completed": 161.22002177348259,
+    "restudy_change_days": -32.23278081600857,
+    "fcfs_median_days": 651.1474056123784,
+    "frfs_median_days": 540.0,
+    "median_change_days": -111.14740561237845,
+    "median_change_share": -0.17060081330219018,
+    "p90_change_days": 689.4870705104304,
+    "share_of_draws_improved": 1.0,
+    "n_completed_mean": 3004.025,
+    "n_draws": 40
+  },
+  "noise_signal": {
+    "fcfs_early_cycle_waste_share": 0.7808354141786994,
+    "frfs_early_cycle_waste_share": 0.7757871023775921,
+    "waste_change_share_points": -0.005048311801107372,
+    "fcfs_restudy_days_per_completed": 193.45280258949117,
+    "frfs_restudy_days_per_completed": 196.1489625922228,
+    "restudy_change_days": 2.696160002731652,
+    "fcfs_median_days": 651.1474056123784,
+    "frfs_median_days": 550.7753296211392,
+    "median_change_days": -100.37207599123914,
+    "median_change_share": -0.15399598208140927,
+    "p90_change_days": 1261.5569276154783,
+    "share_of_draws_improved": 1.0,
+    "n_completed_mean": 3004.025,
+    "n_draws": 40
+  },
+  "circularity_check": {
+    "primary_metric": "early_cycle_waste_share",
+    "real_waste_change": -0.06237922049723157,
+    "noise_waste_change": -0.005048311801107372,
+    "real_improvement_days": -111.14740561237845,
+    "noise_improvement_days": -100.37207599123914,
+    "signal_minus_noise_days": -10.775329621139306,
+    "passes": true,
+    "median_metric_is_unreliable": true,
+    "median_metric_note": "Median time-to-interconnect is reported but is NOT the primary metric. Completion time is floored at the study duration, so any reshuffle, including a random one, censors the projects it helps and lets the projects it hurts run long. The null run moves the median almost as much as the real signal does, which is a property of that statistic rather than of the policy.",
+    "note": "The null permutes the READINESS SCORE only. Withdrawal probabilities are identical in both runs, so the null keeps the population and the behaviour and destroys only the ordering information. If the null improves things as much as the real signal, the improvement belongs to the pipeline model rather than to readiness."
+  }
+}

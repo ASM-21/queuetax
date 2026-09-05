@@ -1,0 +1,161 @@
+"""Figures. One house style, no seaborn, no per-figure styling drift."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+FIG_DIR = Path(__file__).resolve().parents[2] / "figures"
+INK = "#1b1b1b"
+ACCENT = "#c0392b"
+SECOND = "#2b6ca3"
+MUTED = "#9aa0a6"
+
+
+def _style(ax, title: str, xlabel: str, ylabel: str) -> None:
+    ax.set_title(title, fontsize=11, color=INK, loc="left")
+    ax.set_xlabel(xlabel, fontsize=9)
+    ax.set_ylabel(ylabel, fontsize=9)
+    ax.tick_params(labelsize=8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.grid(alpha=0.25, linewidth=0.6)
+
+
+def _save(fig, name: str) -> Path:
+    FIG_DIR.mkdir(exist_ok=True)
+    path = FIG_DIR / name
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def fig_track1_distribution(paired: pd.DataFrame) -> Path:
+    """The whole point of track 1: same total-ish, completely different shape."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    bins = np.logspace(0, 4.5, 60)
+    for col, label, color in (
+        ("serial_per_kw", "serial study", ACCENT),
+        ("cluster_per_kw", "cluster study", SECOND),
+    ):
+        v = paired[col]
+        axes[0].hist(v[v > 0], bins=bins, histtype="step", linewidth=1.6, label=label, color=color)
+    axes[0].set_xscale("log")
+    _style(
+        axes[0],
+        "Assigned network upgrade cost per project",
+        "$/kW assigned (log scale)",
+        "projects",
+    )
+    axes[0].legend(fontsize=8, frameon=False)
+
+    delta = paired["delta_usd"] / 1e6
+    trimmed = delta.clip(delta.quantile(0.01), delta.quantile(0.99))
+    axes[1].hist(trimmed, bins=60, color=MUTED, edgecolor="none")
+    axes[1].axvline(0, color=INK, linewidth=1)
+    axes[1].axvline(delta.median(), color=ACCENT, linewidth=1.4, label="median")
+    _style(
+        axes[1],
+        "Within-project change, cluster minus serial (1st-99th pct)",
+        "$ millions",
+        "projects",
+    )
+    axes[1].legend(fontsize=8, frameon=False)
+    return _save(fig, "fig1_track1_cost_distribution.png")
+
+
+def fig_track2_cascade(by_surv: pd.DataFrame, by_depth: pd.DataFrame) -> Path:
+    """Social preview: the cost inflation curve."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    axes[0].plot(
+        by_surv["bin_mid"], by_surv["weighted_inflation"], "o-", color=ACCENT, linewidth=2
+    )
+    axes[0].axhline(1.0, color=INK, linewidth=1, linestyle="--")
+    _style(
+        axes[0],
+        "Survivors pay more the more of their group leaves",
+        "share of group capacity that survives",
+        "cost inflation for survivors (x)",
+    )
+    axes[1].bar(
+        by_depth["depth"], by_depth["weighted_inflation"], color=SECOND, width=0.6
+    )
+    axes[1].axhline(1.0, color=INK, linewidth=1, linestyle="--")
+    _style(
+        axes[1],
+        "and the more projects shared the upgrade",
+        "projects in the study group",
+        "cost inflation for survivors (x)",
+    )
+    return _save(fig, "fig2_track2_cascade.png")
+
+
+def fig_track4_technology(by_tech: pd.DataFrame) -> Path:
+    fig, ax = plt.subplots(figsize=(7, 4))
+    d = by_tech.sort_values("mean_swing_usd_per_kw")
+    colors = [ACCENT if v > 0 else SECOND for v in d["mean_swing_usd_per_kw"]]
+    ax.barh(d["technology"], d["mean_swing_usd_per_kw"], color=colors)
+    ax.axvline(0, color=INK, linewidth=1)
+    _style(
+        ax,
+        "Effect of moving from serial participant funding to cluster postage stamping",
+        "change in assigned cost, $/kW (negative = cheaper under clusters)",
+        "",
+    )
+    return _save(fig, "fig3_track4_technology.png")
+
+
+def fig_track6_regional(table: pd.DataFrame) -> Path:
+    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    d = table.sort_values("weighted_inflation_follows_upgrade")
+    colors = [MUTED if b else ACCENT for b in d["timing_borrowed"]]
+    ax.barh(d["region"], d["weighted_inflation_follows_upgrade"], color=colors)
+    ax.axvline(1.0, color=INK, linewidth=1, linestyle="--")
+    _style(
+        ax,
+        "Cascade by region (grey = withdrawal timing borrowed, not reported)",
+        "cost inflation for survivors (x)",
+        "",
+    )
+    return _save(fig, "fig4_track6_regional.png")
+
+
+def fig_track3_readiness(results: dict) -> Path:
+    fig, ax = plt.subplots(figsize=(7, 4))
+    labels = ["first-come\n(baseline)", "first-ready\n(readiness signal)", "first-ready\n(null signal)"]
+    values = [
+        results["real_signal"]["fcfs_early_cycle_waste_share"],
+        results["real_signal"]["frfs_early_cycle_waste_share"],
+        results["noise_signal"]["frfs_early_cycle_waste_share"],
+    ]
+    ax.bar(labels, values, color=[MUTED, SECOND, ACCENT], width=0.55)
+    for i, v in enumerate(values):
+        ax.text(i, v + 0.005, f"{v:.1%}", ha="center", fontsize=9)
+    _style(
+        ax,
+        "Early study capacity spent on projects that never interconnect",
+        "",
+        "share of admitted projects",
+    )
+    return _save(fig, "fig5_track3_readiness.png")
+
+
+def fig_track5_hazard(cox: dict) -> Path:
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    hr = pd.Series(cox["hazard_ratios"]).sort_values()
+    labels = [k.replace("technology_", "tech: ").replace("region_", "region: ") for k in hr.index]
+    ax.barh(labels, hr.values, color=[ACCENT if v > 1 else SECOND for v in hr.values])
+    ax.axvline(1.0, color=INK, linewidth=1, linestyle="--")
+    _style(
+        ax,
+        "Withdrawal hazard ratios from real queue tenure (no modeled dollars)",
+        "hazard ratio (>1 = withdraws sooner)",
+        "",
+    )
+    return _save(fig, "fig6_track5_hazard.png")

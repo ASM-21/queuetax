@@ -1,0 +1,199 @@
+# Findings
+
+Each finding below states what it rests on, how to reproduce it, and what would
+falsify it. Every dollar figure is modeled (see the substitution notice in
+`queuetax/shared/costgen.py`); every population, capacity, technology, date and
+status is real, from Berkeley Lab's "Queued Up" 2025 release.
+
+Read every multiple as dollar-weighted: total paid by surviving projects over
+total originally assigned to them. Means of per-group ratios run three to four
+times higher and are reported only in FALSIFICATION.md.
+
+---
+
+## F1. Survivors pay 1.91x their original assignment when the upgrade is committed
+
+**Claim.** When study-group members withdraw after an upgrade has been scoped,
+the surviving projects' bill rises to 1.91x what they were first assigned if
+the upgrade proceeds at its original size, and 1.17x if the upgrade is re-scoped
+to what the survivors still need. Under a rule where survivors simply keep their
+original shares, 65.1% of scoped upgrade cost is stranded and falls on whoever
+funds the transmission owner.
+
+**Rests on.** Real withdrawal probability from status on mature cohorts, real
+withdrawal timing where reported, real study-group membership, modeled dollars.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 2` then
+`results/track2_cascade.json`, key `headline.weighted_inflation_follows_upgrade`.
+
+**Falsified by.** Withdrawal timing that puts most departures before upgrades
+are scoped; a scope day materially later than 18 months; evidence that
+transmission providers routinely re-scope rather than build committed upgrades,
+which would make 1.17x the operative number rather than 1.91x.
+
+## F2. The cascade grows with queue depth, from 1.36x to 3.02x
+
+**Claim.** Cost inflation for survivors rises monotonically with the number of
+projects sharing an upgrade: 1.36x in groups of two, 2.23x in groups of five to
+nine, and 3.02x in groups of twenty or more. Sharing an upgrade with more
+projects is not risk pooling; it is exposure.
+
+**Rests on.** Real group sizes; the same simulation as F1.
+
+**Reproduce.** `results/track2_cascade.json`, key `by_queue_depth`.
+
+**Falsified by.** A tariff that caps a survivor's exposure at its original
+share, which is exactly the `sunk_stays` treatment and sets the multiple to 1.0
+by construction.
+
+## F3. Cluster study reassigns cost off 72.5% of projects and onto 17.0%
+
+**Claim.** Studied as clusters rather than serially, 72.5% of projects are
+assigned less and 17.0% are assigned more, with the rest unchanged (Wilcoxon
+signed-rank, p < 0.001, n = 29,076 moved). The change is one of shape: the 25th
+percentile assignment rises from $7.5/kW to $13.1/kW while the 99th percentile
+falls from $4,952/kW to $3,300/kW. Cluster study also cuts total upgrade spend
+by 28.8% and cuts the number of separate upgrades from 25,535 to 11,574.
+
+**Rests on.** Real queue order and locations; the 12-month cluster window, which
+is a modeling choice checked against published cluster labels (they disagree by
+one percentage point).
+
+**Reproduce.** `python -m queuetax.run_all --tracks 1` then
+`results/track1_cluster_vs_serial.json`.
+
+**Falsified by.** A cost curve without economies of scale: the saving falls to
+2.75% on a linear cost curve, so the spend reduction is a claim about scaling,
+not about clustering as such. The redistribution direction survives that attack;
+the saving magnitude does not.
+
+## F4. The cascade appears in all nine regions, and PJM is sixth of nine
+
+**Claim.** Dollar-weighted inflation ranges from 1.58x in ERCOT to 2.24x across
+the nine regions, a spread of 1.42x, with PJM sixth. The regional pattern is
+mostly one variable: it correlates with the regional withdrawal rate at
+r = 0.74 (p = 0.02), and adding mean study-group size brings a two-variable fit
+to R² = 0.92.
+
+**Rests on.** Real per-region withdrawal rates. Four regions (NYISO, SPP, West,
+Southeast) borrow a pooled withdrawal-timing distribution because they report
+essentially no withdrawal dates; they are flagged in the table and figure. The
+five regions with measured timing span 1.58x to 2.21x, so the conclusion does
+not depend on the borrowed four.
+
+**Reproduce.** `results/track6_regional.json`, keys `table` and `generality`.
+
+**Falsified by.** Real withdrawal timing for the borrowed regions that differs
+sharply from the pooled distribution; a region with inflation at or below 1.0.
+
+## F5. A technology-neutral rule is not a technology-neutral outcome
+
+**Claim.** Switching allocation rules inside a cluster changes almost nothing
+(joint F-test on technology, p = 0.37). Switching regimes, from serial
+participant funding to cluster postage stamping, is not neutral: it moves a
+spread of $257/kW across technologies (F = 6.2, p < 0.001, errors clustered by
+locus), worth about $138/kW to solar and $93/kW to solar-plus-storage while
+leaving gas roughly where it was.
+
+**Rests on.** Real technology tags, real siting, real cluster composition. The
+cost model contains no technology term, which is enforced by a permutation test,
+so this gradient is produced by where technologies actually site and who they
+share study groups with.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 4` then
+`results/track4_technology.json`, key `regime_interaction_test`.
+
+**Falsified by.** Real cost data showing that technology-specific upgrade
+footprints dominate siting and clustering effects, which would put the gradient
+in the cost model rather than in the allocation regime.
+
+## F6. Within a saturated locus, cost causation and postage stamping are the same arithmetic
+
+**Claim.** Once a locus has no free headroom, every member of a study group sits
+entirely above the capacity limit, so "pay for the capacity you pushed past the
+limit" and "pay pro rata by capacity" produce identical bills. The rules only
+diverge for the one group that straddles the threshold.
+
+**Rests on.** The structure of the allocation engine, pinned by a unit test
+rather than by a simulation.
+
+**Reproduce.** `pytest tests/test_cost_model.py -k saturated`.
+
+**Falsified by.** Nothing empirical; this is a property of the model. It matters
+because it explains why the within-cluster half of F5 is null, and it predicts
+that tariff fights over cost causation inside a cluster are fights about the
+marginal group, not about the general case.
+
+## F7. A request-time readiness screen removes 6.2 points of wasted study capacity
+
+**Claim.** Public information available at request time (capacity, technology,
+region, cohort) predicts eventual withdrawal with an AUC of 0.62 on a later
+cohort it was not fitted on. Ordering admissions on that signal cuts the share
+of early study capacity spent on projects that never interconnect from 78.1% to
+71.8%, a 6.2 percentage points of early study capacity improvement, and reduces
+restudy delay by 32 days per completed project. A permutation null moves the
+same metric by 0.5 points, so the improvement belongs to the signal rather than
+to the reshuffling.
+
+**Rests on.** A synthetic policy counterfactual: a stated queue-service model,
+not observed post-reform outcomes. Order 2023 made this change in 2023 and the
+outcome data does not exist yet.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 3` then
+`results/track3_readiness.json`.
+
+**Falsified by.** Real readiness signals (site control, deposits) that carry
+much more information than public request-time data, which would make this a
+floor rather than an estimate. Also by post-reform data once cohorts mature.
+
+## F8. Modeled cost does not predict real withdrawal, and the required coupling is large
+
+**Claim.** In a Cox model on real queue tenure, modeled assigned cost carries a
+hazard ratio of 0.99 per doubling (95% CI 0.987 to 1.001). That is the intended
+result: it confirms the cost model carries no outcome information, and it means
+tracks 1, 2, 4 and 6 are not measuring a smuggled assumption. Reproducing
+Berkeley Lab's published eight-fold network cost gap between withdrawn and
+completed PJM projects would require an odds ratio of 1.69 per doubling of
+assigned cost; congestion and exposure alone reproduce only 2.5% of that gap.
+
+**Rests on.** Real tenure and status for the five regions that report withdrawal
+dates. The implied coupling is an inversion of a published aggregate, not a
+measurement, and it is an upper bound to the extent that other things
+(financing, offtake, developer quality) also separate the two groups.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 5` then
+`results/track5_cost_hazard.json`.
+
+**Falsified by.** Project-level cost data, which would replace the inversion
+with a direct estimate. This is the top item on the roadmap.
+
+## F9. Real withdrawal hazard is front-loaded, and half of withdrawals go undated
+
+**Claim.** Withdrawal risk peaks early in queue tenure rather than being spread
+evenly across it, and only 50.8% of withdrawn projects report a withdrawal date.
+Date reporting is missing by region, not at random: five regions report over
+90%, NYISO and SPP report none. Classifying outcomes from dates rather than
+status would understate withdrawal roughly two-fold.
+
+**Rests on.** Real LBNL records only. No modeling.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 0` then
+`results/track0_data.json`, plus `pytest tests/test_hazard.py`.
+
+**Falsified by.** A later LBNL release that fills in the missing dates, which
+would let track 2 drop its borrowed-timing assumption for four regions.
+
+---
+
+## Cross-track thread
+
+The same structural fact drives four of these findings: **an interconnection
+cost is a shared, lumpy asset assigned to a moving population.** Every result
+here follows from the mismatch between those two things. Clustering changes who
+is in the pool (F3), withdrawal changes the pool after the bill is written (F1,
+F2), depth changes how exposed each member is to the others leaving (F2),
+regional variation is mostly variation in how fast the pool empties (F4), and
+the technology gradient is a gradient in who shares pools with whom (F5). The
+allocation rule matters far less than the population dynamics it is applied to,
+which is the same shape of conclusion as grid-lab's finding that locational
+facts dominate control sophistication.

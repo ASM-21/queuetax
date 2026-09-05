@@ -1,0 +1,43 @@
+# Contributing
+
+The point of this repo is that its numbers can be checked, so contributions are
+judged mostly on whether they keep that true.
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python tools/fetch_data.py      # downloads the LBNL workbook, about 14 MB
+python -m queuetax.run_all      # writes results/ and figures/, ~10 min
+pytest -q
+python tools/check_claims.py
+```
+
+`--quick` on the runner cuts Monte Carlo draws and finishes in about five
+minutes. CI uses it.
+
+## House rules
+
+1. **A number in prose needs a claim in `tools/check_claims.py`.** If you add a
+   figure to the README or FINDINGS and do not pair it with a check, the guard
+   will not catch it when it drifts, which is how a retracted claim survives.
+2. **Real and modeled stay labelled.** Anything derived from LBNL records is
+   real. Anything touching `costgen` is modeled. Do not blur the two in prose,
+   variable names, or figure captions.
+3. **The cost model must stay blind.** It has no technology term and no outcome
+   term, and two tests enforce that by permuting those columns and asserting
+   not a dollar moves. Adding either would invalidate tracks 4 and 5.
+4. **Headline statistics are dollar-weighted.** Means of per-group ratios are
+   several times larger and are reported only in FALSIFICATION.md.
+5. **Attacks that break something get written down.** If a falsification run
+   breaks a claim, the claim gets rescoped in FINDINGS.md and the attack is
+   recorded in FALSIFICATION.md. Do not delete the attack.
+6. **New assumptions go in a config dataclass**, not inline, so they show up in
+   the results JSON and can be swept by track 8.
+
+## Adding a track
+
+Tracks are independent modules under `queuetax/tracks/` with a `run(df)` that
+returns a JSON-serializable dict. Wire it into `queuetax/run_all.py`, add tests
+in `tests/test_tracks.py`, and add its headline to `check_claims.py`.

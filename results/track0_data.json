@@ -1,0 +1,93 @@
+{
+  "n_requests": 32493,
+  "n_loci": 3662,
+  "n_regions": 9,
+  "q_year_range": [
+    2000,
+    2024
+  ],
+  "total_gw": 5571.520042057578,
+  "outcome_shares": {
+    "withdrawn": 0.5678,
+    "pending": 0.3303,
+    "completed": 0.1018
+  },
+  "mature_cohort_rates": {
+    "withdrawn": {
+      "CAISO": 0.797,
+      "ERCOT": 0.4152,
+      "ISO-NE": 0.6558,
+      "MISO": 0.6742,
+      "NYISO": 0.7692,
+      "PJM": 0.7037,
+      "SPP": 0.7251,
+      "Southeast": 0.8008,
+      "West": 0.7541
+    },
+    "completed": {
+      "CAISO": 0.1322,
+      "ERCOT": 0.2895,
+      "ISO-NE": 0.2945,
+      "MISO": 0.1231,
+      "NYISO": 0.1667,
+      "PJM": 0.2508,
+      "SPP": 0.1746,
+      "Southeast": 0.1263,
+      "West": 0.1764
+    },
+    "pending": {
+      "CAISO": 0.0708,
+      "ERCOT": 0.2953,
+      "ISO-NE": 0.0497,
+      "MISO": 0.2027,
+      "NYISO": 0.0641,
+      "PJM": 0.0455,
+      "SPP": 0.1003,
+      "Southeast": 0.0729,
+      "West": 0.0695
+    },
+    "n": {
+      "CAISO": 1611,
+      "ERCOT": 342,
+      "ISO-NE": 584,
+      "MISO": 528,
+      "NYISO": 624,
+      "PJM": 4003,
+      "SPP": 1495,
+      "Southeast": 1481,
+      "West": 4128
+    }
+  },
+  "withdrawal_probability_resolved_mature": 0.7928790758882878,
+  "withdrawal_probability_by_region": {
+    "CAISO": 0.8577154308617234,
+    "ERCOT": 0.5892116182572614,
+    "ISO-NE": 0.69009009009009,
+    "MISO": 0.8456057007125891,
+    "NYISO": 0.821917808219178,
+    "PJM": 0.7372415598010992,
+    "SPP": 0.8059479553903346,
+    "Southeast": 0.8638018936635106,
+    "West": 0.8104660244727936
+  },
+  "dated_subsample_bias": {
+    "dated_share": 0.5076689610319224,
+    "n_dated": 9367,
+    "n_undated": 9084,
+    "median_mw_dated": 75.0,
+    "median_mw_undated": 100.0,
+    "median_q_year_dated": 2017.0,
+    "median_q_year_undated": 2017.0,
+    "region_mix_tvd": 0.8506754532398396
+  },
+  "share_with_real_cluster_label": 0.27858307943249316,
+  "technology_shares": {
+    "Solar": 0.4026,
+    "Battery": 0.1608,
+    "Wind": 0.1494,
+    "Solar+Battery": 0.1088,
+    "Other": 0.0904,
+    "Gas": 0.0808,
+    "Offshore Wind": 0.0071
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "tolerance": 0.03,
+  "independent": {
+    "engine": "independent_ledger",
+    "regions": [
+      "PJM"
+    ],
+    "n_groups": 1498,
+    "n_draws": 60,
+    "weighted_inflation_follows_upgrade": 1.813702558870219,
+    "weighted_inflation_restudy": 1.1581566388926894,
+    "initial_survivor_usd_total": 2245650925370.349
+  },
+  "track2": {
+    "n_groups": 1498,
+    "n_projects_in_groups": 5891,
+    "mean_group_size": 3.932576769025367,
+    "mean_survivor_mw_share": 0.2629801203769744,
+    "initial_survivor_usd_total": 37404997947.47868,
+    "weighted_inflation_sunk_stays": 1.0,
+    "median_group_inflation_sunk_stays": 1.0,
+    "p90_group_inflation_sunk_stays": 1.0,
+    "mean_of_ratios_sunk_stays": 1.0,
+    "weighted_inflation_restudy": 1.1563531873493766,
+    "median_group_inflation_restudy": 1.3686063039960843,
+    "p90_group_inflation_restudy": 2.2247661437189485,
+    "mean_of_ratios_restudy": 1.807967522834176,
+    "weighted_inflation_follows_upgrade": 1.8076345870463613,
+    "median_group_inflation_follows_upgrade": 2.634911179707509,
+    "p90_group_inflation_follows_upgrade": 8.979677590111878,
+    "mean_of_ratios_follows_upgrade": 10.000391449364928,
+    "stranded_usd_total": 56815371460.13449,
+    "stranded_share_of_initial": 0.603005186854465
+  },
+  "gaps": {
+    "follows_upgrade": {
+      "independent": 1.813702558870219,
+      "track2": 1.8076345870463613,
+      "relative_gap": 0.0033568575570201934,
+      "within_tolerance": true
+    },
+    "restudy": {
+      "independent": 1.1581566388926894,
+      "track2": 1.1563531873493766,
+      "relative_gap": 0.001559602691498312,
+      "within_tolerance": true
+    }
+  },
+  "agree": true
+}

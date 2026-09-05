@@ -1,0 +1,172 @@
+# QueueTax
+
+**Who actually pays when a grid upgrade gets triggered, and how much of that bill is quietly passed to whoever is left in line.**
+
+Every generator that wants to interconnect is assigned a share of the network
+upgrades its addition triggers. QueueTax measures what that share turns out to
+be across 32,493 interconnection requests, and asks the question FERC
+Order 2023 was written to answer: when a project withdraws after its upgrades
+have been scoped but before they are built, how much of its assigned cost lands
+on the projects still waiting behind it.
+
+Short answer, on this model and this queue: survivors pay 1.91x their original
+assignment when the upgrade is already committed, 1.17x if the upgrade is
+re-scoped to what is left, and 65.1% of the scoped cost is stranded if nobody
+downstream is billed for it at all.
+
+![Cost inflation for surviving projects](figures/fig2_track2_cascade.png)
+
+## What is real and what is modeled
+
+This distinction governs how every number below should be read.
+
+**Real**, from Berkeley Lab's "Queued Up" 2025 release: 32,493 interconnection
+requests from 2000 to 2024, 5,572 GW of capacity, nine regions and 3,662 study
+areas, with capacities, technologies, counties, request dates and statuses.
+27.9% of requests carry a published cluster label, and withdrawal dates are
+reported where the entity publishes them.
+
+**Modeled**: every dollar. The costs in this repo are modeled, generated from a
+documented engineering cost curve calibrated to Berkeley Lab's published
+summary statistics, because their project-level cost dataset lives on
+emp.lbl.gov, which returns 403 from this build environment, and no mirror of it
+exists. The substitution is stated at the top of
+[`queuetax/shared/costgen.py`](queuetax/shared/costgen.py) rather than buried.
+
+So QueueTax measures how an allocation **rule** redistributes cost across a
+**real** queue population. It does not measure the level of interconnection
+costs, and no track should be read as doing so.
+
+Two constraints keep the modeled dollars from smuggling in the answers:
+
+- **no technology term** in the cost model, so track 4's technology gradient
+  comes from real siting rather than an assumption
+- no outcome term, so cost cannot predict withdrawal by construction, which is
+  why track 5 answers a different question than the one originally posed
+
+Both are enforced by tests that permute those columns and assert that not a
+dollar moves.
+
+## Method
+
+| # | Question | Data | Method | Status |
+|---|----------|------|--------|--------|
+| 1 | Does cluster study change what a project is assigned, versus serial study? | real queue, real cluster labels where published | within-project paired comparison, Wilcoxon signed-rank | direction holds under all three allocation rules and a doubled window |
+| 2 | How much of a withdrawn project's cost lands on the projects behind it? | real withdrawal rates and timing | Monte Carlo over withdrawal sequences, three tariff treatments | headline |
+| 3 | Does first-ready-first-served beat first-come-first-served? | real cohorts, readiness fitted out of sample | queue-service simulation with a permutation null | synthetic policy counterfactual |
+| 4 | Do allocation rules favour some technologies? | real technology tags and siting | per-project rule swing, interaction test, locus-clustered errors | null within clusters, significant across regimes |
+| 5 | Does assigned cost cause withdrawal? | real tenure, real statuses | Cox proportional hazards, negative control, calibration inversion | question rescoped, see below |
+| 6 | Does the cascade generalize beyond PJM? | all nine regions | track 2 re-run per region | it does, and PJM is not the worst case |
+| 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
+| 8 | Can the headlines be broken on purpose? | six attacks | falsification harness | 6 of six attacks left the claims standing, one rescoped |
+
+## Findings
+
+**The cascade is real and it scales with queue depth.** Under a committed
+upgrade, surviving projects pay 1.91x what they were originally assigned. In
+study groups of two the multiple is 1.36x; it reaches 3.02x in groups of twenty
+or more. If the tariff instead re-scopes the upgrade to the survivors, the
+multiple falls to 1.17x, which makes restudy rights worth more than they
+usually get credit for.
+
+**Cluster study moves cost off most projects and onto a few.** 72.5% of
+projects are assigned less under cluster study than under serial study, 17.0%
+are assigned more, and the shift is a change of shape rather than of level: the
+25th percentile assignment rises while the 99th percentile falls by a third.
+Clustering also cuts total upgrade spend by 28.8%, though that saving is
+conditional on economies of scale in upgrade sizing and falls to 2.75% on a
+linear cost curve.
+
+**The cascade generalizes across regions, and PJM is middling.** Dollar-weighted
+inflation ranges from 1.58x in ERCOT to 2.24x across the nine regions, with PJM
+sixth of nine. Regional variation is mostly one variable wearing a regional
+label: it correlates with the regional withdrawal rate at r = 0.74 (p = 0.02).
+
+**A technology-neutral rule is not a technology-neutral outcome.** Switching
+between cost causation and postage stamping inside a cluster moves almost
+nothing, for an arithmetic reason: at a saturated locus the two rules are the
+same calculation. Switching regimes, from serial participant funding to cluster
+postage stamping, moves a spread of $257/kW across technologies (p < 0.001),
+worth about $138/kW to solar and roughly nothing to gas.
+
+**A request-time readiness screen knows less than the reform assumes.** Public
+information at request time predicts eventual withdrawal with an AUC of 0.62 on
+a later cohort. Ordering the queue on that much signal removes 6.2 percentage
+points of early study capacity from projects that never interconnect, while the
+null signal moves it 0.5 points.
+
+**Cost cannot be shown to cause withdrawal here, and the size of the required
+coupling is the interesting part.** Modeled cost carries a hazard ratio of 0.99
+per doubling against real withdrawal, exactly as it should, since the model
+cannot see outcomes. Reproducing Berkeley Lab's observed eight-fold cost gap
+between withdrawn and completed projects would need an odds ratio of 1.69 per
+doubling of assigned cost; queue congestion and exposure alone produce only
+2.5% of that gap.
+
+## Why you can trust the numbers
+
+- **Provenance is separated.** Real records and modeled dollars are labelled at
+  the schema level ([`schema.py`](queuetax/shared/schema.py)) and in every
+  results file.
+- **Two ingest traps are pinned by tests.** LBNL dates are Excel serials needing
+  the 1899-12-30 origin, and outcomes must come from status: only 50.8% of
+  withdrawn projects report a withdrawal date, so a date-based rule would
+  understate withdrawal roughly two-fold.
+- **The arbitrary choice was checked against reality.** The 12-month cluster
+  window is a modeling choice, so track 1 re-runs on entities that publish real
+  cluster labels; the two disagree by one percentage point.
+- **Missing data is labelled, not averaged.** NYISO and SPP report no withdrawal
+  dates at all; West and Southeast report few. Those four regions borrow a
+  pooled timing distribution and are flagged in every table and figure.
+- **The headline is reproduced independently.** Track 7 rebuilds the queue
+  sequencing, allocation and cascade arithmetic in a different style with no
+  shared allocation code. The two engines agree to within 0.34%.
+- **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
+  file with the results that produce it, fails on drift, requires the caveats to
+  stay, and rejects overclaiming phrasings. 89 tests cover the rest.
+- **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
+  six deliberate attempts to break these claims, what survived, and the two
+  statistics that were rejected along the way.
+
+## What this cannot tell you
+
+- **Nothing about the level of interconnection costs.** The dollars are modeled.
+  Rules and ratios are the output; price tags are not.
+- **Nothing about why interconnection got expensive.** The congestion mechanism
+  predicts a 14% decline in cost per kW from the 2000s to the 2020s, while
+  Berkeley Lab observes roughly a doubling. That held-out check failed, and it
+  is reported rather than fitted away, so this repo cannot be used to explain
+  cost escalation over time.
+- **Nothing measured about first-ready-first-served.** Track 3 is a simulation
+  of a stated queue-service model, run before the real outcome data exists.
+- **Nothing causal about cost and withdrawal.** See track 5.
+
+## Layout
+
+```
+queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine, hazard
+queuetax/tracks/     eight independent tracks, one question each
+tools/               fetch_data.py, calibrate_costs.py, check_claims.py
+results/             one JSON per track, what check_claims verifies against
+figures/             six figures
+tests/               89 tests
+```
+
+## Reproduce
+
+```bash
+pip install -e ".[dev]"
+python tools/fetch_data.py         # LBNL workbook, ~14 MB, from the GitHub mirror
+python -m queuetax.run_all         # ~6 min; --quick for fewer draws
+pytest -q
+python tools/check_claims.py
+```
+
+Every finding above has a one-line reproduce command in
+[FINDINGS.md](FINDINGS.md).
+
+## Data and license
+
+Code is MIT. The LBNL workbook is not redistributed here; `tools/fetch_data.py`
+downloads it and [NOTICE](NOTICE) records the provenance and what is not
+Berkeley Lab's. If you use QueueTax, cite Berkeley Lab for the queue data.

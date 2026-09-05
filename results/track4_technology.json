@@ -1,0 +1,422 @@
+{
+  "technology_table": [
+    {
+      "technology": "Battery",
+      "rule": "hybrid",
+      "n": 5226,
+      "mean_per_kw": 278.53326668453155,
+      "median_per_kw": 49.71566714741168,
+      "share_zero": 0.04554152315346345,
+      "total_usd": 136520444780.1917,
+      "total_mw": 797644.4353525832,
+      "dollar_weighted_per_kw": 171.15451287495725
+    },
+    {
+      "technology": "Battery",
+      "rule": "participant_funded",
+      "n": 5226,
+      "mean_per_kw": 278.32247834101196,
+      "median_per_kw": 49.18599086137097,
+      "share_zero": 0.057596632223497896,
+      "total_usd": 136394383385.57065,
+      "total_mw": 797644.4353525832,
+      "dollar_weighted_per_kw": 170.9964707837273
+    },
+    {
+      "technology": "Battery",
+      "rule": "postage_stamp",
+      "n": 5226,
+      "mean_per_kw": 278.673792246878,
+      "median_per_kw": 50.157897492922785,
+      "share_zero": 0.04554152315346345,
+      "total_usd": 136604485709.93907,
+      "total_mw": 797644.4353525832,
+      "dollar_weighted_per_kw": 171.25987426911055
+    },
+    {
+      "technology": "Gas",
+      "rule": "hybrid",
+      "n": 2625,
+      "mean_per_kw": 268.4096271115652,
+      "median_per_kw": 46.32062810727015,
+      "share_zero": 0.10095238095238095,
+      "total_usd": 120929826907.1126,
+      "total_mw": 803930.7634833666,
+      "dollar_weighted_per_kw": 150.42318617480626
+    },
+    {
+      "technology": "Gas",
+      "rule": "participant_funded",
+      "n": 2625,
+      "mean_per_kw": 267.8363276938669,
+      "median_per_kw": 46.00828922226861,
+      "share_zero": 0.12266666666666666,
+      "total_usd": 120847437511.2283,
+      "total_mw": 803930.7634833666,
+      "dollar_weighted_per_kw": 150.320702976468
+    },
+    {
+      "technology": "Gas",
+      "rule": "postage_stamp",
+      "n": 2625,
+      "mean_per_kw": 268.7918267233641,
+      "median_per_kw": 46.32062810727015,
+      "share_zero": 0.10095238095238095,
+      "total_usd": 120984753171.03546,
+      "total_mw": 803930.7634833666,
+      "dollar_weighted_per_kw": 150.49150830703178
+    },
+    {
+      "technology": "Offshore Wind",
+      "rule": "hybrid",
+      "n": 230,
+      "mean_per_kw": 109.21335527571335,
+      "median_per_kw": 35.119146981857405,
+      "share_zero": 0.004347826086956522,
+      "total_usd": 10108007700.581806,
+      "total_mw": 195808.5199994278,
+      "dollar_weighted_per_kw": 51.621899295349074
+    },
+    {
+      "technology": "Offshore Wind",
+      "rule": "participant_funded",
+      "n": 230,
+      "mean_per_kw": 109.21688341694102,
+      "median_per_kw": 35.119146981857405,
+      "share_zero": 0.004347826086956522,
+      "total_usd": 10107218865.23343,
+      "total_mw": 195808.5199994278,
+      "dollar_weighted_per_kw": 51.61787068950302
+    },
+    {
+      "technology": "Offshore Wind",
+      "rule": "postage_stamp",
+      "n": 230,
+      "mean_per_kw": 109.2110031815616,
+      "median_per_kw": 35.119146981857405,
+      "share_zero": 0.004347826086956522,
+      "total_usd": 10108533590.814054,
+      "total_mw": 195808.5199994278,
+      "dollar_weighted_per_kw": 51.62458503257976
+    },
+    {
+      "technology": "Other",
+      "rule": "hybrid",
+      "n": 2937,
+      "mean_per_kw": 462.95923816713514,
+      "median_per_kw": 56.174637530099105,
+      "share_zero": 0.19952332311882873,
+      "total_usd": 105772440620.72568,
+      "total_mw": 647354.7331515871,
+      "dollar_weighted_per_kw": 163.39177765146206
+    },
+    {
+      "technology": "Other",
+      "rule": "participant_funded",
+      "n": 2937,
+      "mean_per_kw": 462.4042004154169,
+      "median_per_kw": 51.908368083630606,
+      "share_zero": 0.2254000680966973,
+      "total_usd": 105838178785.40686,
+      "total_mw": 647354.7331515871,
+      "dollar_weighted_per_kw": 163.49332655705382
+    },
+    {
+      "technology": "Other",
+      "rule": "postage_stamp",
+      "n": 2937,
+      "mean_per_kw": 463.32926333494726,
+      "median_per_kw": 57.994839934314086,
+      "share_zero": 0.19952332311882873,
+      "total_usd": 105728615177.6049,
+      "total_mw": 647354.7331515871,
+      "dollar_weighted_per_kw": 163.32407838106758
+    },
+    {
+      "technology": "Solar",
+      "rule": "hybrid",
+      "n": 13083,
+      "mean_per_kw": 276.6778295751999,
+      "median_per_kw": 50.0754219590936,
+      "share_zero": 0.12130245356569594,
+      "total_usd": 243446427932.2826,
+      "total_mw": 1312767.16806856,
+      "dollar_weighted_per_kw": 185.44524410254633
+    },
+    {
+      "technology": "Solar",
+      "rule": "participant_funded",
+      "n": 13083,
+      "mean_per_kw": 276.6184339632263,
+      "median_per_kw": 48.780150597714886,
+      "share_zero": 0.14446227929373998,
+      "total_usd": 243372210388.20834,
+      "total_mw": 1312767.16806856,
+      "dollar_weighted_per_kw": 185.3887089104121
+    },
+    {
+      "technology": "Solar",
+      "rule": "postage_stamp",
+      "n": 13083,
+      "mean_per_kw": 276.7174266498489,
+      "median_per_kw": 50.77637613866068,
+      "share_zero": 0.12130245356569594,
+      "total_usd": 243495906294.99875,
+      "total_mw": 1312767.16806856,
+      "dollar_weighted_per_kw": 185.4829342306358
+    },
+    {
+      "technology": "Solar+Battery",
+      "rule": "hybrid",
+      "n": 3536,
+      "mean_per_kw": 168.585036368122,
+      "median_per_kw": 46.700909519488974,
+      "share_zero": 0.048642533936651584,
+      "total_usd": 123136327532.3666,
+      "total_mw": 931286.1898941828,
+      "dollar_weighted_per_kw": 132.22179053933777
+    },
+    {
+      "technology": "Solar+Battery",
+      "rule": "participant_funded",
+      "n": 3536,
+      "mean_per_kw": 169.0957447697039,
+      "median_per_kw": 46.119314830372446,
+      "share_zero": 0.058823529411764705,
+      "total_usd": 123453705530.61084,
+      "total_mw": 931286.1898941828,
+      "dollar_weighted_per_kw": 132.5625858841934
+    },
+    {
+      "technology": "Solar+Battery",
+      "rule": "postage_stamp",
+      "n": 3536,
+      "mean_per_kw": 168.24456410040068,
+      "median_per_kw": 46.89827259377334,
+      "share_zero": 0.048642533936651584,
+      "total_usd": 122924742200.20377,
+      "total_mw": 931286.1898941828,
+      "dollar_weighted_per_kw": 131.9945936427674
+    },
+    {
+      "technology": "Wind",
+      "rule": "hybrid",
+      "n": 4856,
+      "mean_per_kw": 252.53957406646902,
+      "median_per_kw": 55.4545910875977,
+      "share_zero": 0.11696869851729819,
+      "total_usd": 160463990416.64273,
+      "total_mw": 882728.2321078709,
+      "dollar_weighted_per_kw": 181.78187190577333
+    },
+    {
+      "technology": "Wind",
+      "rule": "participant_funded",
+      "n": 4856,
+      "mean_per_kw": 252.42377881342276,
+      "median_per_kw": 55.032704212286134,
+      "share_zero": 0.13962108731466227,
+      "total_usd": 160364331423.6453,
+      "total_mw": 882728.2321078709,
+      "dollar_weighted_per_kw": 181.66897306627496
+    },
+    {
+      "technology": "Wind",
+      "rule": "postage_stamp",
+      "n": 4856,
+      "mean_per_kw": 252.61677090183318,
+      "median_per_kw": 56.30022549451092,
+      "share_zero": 0.11696869851729819,
+      "total_usd": 160530429745.3077,
+      "total_mw": 882728.2321078709,
+      "dollar_weighted_per_kw": 181.85713779877227
+    }
+  ],
+  "swing_by_technology": [
+    {
+      "technology": "Gas",
+      "n": 2625,
+      "mean_swing_usd_per_kw": -0.955499029497207,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Other",
+      "n": 2937,
+      "mean_swing_usd_per_kw": -0.9250629195303639,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Battery",
+      "n": 5226,
+      "mean_swing_usd_per_kw": -0.3513139058660207,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Wind",
+      "n": 4856,
+      "mean_swing_usd_per_kw": -0.19299208841043397,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Solar",
+      "n": 13083,
+      "mean_swing_usd_per_kw": -0.0989926866226144,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Offshore Wind",
+      "n": 230,
+      "mean_swing_usd_per_kw": 0.00588023537943436,
+      "median_swing_usd_per_kw": 0.0
+    },
+    {
+      "technology": "Solar+Battery",
+      "n": 3536,
+      "mean_swing_usd_per_kw": 0.8511806693032463,
+      "median_swing_usd_per_kw": 0.0
+    }
+  ],
+  "interaction_test": {
+    "n": 32493,
+    "n_loci": 3662,
+    "intercept_usd_per_kw": -0.3513139058660221,
+    "coefficients_usd_per_kw": {
+      "Gas": -0.6041851236311813,
+      "Offshore Wind": 0.3571941412454588,
+      "Other": -0.5737490136643396,
+      "Solar": 0.252321219243408,
+      "Solar+Battery": 1.202494575169267,
+      "Wind": 0.15832181745558693
+    },
+    "f_stat": 1.0772409297575112,
+    "f_pvalue": 0.3735465652922204,
+    "r_squared": 3.244167329685688e-05,
+    "reference_technology": "Battery"
+  },
+  "regime_interaction_test": {
+    "n": 32493,
+    "n_loci": 3662,
+    "coefficients_usd_per_kw": {
+      "Gas": 73.1035742844604,
+      "Offshore Wind": 57.0273012127668,
+      "Other": 182.21917817596258,
+      "Solar": -74.62899319203254,
+      "Solar+Battery": -29.436731893401014,
+      "Wind": 16.948280686077236
+    },
+    "f_stat": 6.167867783628437,
+    "f_pvalue": 1.8906890138174177e-06,
+    "reference_technology": "Battery",
+    "by_technology": [
+      {
+        "technology": "Solar",
+        "n": 13083,
+        "mean_swing_usd_per_kw": -138.1543692074122,
+        "median_swing_usd_per_kw": -15.37920669287044
+      },
+      {
+        "technology": "Solar+Battery",
+        "n": 3536,
+        "mean_swing_usd_per_kw": -92.96210790878028,
+        "median_swing_usd_per_kw": -16.080394675576578
+      },
+      {
+        "technology": "Battery",
+        "n": 5226,
+        "mean_swing_usd_per_kw": -63.52537601537951,
+        "median_swing_usd_per_kw": -23.30196548705123
+      },
+      {
+        "technology": "Wind",
+        "n": 4856,
+        "mean_swing_usd_per_kw": -46.577095329302566,
+        "median_swing_usd_per_kw": -7.742340945525445
+      },
+      {
+        "technology": "Offshore Wind",
+        "n": 230,
+        "mean_swing_usd_per_kw": -6.498074802612827,
+        "median_swing_usd_per_kw": -10.636915883084182
+      },
+      {
+        "technology": "Gas",
+        "n": 2625,
+        "mean_swing_usd_per_kw": 9.578198269080524,
+        "median_swing_usd_per_kw": -4.723668350782376
+      },
+      {
+        "technology": "Other",
+        "n": 2937,
+        "mean_swing_usd_per_kw": 118.69380216058241,
+        "median_swing_usd_per_kw": -1.114761971967976
+      }
+    ],
+    "spread_usd_per_kw": 256.8481713679946
+  },
+  "mechanism": [
+    {
+      "technology": "Battery",
+      "n": 5226,
+      "median_mw": 104.0,
+      "mean_rel_position": 0.5131098879716184,
+      "mean_group_size": 6.843666283964791,
+      "median_locus_headroom": 124.71298767145394,
+      "share_paying_zero_participant_funded": 0.057596632223497896
+    },
+    {
+      "technology": "Gas",
+      "n": 2625,
+      "median_mw": 151.0,
+      "mean_rel_position": 0.5027626970206834,
+      "mean_group_size": 3.726095238095238,
+      "median_locus_headroom": 126.45343238067309,
+      "share_paying_zero_participant_funded": 0.12266666666666666
+    },
+    {
+      "technology": "Offshore Wind",
+      "n": 230,
+      "median_mw": 830.0,
+      "mean_rel_position": 0.5001388906631873,
+      "mean_group_size": 7.160869565217391,
+      "median_locus_headroom": 107.16859853138155,
+      "share_paying_zero_participant_funded": 0.004347826086956522
+    },
+    {
+      "technology": "Other",
+      "n": 2937,
+      "median_mw": 39.0,
+      "mean_rel_position": 0.5051954792906223,
+      "mean_group_size": 4.182839632277835,
+      "median_locus_headroom": 115.28150577299294,
+      "share_paying_zero_participant_funded": 0.2254000680966973
+    },
+    {
+      "technology": "Solar",
+      "n": 13083,
+      "median_mw": 74.5,
+      "mean_rel_position": 0.4841540793980443,
+      "mean_group_size": 6.1184743560345485,
+      "median_locus_headroom": 123.83489180637112,
+      "share_paying_zero_participant_funded": 0.14446227929373998
+    },
+    {
+      "technology": "Solar+Battery",
+      "n": 3536,
+      "median_mw": 175.0,
+      "mean_rel_position": 0.5394835460141342,
+      "mean_group_size": 6.464649321266968,
+      "median_locus_headroom": 126.60096890823843,
+      "share_paying_zero_participant_funded": 0.058823529411764705
+    },
+    {
+      "technology": "Wind",
+      "n": 4856,
+      "median_mw": 150.0,
+      "mean_rel_position": 0.49519006152828365,
+      "mean_group_size": 3.327429983525535,
+      "median_locus_headroom": 125.43613459481392,
+      "share_paying_zero_participant_funded": 0.13962108731466227
+    }
+  ],
+  "spread_usd_per_kw": 1.8066796988004534
+}
