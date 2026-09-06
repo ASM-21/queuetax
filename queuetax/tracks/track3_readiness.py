@@ -34,10 +34,12 @@ Queue-service model, stated so it can be argued with:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
+
+from ..shared import milestones
 
 CALIBRATION_THROUGH = 2014
 EVALUATION_FROM = 2015
@@ -48,6 +50,12 @@ class QueueServiceConfig:
     """Every assumption that moves the answer."""
 
     cycle_days: float = 365.0
+    #: Calibrated at run time against the observed request-to-operation median
+    #: for the evaluation cohort (see calibrate_study_duration). The default
+    #: here is only a starting point for that solve. The primary metric, early
+    #: study capacity wasted on projects that never interconnect, does not
+    #: depend on this parameter at all; it sets the level of the completion
+    #: times, which are reported as secondary.
     base_study_days: float = 540.0
     #: Days added per restudy round. A cycle that loses every member suffers
     #: `max_restudy_rounds` rounds; one that loses a third suffers a third as
@@ -227,6 +235,48 @@ def simulate_policy(
     }
 
 
+def calibrate_study_duration(
+    ev: pd.DataFrame,
+    prob: np.ndarray,
+    cfg: QueueServiceConfig,
+    observed_median_days: float,
+    tolerance_days: float = 15.0,
+    max_iter: int = 8,
+) -> tuple[QueueServiceConfig, dict]:
+    """Set the base study duration so simulated completion times match reality.
+
+    The first version of this track invented a study duration and produced a
+    median time-to-interconnect roughly half the observed one. The difference
+    between policies was still the deliverable, but a level that far off is a
+    sign the mechanism is wrong somewhere, so the duration is now solved
+    against the real median for the same cohort.
+
+    Completion time shifts close to one-for-one with the base duration, so a
+    fixed-point iteration converges in a couple of steps.
+    """
+    base = cfg.base_study_days
+    history = []
+    for _ in range(max_iter):
+        trial = replace(cfg, base_study_days=base)
+        run = simulate_policy(
+            ev, prob, prob, trial, "fcfs", rng=np.random.default_rng(cfg.seed)
+        )
+        simulated = run["median_days_to_interconnect"]
+        history.append({"base_study_days": float(base), "simulated_median": float(simulated)})
+        gap = observed_median_days - simulated
+        if abs(gap) <= tolerance_days:
+            break
+        base = max(base + gap, 30.0)
+    return replace(cfg, base_study_days=float(base)), {
+        "observed_median_days": float(observed_median_days),
+        "calibrated_base_study_days": float(base),
+        "simulated_median_days": float(history[-1]["simulated_median"]),
+        "iterations": len(history),
+        "converged": bool(abs(observed_median_days - history[-1]["simulated_median"])
+                          <= tolerance_days),
+    }
+
+
 def compare(
     df: pd.DataFrame,
     cfg: QueueServiceConfig | None = None,
@@ -246,9 +296,16 @@ def compare(
     ev["request_day"] = (ev["q_date"] - ev["q_date"].min()).dt.days.astype(float)
     prob = fit["p_withdraw"]
 
+    observed = milestones.request_to_operation(df, min_year=evaluation_from)
+    cfg, calibration = calibrate_study_duration(ev, prob, cfg, observed["median_days"])
+
     results = {
         "readiness_fit": {
             k: v for k, v in fit.items() if k not in ("p_withdraw", "evaluation_ids")
+        },
+        "study_duration_calibration": calibration | {
+            "observed_n": observed["n"],
+            "observed_coverage_among_completed": observed["coverage_among_completed"],
         },
         "config": {
             "cycle_days": cfg.cycle_days,

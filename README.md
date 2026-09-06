@@ -12,7 +12,10 @@ on the projects still waiting behind it.
 Short answer, on this model and this queue: survivors pay 1.91x their original
 assignment when the upgrade is already committed, 1.17x if the upgrade is
 re-scoped to what is left, and 65.1% of the scoped cost is stranded if nobody
-downstream is billed for it at all.
+downstream is billed for it at all. That headline speaks for 71.1% of the
+system's upgrade dollars, and it falls to 1.67x at the observed agreement
+median, which is the latest defensible moment for an upgrade cost to become
+firm.
 
 ![Cost inflation for surviving projects](figures/fig2_track2_cascade.png)
 
@@ -52,13 +55,13 @@ dollar moves.
 | # | Question | Data | Method | Status |
 |---|----------|------|--------|--------|
 | 1 | Does cluster study change what a project is assigned, versus serial study? | real queue, real cluster labels where published | within-project paired comparison, Wilcoxon signed-rank | direction holds under all three allocation rules and a doubled window |
-| 2 | How much of a withdrawn project's cost lands on the projects behind it? | real withdrawal rates and timing | Monte Carlo over withdrawal sequences, three tariff treatments | headline |
-| 3 | Does first-ready-first-served beat first-come-first-served? | real cohorts, readiness fitted out of sample | queue-service simulation with a permutation null | synthetic policy counterfactual |
+| 2 | How much of a withdrawn project's cost lands on the projects behind it? | real withdrawal rates, timing and agreement dates | Monte Carlo over withdrawal sequences, three tariff treatments | headline, quoted as a range over the scoping window |
+| 3 | Does first-ready-first-served beat first-come-first-served? | real cohorts, readiness fitted out of sample, observed completion times | queue-service simulation calibrated to real durations, with a permutation null | synthetic policy counterfactual |
 | 4 | Do allocation rules favour some technologies? | real technology tags and siting | per-project rule swing, interaction test, locus-clustered errors | null within clusters, significant across regimes |
 | 5 | Does assigned cost cause withdrawal? | real tenure, real statuses | Cox proportional hazards, negative control, calibration inversion | question rescoped, see below |
 | 6 | Does the cascade generalize beyond PJM? | all nine regions | track 2 re-run per region | it does, and PJM is not the worst case |
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
-| 8 | Can the headlines be broken on purpose? | six attacks | falsification harness | 6 of six attacks left the claims standing, one rescoped |
+| 8 | Can the headlines be broken on purpose? | nine attacks | falsification harness | 9 of nine attacks left the claims standing, one rescoped |
 
 ## Findings
 
@@ -69,6 +72,16 @@ or more. If the tariff instead re-scopes the upgrade to the survivors, the
 multiple falls to 1.17x, which makes restudy rights worth more than they
 usually get credit for.
 
+**How firm is that 1.91x.** Not very, and the imprecision is in one specific
+place. Monte Carlo noise is negligible: the seed-to-seed spread of 0.46% is two
+orders of magnitude smaller than the effects being measured. What moves the
+number is when an upgrade cost becomes firm, which the repo now anchors to real
+data rather than assuming: the observed median from request to interconnection
+agreement is 792 days, and the cost estimate that drives withdrawal decisions
+arrives before that. Across the whole defensible window the cascade runs 2.14x
+at one year to 1.48x at three, so read the finding as "roughly 1.5x to 2.1x,
+1.91x at the working assumption", not as a point estimate.
+
 **Cluster study moves cost off most projects and onto a few.** 72.5% of
 projects are assigned less under cluster study than under serial study, 17.0%
 are assigned more, and the shift is a change of shape rather than of level: the
@@ -76,6 +89,15 @@ are assigned more, and the shift is a change of shape rather than of level: the
 Clustering also cuts total upgrade spend by 28.8%, though that saving is
 conditional on economies of scale in upgrade sizing and falls to 2.75% on a
 linear cost curve.
+
+**The headline covers most of the money, but that depends on how wide a shared
+constraint really is.** Study groups of one have no cascade by construction, so
+the finding speaks for the multi-member groups: 51.0% of the groups that trigger
+an upgrade, carrying 71.1% of the system's upgrade dollars. Narrow the shared
+constraint from provider-plus-county down to individual points of
+interconnection and the cascade only drops to 1.67x, but its reach falls to
+33.8% of upgrade dollars at point-of-interconnection scale. The size of the
+effect is robust; how much of the system it touches is not.
 
 **The cascade generalizes across regions, and PJM is middling.** Dollar-weighted
 inflation ranges from 1.58x in ERCOT to 2.24x across the nine regions, with PJM
@@ -93,7 +115,9 @@ worth about $138/kW to solar and roughly nothing to gas.
 information at request time predicts eventual withdrawal with an AUC of 0.62 on
 a later cohort. Ordering the queue on that much signal removes 6.2 percentage
 points of early study capacity from projects that never interconnect, while the
-null signal moves it 0.5 points.
+null signal moves it 0.5 points. The pipeline's study duration is solved against
+the observed median of 1,310 days from request to commercial operation for the
+same cohort, and the primary metric is provably unaffected by that calibration.
 
 **Cost cannot be shown to cause withdrawal here, and the size of the required
 coupling is the interesting part.** Modeled cost carries a hazard ratio of 0.99
@@ -115,6 +139,11 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 - **The arbitrary choice was checked against reality.** The 12-month cluster
   window is a modeling choice, so track 1 re-runs on entities that publish real
   cluster labels; the two disagree by one percentage point.
+- **The two parameters that drive the results are measured, not asserted.** The
+  scoping milestone is anchored to observed interconnection agreement dates and
+  reported across the whole window; the study duration is solved against
+  observed completion times. Both anchors carry their coverage limits in
+  `shared/milestones.py`.
 - **Missing data is labelled, not averaged.** NYISO and SPP report no withdrawal
   dates at all; West and Southeast report few. Those four regions borrow a
   pooled timing distribution and are flagged in every table and figure.
@@ -123,10 +152,10 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   shared allocation code. The two engines agree to within 0.34%.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 89 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 111 tests cover the rest.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
-  six deliberate attempts to break these claims, what survived, and the two
-  statistics that were rejected along the way.
+  nine deliberate attempts to break these claims, what survived, what got
+  rescoped, and the three statistical traps caught during the build.
 
 ## What this cannot tell you
 
@@ -144,12 +173,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 ## Layout
 
 ```
-queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine, hazard
+queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
+                     withdrawal hazard, observed milestones
 queuetax/tracks/     eight independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, check_claims.py
 results/             one JSON per track, what check_claims verifies against
 figures/             six figures
-tests/               89 tests
+tests/               111 tests
 ```
 
 ## Reproduce

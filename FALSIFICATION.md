@@ -1,6 +1,6 @@
 # Falsification log
 
-Six attacks were run against the headline claims, each a choice a careful
+Nine attacks were run against the headline claims, each a choice a careful
 reviewer could have made instead. Three statistical traps were also caught
 during the build, two of which had already produced wrong answers before they
 were found. Both kinds are recorded, because a repo that only publishes its
@@ -138,6 +138,62 @@ number of rounds, and completion times land in the 1.5 to 3 year range.
 **Lesson kept.** Check the level even when the claim is about a difference. The
 difference was roughly right while the level was absurd, and an absurd level is
 usually a sign the mechanism is wrong somewhere that will eventually matter.
+
+### G. Scope upgrades at the observed interconnection agreement date
+
+**Why.** Track 2 counts only withdrawals that land after an upgrade cost is
+written down, so the later that moment sits, the smaller the cascade. The
+original 547-day placement was asserted. It is now measured against LBNL's
+reported interconnection agreement dates (median 792 days from request, n =
+1,837 across five regions), which is the latest defensible placement, since the
+cost estimate that drives withdrawal decisions arrives before the agreement.
+
+**Result.** SURVIVED, and this is now the headline's stated uncertainty. Across
+the window the multiple runs 2.14x at one year, 1.91x at 547 days, 1.68x at the
+agreement median and 1.48x at three years. The headline is quoted as a range
+because of this attack rather than as the point estimate it used to be.
+
+### H. Halve and double the locus starting headroom
+
+**Why.** Headroom is the least anchored number in the cost model. Nothing in
+the data constrains it.
+
+**Result.** SURVIVED, decisively. The cascade moves from 1.91x to between 1.91x
+and 1.95x across a fourfold range of headroom. What does move is coverage: the
+share of upgrade dollars in multi-member groups runs 68.9% to 74.0%. The
+parameter that looked most dangerous turned out to matter least.
+
+### I. Narrow the shared constraint to individual points of interconnection
+
+**Why.** A study area of provider-plus-county is a proxy for "shares a
+constraint". If the real electrical locus is narrower, fewer projects share an
+upgrade.
+
+**Result.** SURVIVED, WITH A SCOPING CAVEAT ADDED. The cascade itself barely
+moves (1.92x to 1.67x), but the share of upgrade dollars it speaks for collapses
+from 71.1% to 33.8%. The size of the effect is robust to the locus definition;
+how much of the system it touches is not, and the README and FINDINGS now say
+both numbers rather than only the larger one.
+
+---
+
+## The guard caught the author
+
+While the docs for these three attacks were being written, `check_claims.py`
+rejected this sentence from FINDINGS.md:
+
+> a test proves the primary metric is unchanged by that calibration
+
+The verb is on the forbidden-phrase list, because a test pins a result on the
+data it was run against; it does not prove anything. That is the guard doing
+exactly the job it was written for, on the person who wrote it, in the same
+session. The sentence now says the test pins the result.
+
+Writing this section then tripped the guard a second time, because quoting the
+rejected sentence put the banned word back into the documents. The blockquote
+above is the intended escape hatch: quoted and scoped lines are exempt, plain
+assertions are not. Both catches are left on the record rather than tidied
+away, since a guard nobody has watched bite is a guard nobody should trust.
 
 ---
 

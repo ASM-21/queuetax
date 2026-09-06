@@ -89,5 +89,49 @@
     "Other": 0.0904,
     "Gas": 0.0808,
     "Offshore Wind": 0.0071
+  },
+  "observed_milestones": {
+    "request_to_agreement": {
+      "n": 1837,
+      "coverage": 0.062444218754808725,
+      "regions": [
+        "CAISO",
+        "ERCOT",
+        "MISO",
+        "Southeast",
+        "West"
+      ],
+      "median_days": 792.0,
+      "p25_days": 453.0,
+      "p75_days": 1154.0,
+      "by_region_median": {
+        "CAISO": 1086.0,
+        "ERCOT": 616.0,
+        "MISO": 1150.0,
+        "Southeast": 505.5,
+        "West": 446.5
+      }
+    },
+    "request_to_operation_all": {
+      "n": 1778,
+      "coverage_among_completed": 0.5551526140828045,
+      "min_year": null,
+      "median_days": 1240.5,
+      "p25_days": 626.0,
+      "p75_days": 1892.5
+    },
+    "request_to_operation_cohort": {
+      "n": 804,
+      "coverage_among_completed": 0.5551526140828045,
+      "min_year": 2015,
+      "median_days": 1310.5,
+      "p25_days": 713.5,
+      "p75_days": 1868.5
+    },
+    "scoping_window_days": [
+      365.0,
+      792.0
+    ],
+    "note": "Track 2's scoping milestone must sit inside scoping_window_days: not before a study cycle could plausibly produce a cost estimate, and not after the median project has already signed an agreement."
   }
 }

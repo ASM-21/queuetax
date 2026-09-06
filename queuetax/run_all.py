@@ -54,7 +54,7 @@ def _json_default(obj):
 
 def run_track0(df: pd.DataFrame) -> dict:
     """Dataset provenance and the two ingest traps, recorded as numbers."""
-    from .shared import hazard, ingest
+    from .shared import hazard, ingest, milestones
 
     payload = {
         "n_requests": int(len(df)),
@@ -71,6 +71,7 @@ def run_track0(df: pd.DataFrame) -> dict:
         "dated_subsample_bias": hazard.dated_subsample_bias(df),
         "share_with_real_cluster_label": float(df["real_cluster_key"].notna().mean()),
         "technology_shares": df["technology"].value_counts(normalize=True).round(4).to_dict(),
+        "observed_milestones": milestones.summary(df),
     }
     return payload
 
@@ -117,6 +118,7 @@ def main(argv: list[str] | None = None) -> None:
     if "2" in want:
         by_surv = t2.by_withdrawal_rate(groups)
         by_depth = t2.by_queue_depth(groups)
+        light = t2.CascadeConfig(n_draws=max(draws // 4, 20))
         payload = {
             "config": {
                 "n_draws": draws,
@@ -127,6 +129,9 @@ def main(argv: list[str] | None = None) -> None:
             "headline": t2.headline(groups),
             "by_queue_depth": by_depth.to_dict("records"),
             "by_survivor_share": by_surv.to_dict("records"),
+            "dollar_coverage": t2.dollar_coverage(df, light, params),
+            "scope_day_sensitivity": t2.scope_day_sensitivity(df, light, params).to_dict("records"),
+            "seed_uncertainty": t2.seed_uncertainty(df, light, params),
         }
         _write("track2_cascade.json", payload)
         plotting.fig_track2_cascade(by_surv, by_depth)

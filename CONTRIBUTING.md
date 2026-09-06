@@ -9,7 +9,8 @@ judged mostly on whether they keep that true.
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python tools/fetch_data.py      # downloads the LBNL workbook, about 14 MB
-python -m queuetax.run_all      # writes results/ and figures/, ~10 min
+python -m queuetax.run_all      # writes results/ and figures/, ~12 min
+python tools/collect_meta.py    # records test and figure counts for the guard
 pytest -q
 python tools/check_claims.py
 ```
@@ -35,6 +36,11 @@ minutes. CI uses it.
    recorded in FALSIFICATION.md. Do not delete the attack.
 6. **New assumptions go in a config dataclass**, not inline, so they show up in
    the results JSON and can be swept by track 8.
+7. **If a parameter is observable, measure it.** Two parameters here started as
+   plausible-sounding numbers and are now solved against reported dates in
+   `shared/milestones.py`. If you add one that the LBNL file can constrain,
+   constrain it, and if you cannot, sweep it in track 8 and quote the result as
+   a range.
 
 ## Adding a track
 

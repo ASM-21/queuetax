@@ -18,18 +18,30 @@ the surviving projects' bill rises to 1.91x what they were first assigned if
 the upgrade proceeds at its original size, and 1.17x if the upgrade is re-scoped
 to what the survivors still need. Under a rule where survivors simply keep their
 original shares, 65.1% of scoped upgrade cost is stranded and falls on whoever
-funds the transmission owner.
+funds the transmission owner. The finding speaks for 71.1% of the system's
+upgrade dollars: study groups of one have no cascade by construction.
+
+**Precision.** Sampling is not the uncertainty here. The seed-to-seed spread of
+0.46% is two orders of magnitude below the parameter effects. The uncertainty
+lives in when an upgrade cost becomes firm, which is anchored to the observed
+792-day median from request to interconnection agreement: across the whole
+window the multiple runs 2.14x at one year, 1.91x at the 547-day working
+assumption, and 1.67x at the observed agreement median. Quote it as a range.
 
 **Rests on.** Real withdrawal probability from status on mature cohorts, real
-withdrawal timing where reported, real study-group membership, modeled dollars.
+withdrawal timing where reported, real study-group membership, real agreement
+dates for the scoping anchor, modeled dollars.
 
 **Reproduce.** `python -m queuetax.run_all --tracks 2` then
 `results/track2_cascade.json`, key `headline.weighted_inflation_follows_upgrade`.
 
-**Falsified by.** Withdrawal timing that puts most departures before upgrades
-are scoped; a scope day materially later than 18 months; evidence that
-transmission providers routinely re-scope rather than build committed upgrades,
-which would make 1.17x the operative number rather than 1.91x.
+**Falsified by.** Evidence that upgrade costs firm up much later than the
+agreement median, which would push the multiple below the 1.48x floor of the
+tested window; evidence that transmission providers routinely re-scope rather
+than build committed upgrades, which would make 1.17x the operative number; or a
+shared constraint narrow enough that the finding covers little of the system,
+which attack (i) puts at 33.8% of upgrade dollars at point-of-interconnection
+scale rather than 71.1%.
 
 ## F2. The cascade grows with queue depth, from 1.36x to 3.02x
 
@@ -137,7 +149,11 @@ to the reshuffling.
 
 **Rests on.** A synthetic policy counterfactual: a stated queue-service model,
 not observed post-reform outcomes. Order 2023 made this change in 2023 and the
-outcome data does not exist yet.
+outcome data does not exist yet. The model's study duration is no longer
+invented: it is solved against the observed median of 1,310 days from request to
+commercial operation for the same cohort, and a test pins the primary metric
+as unchanged by that calibration, so the anchoring fixes the level without
+touching the result.
 
 **Reproduce.** `python -m queuetax.run_all --tracks 3` then
 `results/track3_readiness.json`.
@@ -184,6 +200,23 @@ status would understate withdrawal roughly two-fold.
 would let track 2 drop its borrowed-timing assumption for four regions.
 
 ---
+
+## F10. The cascade is insensitive to the model's least-anchored parameter
+
+**Claim.** Locus starting headroom has no empirical anchor anywhere in this
+repo. Halving and doubling it moves the cascade by under 2% (1.91x to 1.95x),
+though it does move how much of the system the finding covers (68.9% to 74.0%
+of upgrade dollars). The result is a statement about withdrawal dynamics, not
+about a guess at spare capacity.
+
+**Rests on.** Attack (h) in the falsification harness.
+
+**Reproduce.** `results/track8_falsification.json`, key
+`attacks.h_locus_headroom.table`.
+
+**Falsified by.** Nothing plausible; this is reported because the parameter
+looked dangerous and turned out not to be, which is worth knowing before
+someone spends effort estimating it.
 
 ## Cross-track thread
 

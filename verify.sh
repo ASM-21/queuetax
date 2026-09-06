@@ -32,6 +32,9 @@ fi
 echo "== tests"
 pytest -q
 
+echo "== recording repo counts"
+python tools/collect_meta.py
+
 echo "== claims guard"
 python tools/check_claims.py
 

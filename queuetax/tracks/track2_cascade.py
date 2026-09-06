@@ -31,7 +31,7 @@ Three treatments bracket what a tariff can do with the hole:
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
@@ -49,8 +49,14 @@ class CascadeConfig:
 
     #: Draws per study group.
     n_draws: int = 200
-    #: Days from request to a scoped upgrade cost. 18 months is the middle of
-    #: the study cycle FERC Order 2023 targets; track 8 varies it.
+    #: Days from request to a firm scoped upgrade cost. Anchored, not asserted:
+    #: the observed median time from request to interconnection agreement is
+    #: 792 days (shared.milestones), and the cost estimate that drives
+    #: withdrawal decisions arrives before the agreement, so the defensible
+    #: window runs from roughly one study cycle to that 792-day upper bound.
+    #: 547 sits inside it. The headline is quoted as a range across the whole
+    #: window because this parameter moves it more than any other; see
+    #: scope_day_sensitivity below.
     scope_day: float = 547.0
     rule: str = "postage_stamp"
     seed: int = 20260904
@@ -222,6 +228,100 @@ def headline(groups: pd.DataFrame, treatments: tuple[str, ...] = TREATMENTS) -> 
         groups["stranded_usd"].sum() / groups["initial_cost_usd"].sum()
     )
     return out
+
+
+def scope_day_sensitivity(
+    df: pd.DataFrame,
+    cfg: "CascadeConfig | None" = None,
+    params: CostParams = DEFAULT_PARAMS,
+    days: tuple[float, ...] = (365.0, 547.0, 792.0, 1100.0),
+) -> pd.DataFrame:
+    """The headline across the whole defensible scoping window.
+
+    Later scoping means more projects leave before the upgrade is written down,
+    so the cascade shrinks. This is the assumption the headline is most
+    sensitive to, which is why it is reported in track 2 itself rather than
+    left for the falsification harness.
+    """
+    cfg = cfg or CascadeConfig()
+    rows = []
+    for day in days:
+        head = headline(simulate(df, replace(cfg, scope_day=float(day)), params))
+        rows.append(
+            {
+                "scope_day": float(day),
+                "weighted_inflation_follows_upgrade": head["weighted_inflation_follows_upgrade"],
+                "weighted_inflation_restudy": head["weighted_inflation_restudy"],
+                "stranded_share_of_initial": head["stranded_share_of_initial"],
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def seed_uncertainty(
+    df: pd.DataFrame,
+    cfg: "CascadeConfig | None" = None,
+    params: CostParams = DEFAULT_PARAMS,
+    seeds: tuple[int, ...] = (20260904, 11, 202, 3003, 40004),
+) -> dict:
+    """Monte Carlo spread of the headline across independent seeds.
+
+    A headline quoted without this is a headline whose precision nobody has
+    checked. Reported as the range across seeds, not a parametric interval,
+    because the draws are not independent across groups within a seed.
+    """
+    cfg = cfg or CascadeConfig()
+    values = [
+        headline(simulate(df, replace(cfg, seed=seed), params))[
+            "weighted_inflation_follows_upgrade"
+        ]
+        for seed in seeds
+    ]
+    arr = np.array(values, dtype=float)
+    return {
+        "n_seeds": len(seeds),
+        "n_draws_each": cfg.n_draws,
+        "mean": float(arr.mean()),
+        "min": float(arr.min()),
+        "max": float(arr.max()),
+        "std": float(arr.std(ddof=1)),
+        "spread_share_of_mean": float((arr.max() - arr.min()) / arr.mean()),
+    }
+
+
+def dollar_coverage(
+    df: pd.DataFrame,
+    cfg: "CascadeConfig | None" = None,
+    params: CostParams = DEFAULT_PARAMS,
+) -> dict:
+    """What share of the system's upgrade cost the cascade headline speaks for.
+
+    A study group of one has no cascade by construction: nobody is left behind
+    to inherit anything. The headline therefore describes the multi-member
+    groups only, and this is how much of the money that is. Quoting the
+    headline without it would imply the whole queue is exposed.
+    """
+    cfg = cfg or CascadeConfig()
+    groups = enumerate_groups(df, method="cluster", group_col=cfg.group_col, params=params)
+    from ..shared.costgen import upgrade_cost_usd
+
+    total = multi = 0.0
+    n_total = n_multi = 0
+    for g in groups:
+        if g.need_mw <= 0:
+            continue
+        cost = upgrade_cost_usd(g.need_mw, g.locus, params)
+        total += cost
+        n_total += 1
+        if g.size >= cfg.min_group_size:
+            multi += cost
+            n_multi += 1
+    return {
+        "n_groups_with_upgrades": n_total,
+        "n_multi_member_groups": n_multi,
+        "share_of_groups_multi_member": float(n_multi / n_total) if n_total else 0.0,
+        "share_of_upgrade_dollars_multi_member": float(multi / total) if total else 0.0,
+    }
 
 
 def _weighted(g: pd.DataFrame, treatment: str) -> float:

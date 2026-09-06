@@ -24,5 +24,7 @@ jobs:
         run: python -m queuetax.run_all --quick
       - name: Tests
         run: pytest -q
+      - name: Record repo counts
+        run: python tools/collect_meta.py
       - name: Verify documented claims
         run: python tools/check_claims.py

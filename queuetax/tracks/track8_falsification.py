@@ -227,17 +227,159 @@ def attack_statistic_choice(
     }
 
 
-def run(
+def attack_scope_at_observed_agreement(
     df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = DEFAULT_DRAWS
 ) -> dict:
-    attacks = {
-        "a_wider_cluster_window": attack_wider_cluster_window(df, params),
-        "b_wide_socialization": attack_wide_socialization(df, params, n_draws),
-        "c_swap_cohorts": attack_swap_cohorts(df),
-        "d_no_scale_economies": attack_no_scale_economies(df, params, n_draws),
-        "e_withdrawal_assumptions": attack_withdrawal_assumptions(df, params, n_draws),
-        "f_statistic_choice": attack_statistic_choice(df, params, n_draws),
+    """(g) Push the scoping milestone to the observed request-to-agreement median.
+
+    The cascade only counts withdrawals that happen after an upgrade is scoped,
+    so the later scoping sits, the smaller it gets. The latest defensible
+    placement is the observed median time from request to interconnection
+    agreement, at which point costs are contractually firm and the estimate
+    that drives withdrawal decisions arrived some time earlier. Running there
+    is the strongest honest attack on the headline.
+    """
+    from ..shared import milestones
+
+    observed = milestones.request_to_agreement(df)
+    table = t2.scope_day_sensitivity(
+        df, t2.CascadeConfig(n_draws=n_draws), params,
+        days=(365.0, 547.0, float(observed["median_days"]), 1100.0),
+    )
+    base = table[table["scope_day"] == 547.0].iloc[0]
+    late = table[table["scope_day"] == float(observed["median_days"])].iloc[0]
+    return {
+        "attack": "scope upgrades at the observed request-to-agreement median instead of 547 days",
+        "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+        "baseline": float(base["weighted_inflation_follows_upgrade"]),
+        "attacked": float(late["weighted_inflation_follows_upgrade"]),
+        "observed_ia_median_days": float(observed["median_days"]),
+        "observed_ia_n": observed["n"],
+        "table": table.to_dict("records"),
+        "range_across_window": [
+            float(table["weighted_inflation_follows_upgrade"].min()),
+            float(table["weighted_inflation_follows_upgrade"].max()),
+        ],
+        "survived": bool(late["weighted_inflation_follows_upgrade"] > 1.2),
+        "note": (
+            "This is the single most influential assumption in track 2, which "
+            "is why the headline is quoted as a range across the whole window "
+            "rather than as the 547-day point estimate alone."
+        ),
     }
+
+
+def attack_locus_headroom(
+    df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = DEFAULT_DRAWS
+) -> dict:
+    """(h) Halve and double the spare capacity a locus starts with.
+
+    Headroom has no empirical anchor anywhere in this repo; it is the most
+    arbitrary structural number in the cost model. If the cascade depends on
+    it, the cascade is a statement about a guess.
+    """
+    rows = []
+    for factor in (0.5, 1.0, 2.0):
+        p = params.with_(headroom_median_mw=params.headroom_median_mw * factor)
+        work = df.copy()
+        work["locus_headroom_mw"] = work["locus_headroom_mw"] * factor
+        head = t2.headline(t2.simulate(work, t2.CascadeConfig(n_draws=n_draws), p))
+        cov = t2.dollar_coverage(work, t2.CascadeConfig(n_draws=n_draws), p)
+        rows.append(
+            {
+                "headroom_factor": factor,
+                "cascade_follows_upgrade": head["weighted_inflation_follows_upgrade"],
+                "cascade_restudy": head["weighted_inflation_restudy"],
+                "share_of_upgrade_dollars_multi_member":
+                    cov["share_of_upgrade_dollars_multi_member"],
+            }
+        )
+    tab = pd.DataFrame(rows)
+    base = float(tab[tab["headroom_factor"] == 1.0]["cascade_follows_upgrade"].iloc[0])
+    return {
+        "attack": "locus starting headroom halved and doubled",
+        "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+        "baseline": base,
+        "attacked": float(tab["cascade_follows_upgrade"].min()),
+        "table": tab.to_dict("records"),
+        "survived": bool(tab["cascade_follows_upgrade"].min() > 1.2),
+    }
+
+
+def attack_narrower_locus(
+    df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = DEFAULT_DRAWS
+) -> dict:
+    """(i) Redefine the shared constraint from county to point of interconnection.
+
+    A study area of transmission provider plus county is a proxy. If the real
+    electrical locus is narrower, far fewer projects share an upgrade and the
+    cascade should cover much less of the money even if its size holds. This
+    attack measures both.
+    """
+    narrow = df.copy()
+    poi = narrow["poi_name"].replace({"nan": None, "": None})
+    narrow["locus"] = narrow["entity"] + " | POI:" + poi.fillna(narrow["county"]).astype(str)
+    months = (narrow["q_date"].dt.year - 2000) * 12 + (narrow["q_date"].dt.month - 1)
+    narrow["cluster_key"] = narrow["locus"] + " | W" + (months // 12).astype(int).astype(str)
+    from ..shared.costgen import locus_headroom_mw
+
+    headroom = {l: locus_headroom_mw(l, params) for l in narrow["locus"].unique()}
+    narrow["locus_headroom_mw"] = narrow["locus"].map(headroom)
+
+    cfg = t2.CascadeConfig(n_draws=n_draws)
+    base_head = t2.headline(t2.simulate(df, cfg, params))
+    base_cov = t2.dollar_coverage(df, cfg, params)
+    att_head = t2.headline(t2.simulate(narrow, cfg, params))
+    att_cov = t2.dollar_coverage(narrow, cfg, params)
+    return {
+        "attack": "study area narrowed from provider-plus-county to point of interconnection",
+        "metric": "dollar-weighted cost inflation, and the share of upgrade dollars it covers",
+        "baseline": base_head["weighted_inflation_follows_upgrade"],
+        "attacked": att_head["weighted_inflation_follows_upgrade"],
+        "baseline_dollar_coverage": base_cov["share_of_upgrade_dollars_multi_member"],
+        "attacked_dollar_coverage": att_cov["share_of_upgrade_dollars_multi_member"],
+        "baseline_groups": base_head["n_groups"],
+        "attacked_groups": att_head["n_groups"],
+        "survived": bool(att_head["weighted_inflation_follows_upgrade"] > 1.2),
+        "note": (
+            "The cascade size and the share of the system it speaks for are "
+            "different quantities, and a narrower locus moves them differently."
+        ),
+    }
+
+
+def run(
+    df: pd.DataFrame,
+    params: CostParams = DEFAULT_PARAMS,
+    n_draws: int = DEFAULT_DRAWS,
+    only: tuple[str, ...] | None = None,
+) -> dict:
+    """Run the harness. `only` runs a subset, so the suite can be split across
+    invocations; merge the resulting `attacks` dicts and recount."""
+    want = None if only is None else set(only)
+    runners = {
+        "a_wider_cluster_window": lambda: attack_wider_cluster_window(df, params),
+        "b_wide_socialization": lambda: attack_wide_socialization(df, params, n_draws),
+        "c_swap_cohorts": lambda: attack_swap_cohorts(df),
+        "d_no_scale_economies": lambda: attack_no_scale_economies(df, params, n_draws),
+        "e_withdrawal_assumptions": lambda: attack_withdrawal_assumptions(df, params, n_draws),
+        "f_statistic_choice": lambda: attack_statistic_choice(df, params, n_draws),
+        # The three parameter-sweep attacks run at half the draws: track 2's
+        # seed_uncertainty shows Monte Carlo spread is under half a percent of
+        # the headline, two orders of magnitude below the effects these sweeps
+        # are measuring, so more draws would buy precision nobody needs.
+        "g_scope_at_observed_agreement": lambda: attack_scope_at_observed_agreement(
+            df, params, max(n_draws // 2, 30)
+        ),
+        "h_locus_headroom": lambda: attack_locus_headroom(df, params, max(n_draws // 2, 30)),
+        "i_narrower_locus": lambda: attack_narrower_locus(df, params, max(n_draws // 2, 30)),
+    }
+    attacks = {k: fn() for k, fn in runners.items() if want is None or k in want}
+    return summarize(attacks)
+
+
+def summarize(attacks: dict) -> dict:
+    """Wrap an attack dict with its counts, so merged halves recount correctly."""
     return {
         "attacks": attacks,
         "n_attacks": len(attacks),

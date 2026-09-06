@@ -72,6 +72,7 @@ def build_claims() -> list[Claim]:
     t6 = _load("track6_regional")
     t7 = _load("track7_independent")
     t8 = _load("track8_falsification")
+    meta = _load("meta")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -138,7 +139,31 @@ def build_claims() -> list[Claim]:
               plain, 0.01),
         Claim("t7_gap", r"agree to within ([\d.]+)%",
               lambda: max(g["relative_gap"] for g in t7["gaps"].values()) * 100, pct, 0.05),
-        Claim("t8_survived", r"([\d]+) of six attacks",
+        Claim("t2_coverage",
+              r"speaks for ([\d.]+)% of the system's upgrade dollars",
+              lambda: d("dollar_coverage", "share_of_upgrade_dollars_multi_member",
+                        source=t2) * 100, pct, 0.05),
+        Claim("t2_scope_low", r"([\d.]+)x at the observed agreement median",
+              lambda: [r for r in t2["scope_day_sensitivity"]
+                       if abs(r["scope_day"] - 792.0) < 1][0][
+                  "weighted_inflation_follows_upgrade"], mult, 0.01),
+        Claim("t2_seed_spread", r"seed-to-seed spread of ([\d.]+)%",
+              lambda: d("seed_uncertainty", "spread_share_of_mean", source=t2) * 100,
+              pct, 0.05),
+        Claim("t8_narrow_coverage",
+              r"falls to ([\d.]+)% of upgrade dollars at point-of-interconnection scale",
+              lambda: t8["attacks"]["i_narrower_locus"]["attacked_dollar_coverage"] * 100,
+              pct, 0.05),
+        Claim("t3_calibrated_median", r"observed median of ([\d,]+) days",
+              lambda: d("study_duration_calibration", "observed_median_days", source=t3),
+              plain, 0.6),
+        Claim("meta_tests", r"([\d]+) tests cover the rest",
+              lambda: float(meta["n_tests"]), plain),
+        # Patterns are matched against whitespace-flattened text, so the code
+        # block's alignment collapses to single spaces here.
+        Claim("meta_tests_layout", r"tests/ ([\d]+) tests",
+              lambda: float(meta["n_tests"]), plain),
+        Claim("t8_survived", r"([\d]+) of nine attacks",
               lambda: float(t8["n_survived"]), plain),
     ]
 

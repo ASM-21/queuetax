@@ -133,6 +133,45 @@ def test_track2_headline_uses_the_dollar_weighted_statistic(results):
     assert attack["ratio_of_statistics"] > 2.0
 
 
+def test_track2_cascade_shrinks_as_scoping_gets_later(results):
+    """A structural invariant: the later an upgrade is written down, the more
+    projects have already left before anyone owes anything."""
+    rows = sorted(results["track2_cascade"]["scope_day_sensitivity"],
+                  key=lambda r: r["scope_day"])
+    values = [r["weighted_inflation_follows_upgrade"] for r in rows]
+    assert values == sorted(values, reverse=True)
+    assert values[-1] > 1.2, "the cascade must survive the latest defensible scoping"
+
+
+def test_track2_scope_day_sits_inside_the_observed_window(results):
+    window = results["track0_data"]["observed_milestones"]["scoping_window_days"]
+    assert window[0] <= results["track2_cascade"]["config"]["scope_day"] <= window[1]
+
+
+def test_track2_monte_carlo_noise_is_negligible(results):
+    """If seed spread approached the size of the effects being measured, every
+    sensitivity in this repo would be noise."""
+    unc = results["track2_cascade"]["seed_uncertainty"]
+    assert unc["spread_share_of_mean"] < 0.02
+    scope = results["track2_cascade"]["scope_day_sensitivity"]
+    effect = max(r["weighted_inflation_follows_upgrade"] for r in scope) - min(
+        r["weighted_inflation_follows_upgrade"] for r in scope
+    )
+    assert effect > 20 * unc["std"]
+
+
+def test_track2_headline_states_what_share_of_the_money_it_covers(results):
+    """Single-project study groups have no cascade by construction, so the
+    headline speaks for the multi-member groups only."""
+    cov = results["track2_cascade"]["dollar_coverage"]
+    assert 0.5 < cov["share_of_upgrade_dollars_multi_member"] < 0.9
+    # More than half the money sits in groups larger than the median group.
+    assert (
+        cov["share_of_upgrade_dollars_multi_member"]
+        > cov["share_of_groups_multi_member"]
+    )
+
+
 # --- track 3 -----------------------------------------------------------------
 
 def test_track3_readiness_signal_is_fitted_out_of_sample(results):
@@ -154,6 +193,28 @@ def test_track3_median_completion_time_is_marked_unreliable(results):
     check = results["track3_readiness"]["circularity_check"]
     assert check["median_metric_is_unreliable"]
     assert abs(check["signal_minus_noise_days"]) < abs(check["real_improvement_days"]) / 2
+
+
+def test_track3_study_duration_is_calibrated_to_observed_completions(results):
+    cal = results["track3_readiness"]["study_duration_calibration"]
+    assert cal["converged"]
+    assert abs(cal["simulated_median_days"] - cal["observed_median_days"]) < 20
+    assert cal["observed_n"] > 500
+
+
+def test_track3_primary_metric_does_not_depend_on_the_calibrated_duration(small_frame):
+    """The calibration fixes the LEVEL of completion times. If it moved the
+    primary metric, the calibration would be smuggling in the answer."""
+    fit = t3.fit_readiness(small_frame, 2014, 2015)
+    ev = small_frame.set_index("project_id").loc[fit["evaluation_ids"]].reset_index()
+    ev["request_day"] = (ev["q_date"] - ev["q_date"].min()).dt.days.astype(float)
+    waste = []
+    for base in (540.0, 1200.0):
+        cfg = t3.QueueServiceConfig(base_study_days=base)
+        run = t3.simulate_policy(ev, fit["p_withdraw"], fit["p_withdraw"], cfg, "frfs",
+                                 rng=np.random.default_rng(7))
+        waste.append(run["early_cycle_waste_share"])
+    assert waste[0] == pytest.approx(waste[1])
 
 
 def test_track3_both_policies_face_the_same_population(small_frame):
@@ -285,7 +346,7 @@ def test_track7_finds_the_same_study_groups(results):
 
 def test_track8_records_every_attack(results):
     payload = results["track8_falsification"]
-    assert payload["n_attacks"] == 6
+    assert payload["n_attacks"] == 9
     for name, attack in payload["attacks"].items():
         assert "attack" in attack and "metric" in attack, name
         assert "survived" in attack, name
@@ -306,3 +367,29 @@ def test_track8_cascade_survives_the_lowest_defensible_withdrawal_rate(results):
     attack = results["track8_falsification"]["attacks"]["e_withdrawal_assumptions"]
     assert attack["attacked"] > 1.2
     assert attack["attacked"] < attack["baseline"]
+
+
+def test_track8_cascade_survives_scoping_at_the_observed_agreement_date(results):
+    attack = results["track8_falsification"]["attacks"]["g_scope_at_observed_agreement"]
+    assert attack["attacked"] > 1.2
+    assert attack["attacked"] < attack["baseline"]
+    lo, hi = attack["range_across_window"]
+    assert hi / lo < 1.6, "the scoping window must not swing the headline by more than 60%"
+
+
+def test_track8_cascade_is_insensitive_to_the_headroom_guess(results):
+    """Headroom is the least anchored number in the cost model, so the cascade
+    had better not depend on it."""
+    table = results["track8_falsification"]["attacks"]["h_locus_headroom"]["table"]
+    values = [r["cascade_follows_upgrade"] for r in table]
+    assert (max(values) - min(values)) / min(values) < 0.05
+
+
+def test_track8_narrower_locus_shrinks_coverage_more_than_the_cascade(results):
+    """The size of the cascade and the share of the system it speaks for are
+    different quantities, and a narrower shared constraint separates them."""
+    attack = results["track8_falsification"]["attacks"]["i_narrower_locus"]
+    cascade_drop = 1 - attack["attacked"] / attack["baseline"]
+    coverage_drop = 1 - attack["attacked_dollar_coverage"] / attack["baseline_dollar_coverage"]
+    assert attack["attacked"] > 1.2
+    assert coverage_drop > 2 * cascade_drop

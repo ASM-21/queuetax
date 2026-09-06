@@ -104,5 +104,46 @@
       "median_inflation": 1.6866304837027042,
       "mean_size": 2.5833333333333335
     }
-  ]
+  ],
+  "dollar_coverage": {
+    "n_groups_with_upgrades": 11574,
+    "n_multi_member_groups": 5906,
+    "share_of_groups_multi_member": 0.5102816658026611,
+    "share_of_upgrade_dollars_multi_member": 0.7109051593090795
+  },
+  "scope_day_sensitivity": [
+    {
+      "scope_day": 365.0,
+      "weighted_inflation_follows_upgrade": 2.1418603216565715,
+      "weighted_inflation_restudy": 1.2064907086110672,
+      "stranded_share_of_initial": 0.6997851583946865
+    },
+    {
+      "scope_day": 547.0,
+      "weighted_inflation_follows_upgrade": 1.9175616588725823,
+      "weighted_inflation_restudy": 1.173046589225338,
+      "stranded_share_of_initial": 0.653042958734673
+    },
+    {
+      "scope_day": 792.0,
+      "weighted_inflation_follows_upgrade": 1.665412386496955,
+      "weighted_inflation_restudy": 1.1321236976298215,
+      "stranded_share_of_initial": 0.5769056309581924
+    },
+    {
+      "scope_day": 1100.0,
+      "weighted_inflation_follows_upgrade": 1.4827446517696594,
+      "weighted_inflation_restudy": 1.0995696025759292,
+      "stranded_share_of_initial": 0.49517798587931033
+    }
+  ],
+  "seed_uncertainty": {
+    "n_seeds": 5,
+    "n_draws_each": 50,
+    "mean": 1.91448716724375,
+    "min": 1.9110548404029533,
+    "max": 1.919844438370669,
+    "std": 0.003978741423250812,
+    "spread_share_of_mean": 0.0045910978762892084
+  }
 }

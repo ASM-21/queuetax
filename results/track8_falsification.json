@@ -80,8 +80,87 @@
       "ratio_of_statistics": 3.6442102101395566,
       "survived": true,
       "note": "The headline uses the dollar-weighted figure. The mean of ratios is reported here only so the gap between the two is on the record."
+    },
+    "g_scope_at_observed_agreement": {
+      "attack": "scope upgrades at the observed request-to-agreement median instead of 547 days",
+      "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+      "baseline": 1.920817235447655,
+      "attacked": 1.6784361329760875,
+      "observed_ia_median_days": 792.0,
+      "observed_ia_n": 1837,
+      "table": [
+        {
+          "scope_day": 365.0,
+          "weighted_inflation_follows_upgrade": 2.1470866084927227,
+          "weighted_inflation_restudy": 1.2073281477753595,
+          "stranded_share_of_initial": 0.7010420021669317
+        },
+        {
+          "scope_day": 547.0,
+          "weighted_inflation_follows_upgrade": 1.920817235447655,
+          "weighted_inflation_restudy": 1.172452060824294,
+          "stranded_share_of_initial": 0.654038119489687
+        },
+        {
+          "scope_day": 792.0,
+          "weighted_inflation_follows_upgrade": 1.6784361329760875,
+          "weighted_inflation_restudy": 1.1334067833248,
+          "stranded_share_of_initial": 0.5793435752908827
+        },
+        {
+          "scope_day": 1100.0,
+          "weighted_inflation_follows_upgrade": 1.4902838680638038,
+          "weighted_inflation_restudy": 1.0999050280857425,
+          "stranded_share_of_initial": 0.49664504570414847
+        }
+      ],
+      "range_across_window": [
+        1.4902838680638038,
+        2.1470866084927227
+      ],
+      "survived": true,
+      "note": "This is the single most influential assumption in track 2, which is why the headline is quoted as a range across the whole window rather than as the 547-day point estimate alone."
+    },
+    "h_locus_headroom": {
+      "attack": "locus starting headroom halved and doubled",
+      "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+      "baseline": 1.920817235447655,
+      "attacked": 1.9094006802553634,
+      "table": [
+        {
+          "headroom_factor": 0.5,
+          "cascade_follows_upgrade": 1.9094006802553634,
+          "cascade_restudy": 1.181196432493157,
+          "share_of_upgrade_dollars_multi_member": 0.6895468660249257
+        },
+        {
+          "headroom_factor": 1.0,
+          "cascade_follows_upgrade": 1.920817235447655,
+          "cascade_restudy": 1.172452060824294,
+          "share_of_upgrade_dollars_multi_member": 0.7109051593090795
+        },
+        {
+          "headroom_factor": 2.0,
+          "cascade_follows_upgrade": 1.9434911630505072,
+          "cascade_restudy": 1.1652656005409572,
+          "share_of_upgrade_dollars_multi_member": 0.7398378307066726
+        }
+      ],
+      "survived": true
+    },
+    "i_narrower_locus": {
+      "attack": "study area narrowed from provider-plus-county to point of interconnection",
+      "metric": "dollar-weighted cost inflation, and the share of upgrade dollars it covers",
+      "baseline": 1.920817235447655,
+      "attacked": 1.6661976608667652,
+      "baseline_dollar_coverage": 0.7109051593090795,
+      "attacked_dollar_coverage": 0.3376933141811931,
+      "baseline_groups": 5906,
+      "attacked_groups": 2590,
+      "survived": true,
+      "note": "The cascade size and the share of the system it speaks for are different quantities, and a narrower locus moves them differently."
     }
   },
-  "n_attacks": 6,
-  "n_survived": 6
+  "n_attacks": 9,
+  "n_survived": 9
 }
