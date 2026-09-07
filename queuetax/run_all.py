@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .shared import costgen, plotting
+from .shared import costgen, plotting, validation
 from .shared.data import queue_frame
 from .tracks import track1_cluster_vs_serial as t1
 from .tracks import track2_cascade as t2
@@ -92,7 +92,13 @@ def main(argv: list[str] | None = None) -> None:
 
     if "0" in want:
         _write("track0_data.json", run_track0(df))
-        print("track 0 (provenance) written")
+        score = validation.scorecard(df, params)
+        _write("validation.json", score)
+        print(
+            f"track 0 (provenance) written; held-out cost checks: "
+            f"{score['n_pass']} pass, {score['n_near_miss']} near miss, "
+            f"{score['n_fail']} fail"
+        )
 
     if "1" in want:
         t0 = time.time()

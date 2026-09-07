@@ -57,16 +57,24 @@ split, with the permutation null at -0.5 points in both. Out-of-sample AUC is
 **Why.** The 0.7 scaling exponent is why one jointly sized upgrade beats several
 separate ones. It is a convention, not a measurement.
 
-**Result.** SURVIVED, WITH A CLAIM RESCOPED. The cascade is barely affected
-(1.91x at 0.7, 1.97x at 0.85, 2.04x at 1.0) and track 1's redistribution
-direction holds (the share paying more rises from 17.0% to 34.9%, still a
-minority). But track 1's system-wide saving collapses from 28.8% to 2.75%.
+**Result.** SURVIVED, WITH A CLAIM RESCOPED TWICE. The cascade is barely
+affected (1.91x at 0.7, 1.97x at 0.85, 1.99x at 0.90, 2.04x at 1.0) and track
+1's redistribution direction holds at every exponent (the share paying more
+rises from 17.0% to 34.9%, a minority throughout). The system-wide saving does
+not hold: it runs 28.8%, 17.0%, 12.5% and 2.75% across the same sweep.
 
-**Rescoping.** The saving claim is now stated only with its condition attached:
-cluster study cuts total spend by 28.8% **given economies of scale in upgrade
-sizing**. Without them, cluster study is a redistribution mechanism with almost
-no efficiency gain. Every place that number appears in the README and FINDINGS
-carries the qualifier, and a test asserts the qualifier's numeric basis.
+**First rescoping.** The saving was restated with its condition attached rather
+than as a bare number.
+
+**Second rescoping, after the held-out scorecard.** The condition turned out to
+be checkable. Berkeley Lab publishes solar network upgrade cost against project
+size, roughly $300/kW under 25 MW against $200/kW above 400 MW. The model's own
+gradient is 0.41 against that published 0.67, so its economies of scale are
+steeper than the data supports, and the published gradient implies an exponent
+near 0.90. The saving is therefore now quoted as a range with the low end
+favoured: 12.5% at the implied exponent rather than 28.8% at the convention.
+This was found by looking for published facts the model had not been fitted to,
+which is the entire reason the scorecard exists.
 
 ### E. Push the withdrawal inputs toward the smallest defensible cascade
 
@@ -176,6 +184,31 @@ how much of the system it touches is not, and the README and FINDINGS now say
 both numbers rather than only the larger one.
 
 ---
+
+## The held-out scorecard
+
+Only two numbers were used to calibrate the cost model. Four other published
+aggregates are checked in `results/validation.json`, and they are checked
+precisely because failing them is informative:
+
+| check | model | published | verdict |
+|---|---|---|---|
+| network share of total cost | 89.5% | 70-85% | fail, too network-heavy |
+| point-of-interconnection cost, 75th pct | $24/kW | typically under $50/kW | pass |
+| project-size gradient, >400 MW over <25 MW | 0.41 | about 0.67 | fail, too steep |
+| PJM cost over SPP cost | 1.29 | above 1 | pass |
+
+Neither failure was fixed by re-fitting, because a target that gets adjusted
+until it passes is not a check. The network-share miss does not touch any
+allocation result: direct-assignment cost is charged identically under every
+rule and methodology, so it cancels out of every comparison in the repo. The
+size-gradient miss does have a consequence, and it took a claim down with it,
+as attack (d) above records.
+
+Two published facts are declared untestable rather than skipped. Anything
+conditioned on project status cannot be checked against a cost model that is
+blind to outcomes by design, and the cost escalation check was held out during
+calibration and failed outright.
 
 ## The guard caught the author
 

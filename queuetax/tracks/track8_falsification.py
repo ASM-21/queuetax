@@ -131,7 +131,10 @@ def attack_no_scale_economies(
     linear cost curve, it is not coming from the scaling assumption.
     """
     rows = []
-    for exponent in (0.70, 0.85, 1.00):
+    # 0.90 is the exponent implied by Berkeley Lab's published project-size
+    # gradient (see shared.validation), so the sweep covers the value the
+    # evidence points at, not just the convention and the null.
+    for exponent in (0.70, 0.85, 0.90, 1.00):
         p = params.with_(exponent=exponent)
         paired = t1.paired_frame(df, params=p)
         totals = t1.system_totals(paired)
@@ -150,8 +153,11 @@ def attack_no_scale_economies(
     tab = pd.DataFrame(rows)
     linear = tab[tab["exponent"] == 1.0].iloc[0]
     base = tab[tab["exponent"] == 0.70].iloc[0]
+    implied = tab[tab["exponent"] == 0.90].iloc[0]
     return {
         "attack": "upgrade cost curve made linear in capacity (exponent 0.7 -> 1.0)",
+        "saving_at_implied_exponent": float(implied["cluster_saving_share"]),
+        "pays_more_at_implied_exponent": float(implied["share_pays_more_under_cluster"]),
         "metric": "cluster study's system-wide saving, and the cascade",
         "table": tab.to_dict("records"),
         "baseline": float(base["cluster_saving_share"]),

@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "network_share_of_total": {
+      "value": 0.8948861689231788,
+      "target": [
+        0.7,
+        0.85
+      ],
+      "verdict": "fail",
+      "source": "LBNL: network upgrades are 70-85% of total interconnection cost",
+      "reading": "The model puts slightly more weight on network upgrades and less on direct-assignment facilities than the published split. It does not change any allocation result, because the direct-assignment portion is charged identically under every rule and methodology."
+    },
+    "poi_cost_p75_usd_per_kw": {
+      "value": 24.001716894699,
+      "target": [
+        0.0,
+        50.0
+      ],
+      "verdict": "pass",
+      "source": "LBNL: point-of-interconnection costs for solar and storage typically below $50/kW"
+    },
+    "size_gradient_ratio": {
+      "value": 0.4055865155760762,
+      "target": [
+        0.55,
+        0.8
+      ],
+      "verdict": "fail",
+      "source": "LBNL: solar network upgrade cost about $300/kW under 25 MW against about $200/kW above 400 MW",
+      "implied_exponent": 0.9020677302308914,
+      "repo_exponent": 0.7,
+      "caveat": "The published gradient is for solar network upgrade costs and bundles real effects beyond pure scale economics, so reading an exponent straight off it is one interpretation, not a measurement of the cost curve. It is enough to say the repo's 0.70 is steeper than the data suggests, which is why the cluster-saving claim is stated as a range rather than a point.",
+      "reading": "The model's economies of scale are steeper than the published gradient, so it flatters large projects. The published gradient implies an exponent near the implied_exponent value rather than the repo's 0.70, and track 8's exponent sweep shows what that costs: the cascade barely moves, but cluster study's system-wide saving mostly disappears."
+    },
+    "pjm_over_spp": {
+      "value": 1.290403077169189,
+      "target": [
+        1.0,
+        Infinity
+      ],
+      "verdict": "pass",
+      "source": "LBNL: PJM complete-project costs $84/kW against SPP $57/kW"
+    }
+  },
+  "not_testable": {
+    "status_conditional_costs": "Published figures conditioned on project status (95% of complete PJM projects under $200/kW, withdrawn projects at $599/kW mean) cannot be checked here. The cost model is deliberately blind to outcomes, so it cannot produce a status gradient at all. Track 5 measures what coupling would be needed to produce one instead.",
+    "cost_escalation_over_time": "The model predicts a decline in cost per kW from the 2000s to the 2020s where Berkeley Lab observes roughly a doubling. This check was held out during calibration and failed; it is recorded in FALSIFICATION.md and bounds what the repo can be used for."
+  },
+  "n_checks": 4,
+  "n_pass": 2,
+  "n_near_miss": 0,
+  "n_fail": 2,
+  "by_size_usd_per_kw": {
+    "<25": 326.079288239231,
+    "25-100": 224.96418040303277,
+    "100-400": 173.71803485956053,
+    ">400": 132.25336231847672
+  },
+  "by_region_usd_per_kw_2020plus": {
+    "CAISO": 148.53891240247805,
+    "ERCOT": 151.21957513902046,
+    "ISO-NE": 157.1092134454604,
+    "MISO": 195.13285855258795,
+    "NYISO": 115.24908549320452,
+    "PJM": 277.3577578364249,
+    "SPP": 214.9388534045317,
+    "Southeast": 181.88622353547112,
+    "West": 139.62391306357233
+  }
+}

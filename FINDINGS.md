@@ -74,10 +74,12 @@ one percentage point).
 **Reproduce.** `python -m queuetax.run_all --tracks 1` then
 `results/track1_cluster_vs_serial.json`.
 
-**Falsified by.** A cost curve without economies of scale: the saving falls to
-2.75% on a linear cost curve, so the spend reduction is a claim about scaling,
-not about clustering as such. The redistribution direction survives that attack;
-the saving magnitude does not.
+**Falsified by.** The saving already is, in effect: the held-out validation
+scorecard says the model's economies of scale are steeper than the published
+size gradient, which is why the number is quoted as a range with the low end
+favoured. The redistribution direction survives every exponent tested, a doubled
+cluster window, all three allocation rules, and a comparison against real
+published cluster labels.
 
 ## F4. The cascade appears in all nine regions, and PJM is sixth of nine
 

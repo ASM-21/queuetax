@@ -54,7 +54,7 @@ dollar moves.
 
 | # | Question | Data | Method | Status |
 |---|----------|------|--------|--------|
-| 1 | Does cluster study change what a project is assigned, versus serial study? | real queue, real cluster labels where published | within-project paired comparison, Wilcoxon signed-rank | direction holds under all three allocation rules and a doubled window |
+| 1 | Does cluster study change what a project is assigned, versus serial study? | real queue, real cluster labels where published | within-project paired comparison, Wilcoxon signed-rank | redistribution direction robust; the size of the system-wide saving is not |
 | 2 | How much of a withdrawn project's cost lands on the projects behind it? | real withdrawal rates, timing and agreement dates | Monte Carlo over withdrawal sequences, three tariff treatments | headline, quoted as a range over the scoping window |
 | 3 | Does first-ready-first-served beat first-come-first-served? | real cohorts, readiness fitted out of sample, observed completion times | queue-service simulation calibrated to real durations, with a permutation null | synthetic policy counterfactual |
 | 4 | Do allocation rules favour some technologies? | real technology tags and siting | per-project rule swing, interaction test, locus-clustered errors | null within clusters, significant across regimes |
@@ -86,9 +86,12 @@ at one year to 1.48x at three, so read the finding as "roughly 1.5x to 2.1x,
 projects are assigned less under cluster study than under serial study, 17.0%
 are assigned more, and the shift is a change of shape rather than of level: the
 25th percentile assignment rises while the 99th percentile falls by a third.
-Clustering also cuts total upgrade spend by 28.8%, though that saving is
-conditional on economies of scale in upgrade sizing and falls to 2.75% on a
-linear cost curve.
+Clustering also cuts total upgrade spend, but by how much is the weakest number
+in the repo and it is now stated as a range: 28.8% at the conventional 0.70
+scaling exponent, 12.5% at the exponent implied by Berkeley Lab's published
+project-size gradient, and 2.75% on a linear cost curve. The published gradient
+points at the low end, so read the saving as roughly one tenth of upgrade
+spend, not three.
 
 **The headline covers most of the money, but that depends on how wide a shared
 constraint really is.** Study groups of one have no cascade by construction, so
@@ -150,9 +153,16 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 - **The headline is reproduced independently.** Track 7 rebuilds the queue
   sequencing, allocation and cascade arithmetic in a different style with no
   shared allocation code. The two engines agree to within 0.34%.
+- **The cost model is scored against facts it was never fitted to.** Only two
+  numbers were used to calibrate it. Four other published aggregates are checked
+  in `results/validation.json`: it reproduces the point-of-interconnection cost
+  level and the PJM-over-SPP ordering, and it fails on the network share of
+  total cost (89.5% against a published 70-85%) and on the project-size gradient
+  (too steep, which is what forced the saving claim above into a range). The
+  failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 111 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 120 tests cover the rest.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
   nine deliberate attempts to break these claims, what survived, what got
   rescoped, and the three statistical traps caught during the build.
@@ -174,12 +184,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 
 ```
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
-                     withdrawal hazard, observed milestones
+                     withdrawal hazard, observed milestones, held-out validation
 queuetax/tracks/     eight independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, check_claims.py
-results/             one JSON per track, what check_claims verifies against
+results/             one JSON per track plus validation.json and meta.json,
+                     which is what check_claims verifies against
 figures/             six figures
-tests/               111 tests
+tests/               120 tests
 ```
 
 ## Reproduce

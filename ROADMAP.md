@@ -21,7 +21,27 @@ Anyone who can reach emp.lbl.gov can do this: point `QUEUETAX_DATA` at the
 queue file, add a cost loader alongside `costgen`, and the allocation engine
 takes real dollars without modification.
 
-## 2. Explain the cost escalation the model cannot
+## 2. Fix the two published facts the cost model misses
+
+The held-out scorecard (`results/validation.json`) fails two of four checks, and
+both failures are actionable:
+
+- **Economies of scale are too steep.** The model's project-size gradient is
+  0.41 where Berkeley Lab's published gradient is about 0.67, implying a cost
+  exponent near 0.90 rather than 0.70. This already forced the cluster-saving
+  claim into a range. Adopting 0.90 means re-running `tools/calibrate_costs.py`,
+  since the cost level was fitted at 0.70, and re-checking every documented
+  number, which the claims guard will enumerate. It is deliberately left undone
+  here rather than done hastily, because the published gradient is a solar
+  network-cost relationship that bundles effects beyond pure scaling, so reading
+  an exponent off it is an interpretation.
+- **Direct-assignment cost is too small a share.** Network upgrades are 89.5% of
+  modeled total cost against a published 70-85%. This one cancels out of every
+  allocation comparison, so it is cosmetic for current results, but it would
+  matter to anyone reading cost levels off this repo, which they should not be
+  doing anyway.
+
+## 3. Explain the cost escalation the model cannot
 
 The congestion mechanism predicts a 14% DECLINE in cost per kW from the 2000s
 to the 2020s. Berkeley Lab observes roughly a doubling. Something real is
@@ -29,7 +49,7 @@ missing: upgrades reaching further from the point of interconnection, equipment
 cost inflation, or a change in what studies scope. Until that gap closes, no
 track here should be read as explaining why interconnection got expensive.
 
-## 3. A better electrical locus
+## 4. A better electrical locus
 
 Study areas are transmission provider plus county, which is a proxy for
 "shares a constraint". Point-of-interconnection names exist for 92% of requests
@@ -39,7 +59,7 @@ share of system dollars it speaks for falls from 71.1% to 33.8%, so the locus
 definition sets the reach of the entire repo. A real fix would map requests to
 substations or to the constrained elements named in study reports.
 
-## 4. A tighter anchor for when upgrade costs become firm
+## 5. A tighter anchor for when upgrade costs become firm
 
 Track 2's scoping milestone is now bracketed by observed interconnection
 agreement dates rather than asserted, but the bracket is wide: the cascade runs
@@ -48,19 +68,19 @@ impact study completion dates, which is when the cost estimate actually lands,
 would close it. Those exist in ISO queue postings and study reports, not in the
 LBNL file.
 
-## 5. Withdrawal timing where it is not reported
+## 6. Withdrawal timing where it is not reported
 
 NYISO and SPP report no withdrawal dates at all, and West and Southeast report
 few. Those four regions borrow a pooled timing distribution today. State
 commission filings and ISO queue snapshots could recover real timing.
 
-## 6. Track 3 against actual outcomes
+## 7. Track 3 against actual outcomes
 
 First-ready-first-served took effect under Order 2023. When post-reform cohorts
 mature, the counterfactual in track 3 can be replaced with a comparison against
 what happened, and the simulated version becomes the pre-registration.
 
-## 7. Load interconnection
+## 8. Load interconnection
 
 The dataset covers generation. Large load interconnection (data centres in
 particular) now triggers the same upgrades and the same allocation fights, and

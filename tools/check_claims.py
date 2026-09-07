@@ -73,6 +73,7 @@ def build_claims() -> list[Claim]:
     t7 = _load("track7_independent")
     t8 = _load("track8_falsification")
     meta = _load("meta")
+    val = _load("validation")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -101,9 +102,16 @@ def build_claims() -> list[Claim]:
                         source=t1) * 100, pct, 0.05),
         Claim("t1_saving", r"cuts total upgrade spend by ([\d.]+)%",
               lambda: d("system_totals", "cluster_saving_share", source=t1) * 100, pct, 0.05),
-        Claim("t1_saving_linear", r"falls to ([\d.]+)% on a linear cost curve",
+        Claim("t1_saving_linear", r"([\d.]+)% on a linear cost curve",
               lambda: [r for r in t8["attacks"]["d_no_scale_economies"]["table"]
                        if r["exponent"] == 1.0][0]["cluster_saving_share"] * 100, pct, 0.1),
+        Claim("validation_network_share",
+              r"([\d.]+)% against a published 70-85%",
+              lambda: d("checks", "network_share_of_total", "value", source=val) * 100,
+              pct, 0.05),
+        Claim("t1_saving_implied", r"([\d.]+)% at the exponent implied",
+              lambda: t8["attacks"]["d_no_scale_economies"]["saving_at_implied_exponent"] * 100,
+              pct, 0.05),
         Claim("t2_committed", r"pay ([\d.]+)x their original assignment",
               lambda: d("headline", "weighted_inflation_follows_upgrade", source=t2),
               mult, 0.01),
@@ -176,6 +184,10 @@ REQUIRED_CAVEATS = [
      "the failed held-out calibration check must stay stated"),
     ("dollar-weighted", "the headline statistic must be named wherever it is quoted"),
     ("synthetic policy counterfactual", "track 3 must stay labelled as a simulation"),
+    ("implied by Berkeley Lab's published project-size gradient",
+     "the saving range must stay tied to the published evidence that narrows it"),
+    ("failures are published, not fixed by re-fitting",
+     "the held-out scorecard must keep saying what happens to a failed check"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study

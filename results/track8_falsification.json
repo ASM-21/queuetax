@@ -33,6 +33,8 @@
     },
     "d_no_scale_economies": {
       "attack": "upgrade cost curve made linear in capacity (exponent 0.7 -> 1.0)",
+      "saving_at_implied_exponent": 0.1251615777669025,
+      "pays_more_at_implied_exponent": 0.22801834241221186,
       "metric": "cluster study's system-wide saving, and the cascade",
       "table": [
         {
@@ -48,6 +50,13 @@
           "share_pays_more_under_cluster": 0.20195118948696641,
           "cascade_follows_upgrade": 1.9718808973107405,
           "cascade_restudy": 1.0731722808407809
+        },
+        {
+          "exponent": 0.9,
+          "cluster_saving_share": 0.1251615777669025,
+          "share_pays_more_under_cluster": 0.22801834241221186,
+          "cascade_follows_upgrade": 1.9929840121754887,
+          "cascade_restudy": 1.0436453446995007
         },
         {
           "exponent": 1.0,
