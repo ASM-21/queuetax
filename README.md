@@ -62,6 +62,7 @@ dollar moves.
 | 6 | Does the cascade generalize beyond PJM? | all nine regions | track 2 re-run per region | it does, and PJM is not the worst case |
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
 | 8 | Can the headlines be broken on purpose? | nine attacks | falsification harness | 9 of nine attacks left the claims standing, one rescoped |
+| 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
 
 ## Findings
 
@@ -101,6 +102,17 @@ constraint from provider-plus-county down to individual points of
 interconnection and the cascade only drops to 1.67x, but its reach falls to
 33.8% of upgrade dollars at point-of-interconnection scale. The size of the
 effect is robust; how much of the system it touches is not.
+
+**Cutting finer than the region mostly produces noise, not insight.** Exposure
+by transmission owner looks like it varies more than exposure by region: 1.93x
+between the highest and lowest of 65 utilities, against 1.42x across the nine
+regions. That comparison is a trap. Shuffling utility labels within each region,
+which keeps every region and every utility's group count and destroys only which
+groups belong to whom, produces a spread of 1.71x on its own. Only 24.3% of the
+variance is real structure. Something is there (p = 0.02, and the region explains
+23.3% of utility-level variance against 42.0% under random labels), but the raw
+spread overstates it roughly fourfold, and the balancing authority survives as a
+defensible unit of analysis.
 
 **The cascade generalizes across regions, and PJM is middling.** Dollar-weighted
 inflation ranges from 1.58x in ERCOT to 2.24x across the nine regions, with PJM
@@ -162,7 +174,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 120 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 130 tests cover the rest.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
   nine deliberate attempts to break these claims, what survived, what got
   rescoped, and the three statistical traps caught during the build.
@@ -185,12 +197,12 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 ```
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
                      withdrawal hazard, observed milestones, held-out validation
-queuetax/tracks/     eight independent tracks, one question each
+queuetax/tracks/     nine independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, check_claims.py
 results/             one JSON per track plus validation.json and meta.json,
                      which is what check_claims verifies against
-figures/             six figures
-tests/               120 tests
+figures/             seven figures
+tests/               130 tests
 ```
 
 ## Reproduce

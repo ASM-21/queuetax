@@ -220,6 +220,40 @@ about a guess at spare capacity.
 looked dangerous and turned out not to be, which is worth knowing before
 someone spends effort estimating it.
 
+## F11. Utility-level exposure is mostly a slicing artifact
+
+**Claim.** Cost allocation rules are set at the balancing authority level, so it
+is worth asking whether that is the right resolution. Exposure by transmission
+owner spans 1.93x across 65 utilities with at least 20 study groups each, wider
+than the 1.42x spread across the nine regions, which invites the conclusion that
+the regional framing is too coarse. It does not survive its null. Shuffling
+utility labels within each region produces a spread of 1.71x on average and
+1.89x at the 95th percentile, so most of the apparent variation is what any fine
+slicing of a population produces. The real component is 24.3% of the variance.
+
+**What is nonetheless real.** The observed spread does clear the null (p = 0.02
+on the standard deviation), and the region explains 23.3% of utility-level
+variance against 42.0% under random labels, so utilities do differ, by roughly a
+quarter of what the raw numbers suggest.
+
+**Worked example.** PPL Electric Utilities carries 98 study groups and 349
+projects in this population, with survivors exposed to 1.80x and 60.5% of scoped
+cost stranded under a sunk-cost rule. That is seventh of sixteen PJM utilities
+and within 0.03x of the PJM median, which given the null is the honest reading:
+indistinguishable from typical.
+
+**Rests on.** Real transmission owner labels for 89.7% of study groups. Loci
+where the modal owner holds under half the reported labels are dropped rather
+than attributed.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 9` then
+`results/track9_utility.json`.
+
+**Falsified by.** Real cost data, which would let utility differences be
+measured rather than simulated. Also by a larger minimum group threshold: if the
+real component grows as small utilities are excluded, the effect is being
+suppressed by noise rather than manufactured by it.
+
 ## Cross-track thread
 
 The same structural fact drives four of these findings: **an interconnection

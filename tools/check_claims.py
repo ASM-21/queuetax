@@ -74,6 +74,7 @@ def build_claims() -> list[Claim]:
     t8 = _load("track8_falsification")
     meta = _load("meta")
     val = _load("validation")
+    t9 = _load("track9_utility")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -171,6 +172,21 @@ def build_claims() -> list[Claim]:
         # block's alignment collapses to single spaces here.
         Claim("meta_tests_layout", r"tests/ ([\d]+) tests",
               lambda: float(meta["n_tests"]), plain),
+        Claim("t9_spread", r"([\d.]+)x between the highest and lowest of 65 utilities",
+              lambda: d("spread", "ratio_max_over_min", source=t9), mult, 0.01),
+        Claim("t9_null_spread", r"produces a spread of ([\d.]+)x on its own",
+              lambda: d("permutation_null", "null_ratio_mean", source=t9), mult, 0.01),
+        Claim("t9_real_share", r"([\d.]+)% of the variance is real structure",
+              lambda: d("permutation_null", "share_of_variance_real", source=t9) * 100,
+              pct, 0.05),
+        Claim("t9_between_region", r"the region explains ([\d.]+)% of utility-level variance",
+              lambda: d("variance_decomposition", "between_region_share", source=t9) * 100,
+              pct, 0.05),
+        Claim("t9_null_between", r"against ([\d.]+)% under random labels",
+              lambda: d("permutation_null", "null_between_region_share_mean", source=t9) * 100,
+              pct, 0.05),
+        Claim("t9_ppl", r"survivors exposed to ([\d.]+)x",
+              lambda: d("worked_example_ppl", "weighted_inflation", source=t9), mult, 0.01),
         Claim("t8_survived", r"([\d]+) of nine attacks",
               lambda: float(t8["n_survived"]), plain),
     ]
@@ -188,6 +204,7 @@ REQUIRED_CAVEATS = [
      "the saving range must stay tied to the published evidence that narrows it"),
     ("failures are published, not fixed by re-fitting",
      "the held-out scorecard must keep saying what happens to a failed check"),
+    ("slicing noise", "track 9's result is a null and must not be quoted as a finding of variation"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study

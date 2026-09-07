@@ -1,0 +1,734 @@
+{
+  "min_groups_per_utility": 20,
+  "n_utilities_reported": 65,
+  "n_groups_labelled": 5298,
+  "share_of_groups_labelled": 0.8970538435489332,
+  "table": [
+    {
+      "region": "NYISO",
+      "utility": "LIPA",
+      "n_groups": 21,
+      "n_projects": 235,
+      "mean_group_size": 11.19047619047619,
+      "mean_survivor_mw_share": 0.17737834576958558,
+      "weighted_inflation": 2.791633303227755,
+      "stranded_share_of_initial": 0.6932083448621575
+    },
+    {
+      "region": "West",
+      "utility": "NV Energy",
+      "n_groups": 65,
+      "n_projects": 386,
+      "mean_group_size": 5.938461538461539,
+      "mean_survivor_mw_share": 0.19275247348013272,
+      "weighted_inflation": 2.414421000696025,
+      "stranded_share_of_initial": 0.6680113465239729
+    },
+    {
+      "region": "MISO",
+      "utility": "CLECO POWER",
+      "n_groups": 23,
+      "n_projects": 76,
+      "mean_group_size": 3.3043478260869565,
+      "mean_survivor_mw_share": 0.15065959087447384,
+      "weighted_inflation": 2.3264300019071853,
+      "stranded_share_of_initial": 0.755789966572914
+    },
+    {
+      "region": "CAISO",
+      "utility": "SCE",
+      "n_groups": 108,
+      "n_projects": 1022,
+      "mean_group_size": 9.462962962962964,
+      "mean_survivor_mw_share": 0.14156479100592134,
+      "weighted_inflation": 2.3230238202525615,
+      "stranded_share_of_initial": 0.678556587167229
+    },
+    {
+      "region": "MISO",
+      "utility": "AMEREN ILLINOIS",
+      "n_groups": 76,
+      "n_projects": 252,
+      "mean_group_size": 3.3157894736842106,
+      "mean_survivor_mw_share": 0.1532260474364743,
+      "weighted_inflation": 2.317269645019101,
+      "stranded_share_of_initial": 0.7495725800073181
+    },
+    {
+      "region": "Southeast",
+      "utility": "Florida Power & Light",
+      "n_groups": 68,
+      "n_projects": 335,
+      "mean_group_size": 4.926470588235294,
+      "mean_survivor_mw_share": 0.1341624985904105,
+      "weighted_inflation": 2.286169598122122,
+      "stranded_share_of_initial": 0.7543732144772437
+    },
+    {
+      "region": "West",
+      "utility": "Arizona Public Service",
+      "n_groups": 80,
+      "n_projects": 526,
+      "mean_group_size": 6.575,
+      "mean_survivor_mw_share": 0.18936593685946276,
+      "weighted_inflation": 2.2723514229970756,
+      "stranded_share_of_initial": 0.6724278973716553
+    },
+    {
+      "region": "MISO",
+      "utility": "DUKE ENERGY INDIANA",
+      "n_groups": 43,
+      "n_projects": 146,
+      "mean_group_size": 3.395348837209302,
+      "mean_survivor_mw_share": 0.15651063836589113,
+      "weighted_inflation": 2.258639573137836,
+      "stranded_share_of_initial": 0.7589749651389934
+    },
+    {
+      "region": "MISO",
+      "utility": "ENTERGY ARKANSAS",
+      "n_groups": 76,
+      "n_projects": 287,
+      "mean_group_size": 3.776315789473684,
+      "mean_survivor_mw_share": 0.1542150841768487,
+      "weighted_inflation": 2.2185261044113833,
+      "stranded_share_of_initial": 0.7428714000080606
+    },
+    {
+      "region": "West",
+      "utility": "Public Service Company of New Mexico",
+      "n_groups": 45,
+      "n_projects": 217,
+      "mean_group_size": 4.822222222222222,
+      "mean_survivor_mw_share": 0.18571500508440153,
+      "weighted_inflation": 2.2101905681601632,
+      "stranded_share_of_initial": 0.6782446420545073
+    },
+    {
+      "region": "West",
+      "utility": "Bonneville Power Administration",
+      "n_groups": 180,
+      "n_projects": 744,
+      "mean_group_size": 4.133333333333334,
+      "mean_survivor_mw_share": 0.19051670004090898,
+      "weighted_inflation": 2.199755089759347,
+      "stranded_share_of_initial": 0.6763161256760712
+    },
+    {
+      "region": "West",
+      "utility": "Public Service Company Of Colorado",
+      "n_groups": 62,
+      "n_projects": 235,
+      "mean_group_size": 3.7903225806451615,
+      "mean_survivor_mw_share": 0.1908468612602167,
+      "weighted_inflation": 2.1738674538014076,
+      "stranded_share_of_initial": 0.6706562733210168
+    },
+    {
+      "region": "West",
+      "utility": "Salt River Project",
+      "n_groups": 44,
+      "n_projects": 179,
+      "mean_group_size": 4.068181818181818,
+      "mean_survivor_mw_share": 0.18930348489295887,
+      "weighted_inflation": 2.1696775165023987,
+      "stranded_share_of_initial": 0.6748840810222548
+    },
+    {
+      "region": "NYISO",
+      "utility": "ConEd",
+      "n_groups": 42,
+      "n_projects": 190,
+      "mean_group_size": 4.523809523809524,
+      "mean_survivor_mw_share": 0.17957233401424977,
+      "weighted_inflation": 2.1214139005986397,
+      "stranded_share_of_initial": 0.6870340994643973
+    },
+    {
+      "region": "PJM",
+      "utility": "DPL",
+      "n_groups": 73,
+      "n_projects": 298,
+      "mean_group_size": 4.082191780821918,
+      "mean_survivor_mw_share": 0.2592786983843527,
+      "weighted_inflation": 2.110743618783841,
+      "stranded_share_of_initial": 0.6055217326913624
+    },
+    {
+      "region": "CAISO",
+      "utility": "SDGE",
+      "n_groups": 54,
+      "n_projects": 327,
+      "mean_group_size": 6.055555555555555,
+      "mean_survivor_mw_share": 0.1427309142851856,
+      "weighted_inflation": 2.085418791502342,
+      "stranded_share_of_initial": 0.6769995600605418
+    },
+    {
+      "region": "Southeast",
+      "utility": "Duke Energy Carolinas",
+      "n_groups": 26,
+      "n_projects": 94,
+      "mean_group_size": 3.6153846153846154,
+      "mean_survivor_mw_share": 0.13882505649510066,
+      "weighted_inflation": 2.0654633200789134,
+      "stranded_share_of_initial": 0.754187936390276
+    },
+    {
+      "region": "West",
+      "utility": "PacifiCorp",
+      "n_groups": 324,
+      "n_projects": 1595,
+      "mean_group_size": 4.922839506172839,
+      "mean_survivor_mw_share": 0.1914441370854637,
+      "weighted_inflation": 2.056926817855959,
+      "stranded_share_of_initial": 0.6683815278589076
+    },
+    {
+      "region": "MISO",
+      "utility": "ENTERGY LOUISIANA",
+      "n_groups": 46,
+      "n_projects": 156,
+      "mean_group_size": 3.391304347826087,
+      "mean_survivor_mw_share": 0.1573915239887696,
+      "weighted_inflation": 2.038698705178286,
+      "stranded_share_of_initial": 0.7326940031985723
+    },
+    {
+      "region": "CAISO",
+      "utility": "PGAE",
+      "n_groups": 149,
+      "n_projects": 813,
+      "mean_group_size": 5.456375838926174,
+      "mean_survivor_mw_share": 0.143393696957855,
+      "weighted_inflation": 2.0334897859178573,
+      "stranded_share_of_initial": 0.6810321563300114
+    },
+    {
+      "region": "NYISO",
+      "utility": "NM-NG",
+      "n_groups": 113,
+      "n_projects": 428,
+      "mean_group_size": 3.7876106194690267,
+      "mean_survivor_mw_share": 0.17553017884949432,
+      "weighted_inflation": 2.0265266791442764,
+      "stranded_share_of_initial": 0.6943752398574274
+    },
+    {
+      "region": "Southeast",
+      "utility": "Santee Cooper",
+      "n_groups": 57,
+      "n_projects": 182,
+      "mean_group_size": 3.192982456140351,
+      "mean_survivor_mw_share": 0.13350509313726908,
+      "weighted_inflation": 2.0201426403173337,
+      "stranded_share_of_initial": 0.7513593827607443
+    },
+    {
+      "region": "PJM",
+      "utility": "AEC",
+      "n_groups": 58,
+      "n_projects": 347,
+      "mean_group_size": 5.982758620689655,
+      "mean_survivor_mw_share": 0.26104547562862684,
+      "weighted_inflation": 2.0079412346626095,
+      "stranded_share_of_initial": 0.6056786302276702
+    },
+    {
+      "region": "PJM",
+      "utility": "Dominion",
+      "n_groups": 246,
+      "n_projects": 985,
+      "mean_group_size": 4.004065040650406,
+      "mean_survivor_mw_share": 0.2653586020512549,
+      "weighted_inflation": 2.0021508268102495,
+      "stranded_share_of_initial": 0.6036998731951392
+    },
+    {
+      "region": "Southeast",
+      "utility": "Tennessee Valley Authority",
+      "n_groups": 97,
+      "n_projects": 282,
+      "mean_group_size": 2.9072164948453607,
+      "mean_survivor_mw_share": 0.1341779757366659,
+      "weighted_inflation": 1.9885364594666304,
+      "stranded_share_of_initial": 0.7598057118117907
+    },
+    {
+      "region": "PJM",
+      "utility": "JCPL",
+      "n_groups": 53,
+      "n_projects": 345,
+      "mean_group_size": 6.509433962264151,
+      "mean_survivor_mw_share": 0.2631687298562658,
+      "weighted_inflation": 1.9701126146293035,
+      "stranded_share_of_initial": 0.6256677455396632
+    },
+    {
+      "region": "PJM",
+      "utility": "EKPC",
+      "n_groups": 31,
+      "n_projects": 105,
+      "mean_group_size": 3.3870967741935485,
+      "mean_survivor_mw_share": 0.26737766246735495,
+      "weighted_inflation": 1.9377716662576736,
+      "stranded_share_of_initial": 0.6073825159458208
+    },
+    {
+      "region": "West",
+      "utility": "Idaho Power Company",
+      "n_groups": 125,
+      "n_projects": 561,
+      "mean_group_size": 4.488,
+      "mean_survivor_mw_share": 0.1890287533293202,
+      "weighted_inflation": 1.915943113365058,
+      "stranded_share_of_initial": 0.6703813749363412
+    },
+    {
+      "region": "MISO",
+      "utility": "ENTERGY MISSISSIPPI, LLC.",
+      "n_groups": 32,
+      "n_projects": 108,
+      "mean_group_size": 3.375,
+      "mean_survivor_mw_share": 0.16133628519452337,
+      "weighted_inflation": 1.8700655601613394,
+      "stranded_share_of_initial": 0.7359728886621502
+    },
+    {
+      "region": "SPP",
+      "utility": "AEP",
+      "n_groups": 47,
+      "n_projects": 152,
+      "mean_group_size": 3.234042553191489,
+      "mean_survivor_mw_share": 0.18994464810683775,
+      "weighted_inflation": 1.8636140732259443,
+      "stranded_share_of_initial": 0.6671284907031388
+    },
+    {
+      "region": "PJM",
+      "utility": "PSEG",
+      "n_groups": 75,
+      "n_projects": 348,
+      "mean_group_size": 4.64,
+      "mean_survivor_mw_share": 0.263031890821561,
+      "weighted_inflation": 1.8485450298190873,
+      "stranded_share_of_initial": 0.5998684444455641
+    },
+    {
+      "region": "Southeast",
+      "utility": "Duke Energy Florida",
+      "n_groups": 76,
+      "n_projects": 257,
+      "mean_group_size": 3.3815789473684212,
+      "mean_survivor_mw_share": 0.1369031192599732,
+      "weighted_inflation": 1.8149007701809807,
+      "stranded_share_of_initial": 0.7477396305409119
+    },
+    {
+      "region": "PJM",
+      "utility": "PPL",
+      "n_groups": 98,
+      "n_projects": 349,
+      "mean_group_size": 3.561224489795918,
+      "mean_survivor_mw_share": 0.26230108380551875,
+      "weighted_inflation": 1.797056618041088,
+      "stranded_share_of_initial": 0.6050654895933012
+    },
+    {
+      "region": "SPP",
+      "utility": "NPPD",
+      "n_groups": 41,
+      "n_projects": 120,
+      "mean_group_size": 2.926829268292683,
+      "mean_survivor_mw_share": 0.19375602258398314,
+      "weighted_inflation": 1.7786078025124255,
+      "stranded_share_of_initial": 0.6621012706819799
+    },
+    {
+      "region": "SPP",
+      "utility": "SPS",
+      "n_groups": 107,
+      "n_projects": 319,
+      "mean_group_size": 2.9813084112149535,
+      "mean_survivor_mw_share": 0.19455686316033502,
+      "weighted_inflation": 1.7782519988233985,
+      "stranded_share_of_initial": 0.6714249446773694
+    },
+    {
+      "region": "MISO",
+      "utility": "METC",
+      "n_groups": 71,
+      "n_projects": 203,
+      "mean_group_size": 2.859154929577465,
+      "mean_survivor_mw_share": 0.15316591906311183,
+      "weighted_inflation": 1.7776786950936925,
+      "stranded_share_of_initial": 0.7360875262570983
+    },
+    {
+      "region": "PJM",
+      "utility": "PENELEC",
+      "n_groups": 111,
+      "n_projects": 475,
+      "mean_group_size": 4.2792792792792795,
+      "mean_survivor_mw_share": 0.2606475227736111,
+      "weighted_inflation": 1.773769826674964,
+      "stranded_share_of_initial": 0.6116056636529041
+    },
+    {
+      "region": "PJM",
+      "utility": "Dayton",
+      "n_groups": 24,
+      "n_projects": 80,
+      "mean_group_size": 3.3333333333333335,
+      "mean_survivor_mw_share": 0.2564503287661723,
+      "weighted_inflation": 1.7735771712011705,
+      "stranded_share_of_initial": 0.6072915629044002
+    },
+    {
+      "region": "NYISO",
+      "utility": "NYSEG",
+      "n_groups": 67,
+      "n_projects": 225,
+      "mean_group_size": 3.3582089552238807,
+      "mean_survivor_mw_share": 0.17794755165986686,
+      "weighted_inflation": 1.7725936078239561,
+      "stranded_share_of_initial": 0.6973579790995329
+    },
+    {
+      "region": "SPP",
+      "utility": "SUNC",
+      "n_groups": 32,
+      "n_projects": 98,
+      "mean_group_size": 3.0625,
+      "mean_survivor_mw_share": 0.1933909255579125,
+      "weighted_inflation": 1.7575340882222654,
+      "stranded_share_of_initial": 0.6731378509427896
+    },
+    {
+      "region": "PJM",
+      "utility": "ComEd",
+      "n_groups": 136,
+      "n_projects": 505,
+      "mean_group_size": 3.713235294117647,
+      "mean_survivor_mw_share": 0.2651863127508021,
+      "weighted_inflation": 1.748683401088526,
+      "stranded_share_of_initial": 0.6094613263544135
+    },
+    {
+      "region": "PJM",
+      "utility": "AEP",
+      "n_groups": 267,
+      "n_projects": 868,
+      "mean_group_size": 3.250936329588015,
+      "mean_survivor_mw_share": 0.26231278664580554,
+      "weighted_inflation": 1.7455991108448161,
+      "stranded_share_of_initial": 0.6081649385146042
+    },
+    {
+      "region": "PJM",
+      "utility": "ME",
+      "n_groups": 41,
+      "n_projects": 194,
+      "mean_group_size": 4.7317073170731705,
+      "mean_survivor_mw_share": 0.25967098015102474,
+      "weighted_inflation": 1.7436292414019081,
+      "stranded_share_of_initial": 0.5925004894297138
+    },
+    {
+      "region": "Southeast",
+      "utility": "Southern Company",
+      "n_groups": 184,
+      "n_projects": 517,
+      "mean_group_size": 2.8097826086956523,
+      "mean_survivor_mw_share": 0.13526729031225845,
+      "weighted_inflation": 1.7388974666774115,
+      "stranded_share_of_initial": 0.7532806104032755
+    },
+    {
+      "region": "MISO",
+      "utility": "NORTHERN INDIANA PUBLIC SERVICE COMPANY",
+      "n_groups": 26,
+      "n_projects": 81,
+      "mean_group_size": 3.1153846153846154,
+      "mean_survivor_mw_share": 0.15000317554814202,
+      "weighted_inflation": 1.7381917123889754,
+      "stranded_share_of_initial": 0.746922355908094
+    },
+    {
+      "region": "PJM",
+      "utility": "ATSI",
+      "n_groups": 41,
+      "n_projects": 155,
+      "mean_group_size": 3.7804878048780486,
+      "mean_survivor_mw_share": 0.2611290233445014,
+      "weighted_inflation": 1.7348540842545312,
+      "stranded_share_of_initial": 0.6009307890447376
+    },
+    {
+      "region": "West",
+      "utility": "NorthWestern Energy",
+      "n_groups": 79,
+      "n_projects": 266,
+      "mean_group_size": 3.367088607594937,
+      "mean_survivor_mw_share": 0.18827937796534538,
+      "weighted_inflation": 1.7336512418793266,
+      "stranded_share_of_initial": 0.68085981578055
+    },
+    {
+      "region": "West",
+      "utility": "Los Angeles Department of Water and Power",
+      "n_groups": 23,
+      "n_projects": 74,
+      "mean_group_size": 3.217391304347826,
+      "mean_survivor_mw_share": 0.1861427560835058,
+      "weighted_inflation": 1.7327819273832106,
+      "stranded_share_of_initial": 0.6727510481897107
+    },
+    {
+      "region": "PJM",
+      "utility": "PEPCO",
+      "n_groups": 25,
+      "n_projects": 80,
+      "mean_group_size": 3.2,
+      "mean_survivor_mw_share": 0.25769548548570625,
+      "weighted_inflation": 1.7262078284387647,
+      "stranded_share_of_initial": 0.6110558085733817
+    },
+    {
+      "region": "MISO",
+      "utility": "ITC MIDWEST",
+      "n_groups": 31,
+      "n_projects": 81,
+      "mean_group_size": 2.6129032258064515,
+      "mean_survivor_mw_share": 0.1530852528995777,
+      "weighted_inflation": 1.6874523149398584,
+      "stranded_share_of_initial": 0.7780875925226832
+    },
+    {
+      "region": "Southeast",
+      "utility": "Duke Energy Progress",
+      "n_groups": 72,
+      "n_projects": 232,
+      "mean_group_size": 3.2222222222222223,
+      "mean_survivor_mw_share": 0.1343942212984044,
+      "weighted_inflation": 1.6840114424681942,
+      "stranded_share_of_initial": 0.7620090774345258
+    },
+    {
+      "region": "MISO",
+      "utility": "ITC",
+      "n_groups": 25,
+      "n_projects": 67,
+      "mean_group_size": 2.68,
+      "mean_survivor_mw_share": 0.1566359206609151,
+      "weighted_inflation": 1.6769003558658464,
+      "stranded_share_of_initial": 0.7395533908673785
+    },
+    {
+      "region": "West",
+      "utility": "WAPA/BEPC/HCPD Integrated System",
+      "n_groups": 35,
+      "n_projects": 85,
+      "mean_group_size": 2.4285714285714284,
+      "mean_survivor_mw_share": 0.18692922510832535,
+      "weighted_inflation": 1.6575877831540742,
+      "stranded_share_of_initial": 0.6681170292101934
+    },
+    {
+      "region": "PJM",
+      "utility": "PECO",
+      "n_groups": 26,
+      "n_projects": 70,
+      "mean_group_size": 2.6923076923076925,
+      "mean_survivor_mw_share": 0.25852215247045884,
+      "weighted_inflation": 1.6554172244349517,
+      "stranded_share_of_initial": 0.5993896926358834
+    },
+    {
+      "region": "ISO-NE",
+      "utility": "NGRID",
+      "n_groups": 35,
+      "n_projects": 185,
+      "mean_group_size": 5.285714285714286,
+      "mean_survivor_mw_share": 0.30319927835978094,
+      "weighted_inflation": 1.6433748903523913,
+      "stranded_share_of_initial": 0.48398143470166954
+    },
+    {
+      "region": "West",
+      "utility": "Puget Sound Energy",
+      "n_groups": 35,
+      "n_projects": 97,
+      "mean_group_size": 2.7714285714285714,
+      "mean_survivor_mw_share": 0.18716030363061517,
+      "weighted_inflation": 1.642553301823865,
+      "stranded_share_of_initial": 0.674758553279019
+    },
+    {
+      "region": "PJM",
+      "utility": "APS",
+      "n_groups": 130,
+      "n_projects": 467,
+      "mean_group_size": 3.5923076923076924,
+      "mean_survivor_mw_share": 0.2644838198350679,
+      "weighted_inflation": 1.638460393325741,
+      "stranded_share_of_initial": 0.5961641961233005
+    },
+    {
+      "region": "SPP",
+      "utility": "WERE",
+      "n_groups": 38,
+      "n_projects": 104,
+      "mean_group_size": 2.736842105263158,
+      "mean_survivor_mw_share": 0.19381486095719158,
+      "weighted_inflation": 1.6307564706473274,
+      "stranded_share_of_initial": 0.6567489850293067
+    },
+    {
+      "region": "ISO-NE",
+      "utility": "ISO-NE",
+      "n_groups": 175,
+      "n_projects": 638,
+      "mean_group_size": 3.645714285714286,
+      "mean_survivor_mw_share": 0.3116560189450251,
+      "weighted_inflation": 1.5908401732130835,
+      "stranded_share_of_initial": 0.4811297374333765
+    },
+    {
+      "region": "SPP",
+      "utility": "OGE",
+      "n_groups": 62,
+      "n_projects": 174,
+      "mean_group_size": 2.806451612903226,
+      "mean_survivor_mw_share": 0.19747534626180863,
+      "weighted_inflation": 1.5782336944839817,
+      "stranded_share_of_initial": 0.6664172732372281
+    },
+    {
+      "region": "West",
+      "utility": "Avista Utilities",
+      "n_groups": 22,
+      "n_projects": 71,
+      "mean_group_size": 3.227272727272727,
+      "mean_survivor_mw_share": 0.1898544225845141,
+      "weighted_inflation": 1.5482810063040242,
+      "stranded_share_of_initial": 0.644296253238103
+    },
+    {
+      "region": "MISO",
+      "utility": "NORTHERN STATES POWER COMPANY",
+      "n_groups": 36,
+      "n_projects": 87,
+      "mean_group_size": 2.4166666666666665,
+      "mean_survivor_mw_share": 0.15748676871158793,
+      "weighted_inflation": 1.5174763822461617,
+      "stranded_share_of_initial": 0.7266769155685655
+    },
+    {
+      "region": "West",
+      "utility": "Portland General Electric",
+      "n_groups": 23,
+      "n_projects": 67,
+      "mean_group_size": 2.9130434782608696,
+      "mean_survivor_mw_share": 0.18688474524542797,
+      "weighted_inflation": 1.4837562498016321,
+      "stranded_share_of_initial": 0.6613382101785988
+    },
+    {
+      "region": "SPP",
+      "utility": "WFEC",
+      "n_groups": 22,
+      "n_projects": 54,
+      "mean_group_size": 2.4545454545454546,
+      "mean_survivor_mw_share": 0.19658386365286268,
+      "weighted_inflation": 1.482561075467426,
+      "stranded_share_of_initial": 0.6497835997537412
+    },
+    {
+      "region": "Southeast",
+      "utility": "Louisville Gas & Electric and Kentucky Utilities Energy",
+      "n_groups": 20,
+      "n_projects": 48,
+      "mean_group_size": 2.4,
+      "mean_survivor_mw_share": 0.1297215546354588,
+      "weighted_inflation": 1.4484002487858214,
+      "stranded_share_of_initial": 0.7516308541451833
+    }
+  ],
+  "spread": {
+    "n": 65,
+    "min": 1.4484002487858214,
+    "max": 2.791633303227755,
+    "ratio_max_over_min": 1.927390792405588,
+    "iqr": 0.3392554916401487,
+    "std": 0.2696689768342952
+  },
+  "permutation_null": {
+    "n_permutations": 300,
+    "observed_std": 0.2696689768342952,
+    "null_std_mean": 0.23458352642715846,
+    "null_std_p95": 0.25860212378726527,
+    "observed_ratio_max_over_min": 1.927390792405588,
+    "null_ratio_mean": 1.7066075725123653,
+    "null_ratio_p95": 1.8902713399518654,
+    "p_value_std": 0.023333333333333334,
+    "p_value_ratio": 0.02,
+    "null_between_region_share_mean": 0.42045178969187297,
+    "real_component_std": 0.1330110002813838,
+    "share_of_variance_real": 0.243283773975634,
+    "exceeds_null": true,
+    "ratio_exceeds_null": true,
+    "reading": "Shuffling utility labels within a region keeps the region, the number of utilities and each utility's group count, and destroys only which groups belong to which utility. Spread that the shuffle reproduces is a property of slicing a population finely, not of utilities differing."
+  },
+  "variance_decomposition": {
+    "between_region_share": 0.23335487714838707,
+    "within_region_share": 0.7666451228516129,
+    "n_utilities": 65,
+    "n_regions": 8
+  },
+  "versus_regional": {
+    "cross_region_ratio_max_over_min": 1.4169876756165178,
+    "pjm_utility_spread": {
+      "n": 16,
+      "min": 1.638460393325741,
+      "max": 2.110743618783841,
+      "ratio_max_over_min": 1.2882481794384186,
+      "iqr": 0.20442145123551714,
+      "std": 0.13833696905997178
+    },
+    "pjm_exceeds_cross_region": false,
+    "miso_utility_spread": {
+      "n": 11,
+      "min": 1.5174763822461617,
+      "max": 2.3264300019071853,
+      "ratio_max_over_min": 1.5330914069737376,
+      "iqr": 0.5257608251101931,
+      "std": 0.29382140985492544
+    },
+    "miso_exceeds_cross_region": true,
+    "west_utility_spread": {
+      "n": 14,
+      "min": 1.4837562498016321,
+      "max": 2.414421000696025,
+      "ratio_max_over_min": 1.6272356062653932,
+      "iqr": 0.5168968615585041,
+      "std": 0.3054462037908368
+    },
+    "west_exceeds_cross_region": true
+  },
+  "worked_example_ppl": {
+    "available": true,
+    "utility": "PPL",
+    "region": "PJM",
+    "n_groups": 98,
+    "n_projects": 349,
+    "weighted_inflation": 1.797056618041088,
+    "stranded_share_of_initial": 0.6050654895933012,
+    "mean_survivor_mw_share": 0.26230108380551875,
+    "rank_in_region": [
+      7,
+      16
+    ],
+    "region_median_inflation": 1.7736734989380674
+  }
+}

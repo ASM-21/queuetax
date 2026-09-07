@@ -80,7 +80,18 @@ First-ready-first-served took effect under Order 2023. When post-reform cohorts
 mature, the counterfactual in track 3 can be replaced with a comparison against
 what happened, and the simulated version becomes the pre-registration.
 
-## 8. Load interconnection
+## 8. Push track 9 past the noise floor
+
+Utility-level exposure clears its permutation null only narrowly, and the real
+component is a quarter of the raw spread. Two things would sharpen it: a higher
+minimum group threshold, which trades utilities for precision and would show
+whether the effect grows or vanishes as noise is removed, and real cost data,
+which would replace a simulated exposure estimate with a measured one. If the
+real component grows under both, utility-level allocation policy becomes worth
+arguing about; if it does not, the region is the right unit and the question is
+settled.
+
+## 9. Load interconnection
 
 The dataset covers generation. Large load interconnection (data centres in
 particular) now triggers the same upgrades and the same allocation fights, and

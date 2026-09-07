@@ -29,6 +29,7 @@ from .tracks import track5_cost_hazard as t5
 from .tracks import track6_regional as t6
 from .tracks import track7_independent as t7
 from .tracks import track8_falsification as t8
+from .tracks import track9_utility as t9
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
@@ -83,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     draws = 40 if args.quick else 200
-    want = set(args.tracks) if args.tracks else {str(i) for i in range(9)}
+    want = set(args.tracks) if args.tracks else {str(i) for i in range(10)}
     params = costgen.DEFAULT_PARAMS
     t_start = time.time()
 
@@ -115,7 +116,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"track 1 done in {time.time() - t0:.0f}s")
 
     groups = None
-    if {"2", "6"} & want:
+    if {"2", "6", "9"} & want:
         cfg = t2.CascadeConfig(n_draws=draws)
         t0 = time.time()
         groups = t2.simulate(df, cfg, params)
@@ -187,6 +188,20 @@ def main(argv: list[str] | None = None) -> None:
         payload = t7.compare_with_track2(df, cfg, params)
         _write("track7_independent.json", payload)
         print(f"track 7 done in {time.time() - t0:.0f}s, agree={payload['agree']}")
+
+    if "9" in want:
+        t0 = time.time()
+        payload = t9.run(
+            df, groups=groups, regional_table=t2.by_region(groups), params=params,
+            n_permutations=100 if args.quick else 300,
+        )
+        _write("track9_utility.json", payload)
+        plotting.fig_track9_utility(payload)
+        print(
+            f"track 9 done in {time.time() - t0:.0f}s, "
+            f"{payload['n_utilities_reported']} utilities, "
+            f"{payload['permutation_null']['share_of_variance_real']:.0%} of spread real"
+        )
 
     if "8" in want:
         t0 = time.time()

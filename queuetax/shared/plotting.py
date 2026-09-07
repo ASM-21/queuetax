@@ -159,3 +159,37 @@ def fig_track5_hazard(cox: dict) -> Path:
         "",
     )
     return _save(fig, "fig6_track5_hazard.png")
+
+
+def fig_track9_utility(payload: dict) -> Path:
+    """Utility exposure against the spread that random labels alone produce."""
+    table = pd.DataFrame(payload["table"]).sort_values("weighted_inflation")
+    null = payload["permutation_null"]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4), width_ratios=[2, 1])
+
+    values = table["weighted_inflation"].to_numpy(float)
+    colors = [ACCENT if u.upper() == "PPL" else MUTED for u in table["utility"]]
+    axes[0].bar(range(len(values)), values, color=colors, width=0.9)
+    axes[0].axhline(np.median(values), color=SECOND, linewidth=1.2, linestyle="--",
+                    label="median utility")
+    _style(
+        axes[0],
+        f"Exposure by transmission owner ({len(values)} utilities, 20+ study groups each)",
+        "utilities, sorted",
+        "cost inflation for survivors (x)",
+    )
+    axes[0].set_xticks([])
+    axes[0].legend(fontsize=8, frameon=False)
+
+    axes[1].bar(
+        ["observed", "random\nlabels"],
+        [null["observed_std"], null["null_std_mean"]],
+        color=[ACCENT, MUTED], width=0.55,
+    )
+    axes[1].errorbar(
+        [1], [null["null_std_mean"]],
+        yerr=[[0], [null["null_std_p95"] - null["null_std_mean"]]],
+        color=INK, capsize=4, linewidth=1,
+    )
+    _style(axes[1], "Most of that spread is slicing noise", "", "spread across utilities (sd)")
+    return _save(fig, "fig7_track9_utility.png")

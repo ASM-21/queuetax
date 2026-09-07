@@ -183,6 +183,23 @@ from 71.1% to 33.8%. The size of the effect is robust to the locus definition;
 how much of the system it touches is not, and the README and FINDINGS now say
 both numbers rather than only the larger one.
 
+### The track that was built expecting the opposite
+
+Track 9 was written to test whether the balancing authority is too coarse a unit
+for exposure, and the raw numbers said yes: 1.93x between the widest and
+narrowest of 65 transmission owners, against 1.42x across the nine regions. The
+obvious writeup was ready.
+
+The permutation null, which shuffles utility labels within each region and
+keeps everything else, produces 1.71x on its own, and 1.89x at its 95th
+percentile. Three quarters of the apparent variance is what fine slicing does to
+any population. The finding was rewritten as the null it is, with the real
+component (24.3% of variance) stated separately from the raw spread.
+
+Worth noting what would have happened without the null: a plausible, wrong claim
+that cost exposure is a utility-level phenomenon, supported by a real number
+computed correctly from real labels.
+
 ---
 
 ## The held-out scorecard
