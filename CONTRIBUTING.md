@@ -10,6 +10,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python tools/fetch_data.py      # downloads the LBNL workbook, about 14 MB
 python -m queuetax.run_all      # writes results/ and figures/, ~12 min
+python tools/exponent_robustness.py 0.70 0.90   # both cost-curve exponents
 python tools/collect_meta.py    # records test and figure counts for the guard
 pytest -q
 python tools/check_claims.py
@@ -36,11 +37,16 @@ minutes. CI uses it.
    recorded in FALSIFICATION.md. Do not delete the attack.
 6. **New assumptions go in a config dataclass**, not inline, so they show up in
    the results JSON and can be swept by track 8.
-7. **Never widen a validation target to make it pass.** `shared/validation.py`
+7. **Changing the cost-curve exponent means refitting the level.**
+   `shared/calibration.py` solves the scale term so a new exponent hits the same
+   calibration target. Comparing exponents without that refit moves the gradient
+   and the level together, and the two questions have different answers: 12.5%
+   against 15.3% for the same exponent.
+8. **Never widen a validation target to make it pass.** `shared/validation.py`
    holds published figures the cost model was not fitted to. Two of them fail
    today. If a change makes one pass, say why in the commit; if a change makes
    one fail, that is information, not a build break to be silenced.
-8. **If a parameter is observable, measure it.** Two parameters here started as
+9. **If a parameter is observable, measure it.** Two parameters here started as
    plausible-sounding numbers and are now solved against reported dates in
    `shared/milestones.py`. If you add one that the LBNL file can constrain,
    constrain it, and if you cannot, sweep it in track 8 and quote the result as

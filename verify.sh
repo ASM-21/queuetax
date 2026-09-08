@@ -32,6 +32,9 @@ fi
 echo "== tests"
 pytest -q
 
+echo "== exponent robustness"
+python tools/exponent_robustness.py 0.70 0.90 --draws 60
+
 echo "== recording repo counts"
 python tools/collect_meta.py
 

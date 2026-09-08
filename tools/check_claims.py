@@ -47,7 +47,9 @@ class Claim:
     tolerance: float = 0.0
 
     def check(self, text: str) -> tuple[bool, str]:
-        found = re.findall(self.pattern, text)
+        # Case-insensitive: a claim phrase that starts a sentence in one
+        # document and sits mid-sentence in another is the same claim.
+        found = re.findall(self.pattern, text, flags=re.I)
         if not found:
             return False, f"claim text not found in the docs: /{self.pattern}/"
         expected = self.value()
@@ -75,6 +77,8 @@ def build_claims() -> list[Claim]:
     meta = _load("meta")
     val = _load("validation")
     t9 = _load("track9_utility")
+    expo = _load("exponent_robustness")
+    by_exponent = {c["exponent"]: c for c in expo["columns"]}
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -111,7 +115,14 @@ def build_claims() -> list[Claim]:
               lambda: d("checks", "network_share_of_total", "value", source=val) * 100,
               pct, 0.05),
         Claim("t1_saving_implied", r"([\d.]+)% at the exponent implied",
-              lambda: t8["attacks"]["d_no_scale_economies"]["saving_at_implied_exponent"] * 100,
+              lambda: by_exponent[0.9]["track1_cluster_saving_share"] * 100, pct, 0.05),
+        Claim("expo_cascade_stability",
+              r"cascade moves by ([\d.]+)% across the two exponents",
+              lambda: expo["stability"]["track2_cascade_follows_upgrade"]["relative_range"] * 100,
+              pct, 0.05),
+        Claim("expo_saving_stability",
+              r"saving moves by ([\d.]+)%",
+              lambda: expo["stability"]["track1_cluster_saving_share"]["relative_range"] * 100,
               pct, 0.05),
         Claim("t2_committed", r"pay ([\d.]+)x their original assignment",
               lambda: d("headline", "weighted_inflation_follows_upgrade", source=t2),

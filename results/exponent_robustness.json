@@ -1,0 +1,82 @@
+{
+  "columns": [
+    {
+      "exponent": 0.7,
+      "calibration": {
+        "exponent": 0.7,
+        "target_median_usd_per_kw": 110.0,
+        "fitted_scale_usd": 388595.0,
+        "achieved_median_usd_per_kw": 110.88467971072279,
+        "iterations": 1,
+        "converged": true
+      },
+      "track1_cluster_saving_share": 0.2876565375679823,
+      "track1_share_pays_more": 0.17003662327270488,
+      "track1_share_pays_less": 0.724802265103253,
+      "track2_cascade_follows_upgrade": 1.914479811650976,
+      "track2_cascade_restudy": 1.1710342387306607,
+      "track2_stranded_share": 0.6521751717848331,
+      "track6_regional_spread_ratio": 1.4196186325508502,
+      "validation_size_gradient_ratio": 0.4055865155760762,
+      "validation_size_gradient_verdict": "fail",
+      "validation_network_share": 0.8948861689231788,
+      "validation_n_pass": 2,
+      "validation_n_fail": 2
+    },
+    {
+      "exponent": 0.9,
+      "calibration": {
+        "exponent": 0.9,
+        "target_median_usd_per_kw": 110.0,
+        "fitted_scale_usd": 128894.68140585824,
+        "achieved_median_usd_per_kw": 110.72357392533902,
+        "iterations": 5,
+        "converged": true
+      },
+      "track1_cluster_saving_share": 0.15339190267167477,
+      "track1_share_pays_more": 0.1957960176037916,
+      "track1_share_pays_less": 0.6990428707721663,
+      "track2_cascade_follows_upgrade": 1.992460875882699,
+      "track2_cascade_restudy": 1.0640948533002672,
+      "track2_stranded_share": 0.6540300829312169,
+      "track6_regional_spread_ratio": 1.4641666832926896,
+      "validation_size_gradient_ratio": 0.6773094696834663,
+      "validation_size_gradient_verdict": "pass",
+      "validation_network_share": 0.9128222552425902,
+      "validation_n_pass": 3,
+      "validation_n_fail": 1
+    }
+  ],
+  "exponents": [
+    0.7,
+    0.9
+  ],
+  "stability": {
+    "track1_cluster_saving_share": {
+      "min": 0.15339190267167477,
+      "max": 0.2876565375679823,
+      "relative_range": 0.8753045796927894
+    },
+    "track1_share_pays_more": {
+      "min": 0.17003662327270488,
+      "max": 0.1957960176037916,
+      "relative_range": 0.15149321266968332
+    },
+    "track2_cascade_follows_upgrade": {
+      "min": 1.914479811650976,
+      "max": 1.992460875882699,
+      "relative_range": 0.040732246826084284
+    },
+    "track2_cascade_restudy": {
+      "min": 1.0640948533002672,
+      "max": 1.1710342387306607,
+      "relative_range": 0.10049798201609876
+    },
+    "track6_regional_spread_ratio": {
+      "min": 1.4196186325508502,
+      "max": 1.4641666832926896,
+      "relative_range": 0.031380294482182866
+    }
+  },
+  "reading": "Results whose relative range is small across the two exponents are safe to quote as single numbers. The cluster-saving share is not: it is the one headline that depends on which exponent is right, which is why the README states it as a range with the evidence-implied end favoured."
+}

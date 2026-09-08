@@ -88,11 +88,19 @@ projects are assigned less under cluster study than under serial study, 17.0%
 are assigned more, and the shift is a change of shape rather than of level: the
 25th percentile assignment rises while the 99th percentile falls by a third.
 Clustering also cuts total upgrade spend, but by how much is the weakest number
-in the repo and it is now stated as a range: 28.8% at the conventional 0.70
-scaling exponent, 12.5% at the exponent implied by Berkeley Lab's published
-project-size gradient, and 2.75% on a linear cost curve. The published gradient
-points at the low end, so read the saving as roughly one tenth of upgrade
-spend, not three.
+in the repo and it is stated as a range: 28.8% at the conventional 0.70 scaling
+exponent and 15.3% at the exponent implied by Berkeley Lab's published
+project-size gradient, with the cost level refitted at each so the two differ
+only in gradient. The published gradient points at the low end, so read the
+saving as roughly one sixth of upgrade spend rather than three tenths.
+
+That exponent is the only modeling choice in the repo that changes a headline
+rather than a decimal, and `results/exponent_robustness.json` reports every
+exponent-sensitive result at both values. The saving moves by 87.5%; nothing else
+does. The cascade moves by 4.1% across the two exponents, the regional spread by
+3.1%, and the redistribution direction not at all. At the
+evidence-implied exponent the model also passes three of the four held-out cost
+checks rather than two.
 
 **The headline covers most of the money, but that depends on how wide a shared
 constraint really is.** Study groups of one have no cascade by construction, so
@@ -174,7 +182,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 130 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 138 tests cover the rest.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
   nine deliberate attempts to break these claims, what survived, what got
   rescoped, and the three statistical traps caught during the build.
@@ -198,11 +206,12 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
                      withdrawal hazard, observed milestones, held-out validation
 queuetax/tracks/     nine independent tracks, one question each
-tools/               fetch_data.py, calibrate_costs.py, check_claims.py
+tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
+                     collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json and meta.json,
                      which is what check_claims verifies against
 figures/             seven figures
-tests/               130 tests
+tests/               138 tests
 ```
 
 ## Reproduce

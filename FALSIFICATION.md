@@ -61,7 +61,16 @@ separate ones. It is a convention, not a measurement.
 affected (1.91x at 0.7, 1.97x at 0.85, 1.99x at 0.90, 2.04x at 1.0) and track
 1's redistribution direction holds at every exponent (the share paying more
 rises from 17.0% to 34.9%, a minority throughout). The system-wide saving does
-not hold: it runs 28.8%, 17.0%, 12.5% and 2.75% across the same sweep.
+not hold: it runs 28.8%, 17.0%, 12.5% and 2.75% on a linear cost curve across
+the same sweep.
+
+**A caveat on this sweep's numbers.** It varies the exponent without refitting
+the cost level, so it moves the gradient and the level together. That is the
+right question for "what if the curve is simply wrong" and the wrong one for
+pricing a specific alternative exponent, which is what
+`tools/exponent_robustness.py` does instead, refitting the level at each
+exponent. The saving at 0.90 is 12.5% here and 15.3% there, and the second
+number is the one quoted in the README and FINDINGS.
 
 **First rescoping.** The saving was restated with its condition attached rather
 than as a bare number.

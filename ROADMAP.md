@@ -28,13 +28,14 @@ both failures are actionable:
 
 - **Economies of scale are too steep.** The model's project-size gradient is
   0.41 where Berkeley Lab's published gradient is about 0.67, implying a cost
-  exponent near 0.90 rather than 0.70. This already forced the cluster-saving
-  claim into a range. Adopting 0.90 means re-running `tools/calibrate_costs.py`,
-  since the cost level was fitted at 0.70, and re-checking every documented
-  number, which the claims guard will enumerate. It is deliberately left undone
-  here rather than done hastily, because the published gradient is a solar
-  network-cost relationship that bundles effects beyond pure scaling, so reading
-  an exponent off it is an interpretation.
+  exponent near 0.90 rather than 0.70. Rather than silently switching, both
+  exponents are now computed with the cost level refitted at each, and published
+  in `results/exponent_robustness.json`: only the cluster-saving claim depends
+  on the choice, and at 0.90 the model passes three of four held-out checks
+  instead of two. Making 0.90 the default is still a live option; the reason it
+  is not already is that the published gradient is a solar network-cost
+  relationship bundling effects beyond pure scaling, so reading an exponent off
+  it remains an interpretation, and the dual report costs a reader nothing.
 - **Direct-assignment cost is too small a share.** Network upgrades are 89.5% of
   modeled total cost against a published 70-85%. This one cancels out of every
   allocation comparison, so it is cosmetic for current results, but it would
