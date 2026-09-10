@@ -269,11 +269,40 @@ def check_docs(texts: dict[str, str], verbose: bool = False) -> list[str]:
     return failures
 
 
+def _reject_quick_results() -> str | None:
+    """Documented figures are only reproducible from a full pipeline run."""
+    path = RESULTS / "run_mode.json"
+    if not path.exists():
+        return None
+    mode = json.loads(path.read_text())
+    if mode.get("quick"):
+        return (
+            "results/ was produced by a --quick run "
+            f"({mode.get('cascade_draws')} Monte Carlo draws). Documented "
+            "figures come from the full pipeline and will not match. "
+            "Run: python -m queuetax.run_all"
+        )
+    if not mode.get("complete", True):
+        # Not fatal: a partial run is the normal way to iterate on one track,
+        # and every other result file is still whatever the last full run left.
+        print(
+            "[warn] results/ came from a partial run "
+            f"({', '.join(mode.get('tracks', []))}); other files may predate "
+            "your current code."
+        )
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Verify documented claims against results/")
     ap.add_argument("--list", action="store_true", help="print every claim checked")
     ap.add_argument("--docs", nargs="*", default=None, help="documents to check")
     args = ap.parse_args(argv)
+
+    problem = _reject_quick_results()
+    if problem:
+        print(f"[FAIL] {problem}")
+        return 2
 
     names = args.docs or DOCS
     texts = {}

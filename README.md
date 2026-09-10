@@ -182,7 +182,12 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 138 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 146 tests cover the rest.
+- **It has been verified from nothing.** A clean virtual environment, a PyPI
+  install, the documented data fetch, the pipeline, the tests and the guard,
+  run end to end. The deterministic tracks come out bit-identical to the
+  committed results under different numpy, scipy and scikit-learn versions,
+  including the Cox model and the signed-rank test.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
   nine deliberate attempts to break these claims, what survived, what got
   rescoped, and the three statistical traps caught during the build.
@@ -211,7 +216,7 @@ tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
 results/             one JSON per track plus validation.json and meta.json,
                      which is what check_claims verifies against
 figures/             seven figures
-tests/               138 tests
+tests/               146 tests
 ```
 
 ## Reproduce

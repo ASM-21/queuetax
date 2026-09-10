@@ -256,6 +256,40 @@ away, since a guard nobody has watched bite is a guard nobody should trust.
 
 ---
 
+## Close-out audit
+
+Everything above was written before the repo was checked as a stranger would
+check it. That audit regenerated every result file from scratch and then built
+a clean virtual environment, installed from PyPI, fetched the data through the
+documented path and ran the whole thing.
+
+**What held.** Every result file reproduced with zero drift, including the nine
+falsification attacks. The deterministic tracks came out bit-identical under
+different numpy, scipy and scikit-learn versions, Cox model and signed-rank
+test included. No dead modules, no broken document links, no missing figures.
+
+**Three defects, all the same shape.** Each one was a place where the fast path
+and the verified path had quietly diverged:
+
+1. **The documented CI would have failed.** It ran the pipeline with reduced
+   Monte Carlo draws and then verified exact published figures against those
+   results, which produced nine drifted claims. The pipeline now records the
+   mode it ran in, `check_claims` refuses a reduced-draw results directory with
+   a message that says so, and CI runs two jobs: a fast one for tests and a
+   full one for the claims.
+2. **Some tests could not pass in the fast job either**, for the same reason.
+   They now skip themselves under reduced draws, and the full-pipeline job runs
+   the tests too, so nothing is skipped everywhere.
+3. **Two files held their own copy of the same calibration target.** A repo
+   whose entire argument is that its numbers cannot drift had a constant that
+   could. There is now one definition, and a test that fails if a second
+   appears.
+
+None of these would have shown up in ordinary use, which is the point of
+running the path the documentation tells other people to run.
+
+---
+
 ## Held-out check that failed
 
 The cost model was calibrated on Berkeley Lab's published PJM cost statistics

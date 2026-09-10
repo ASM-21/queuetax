@@ -32,13 +32,19 @@ fi
 echo "== tests"
 pytest -q
 
-echo "== exponent robustness"
-python tools/exponent_robustness.py 0.70 0.90 --draws 60
-
 echo "== recording repo counts"
 python tools/collect_meta.py
 
-echo "== claims guard"
-python tools/check_claims.py
+if [ "$MODE" = "--quick" ]; then
+  echo "== SKIPPING the exponent table and the claims guard"
+  echo "   Documented figures come from the full pipeline; a reduced-draw run"
+  echo "   cannot reproduce them, and check_claims will say so if you try."
+else
+  echo "== exponent robustness"
+  python tools/exponent_robustness.py 0.70 0.90 --draws 60
+
+  echo "== claims guard"
+  python tools/check_claims.py
+fi
 
 echo "== ALL GREEN"

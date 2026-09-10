@@ -92,7 +92,16 @@ real component grows under both, utility-level allocation policy becomes worth
 arguing about; if it does not, the region is the right unit and the question is
 settled.
 
-## 9. Load interconnection
+## 9. Cut the full-pipeline runtime
+
+The claims job runs the full pipeline, the tests and the exponent table, which
+is about twenty minutes. Most of it is track 1, which rebuilds two complete
+study passes over 32,493 projects for every allocation rule, and track 8, which
+rebuilds them again for each attack. Caching study results keyed by
+(method, rule, params) would cut both several-fold and make the verified path
+cheap enough to run on every push.
+
+## 10. Load interconnection
 
 The dataset covers generation. Large load interconnection (data centres in
 particular) now triggers the same upgrades and the same allocation fights, and

@@ -17,7 +17,11 @@ python tools/check_claims.py
 ```
 
 `--quick` on the runner cuts Monte Carlo draws and finishes in about five
-minutes. CI uses it.
+minutes. It is for iterating, not for verifying: documented figures come from
+the full pipeline, `check_claims` refuses to run against a reduced-draw
+results directory, and a handful of tests that need full precision skip
+themselves. CI runs both, in two jobs: a fast one for tests and a full one
+that runs the pipeline, the tests again, and the claims guard.
 
 ## House rules
 

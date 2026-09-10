@@ -91,6 +91,20 @@ def main(argv: list[str] | None = None) -> None:
     df = queue_frame(params)
     print(f"loaded {len(df):,} interconnection requests")
 
+    # Recorded so check_claims can refuse to verify documented figures against
+    # a reduced-draw run. Quick mode moves Monte Carlo numbers by more than the
+    # guard's tolerances, which would otherwise surface as a confusing wall of
+    # drifted claims rather than "you ran the fast pipeline".
+    _write(
+        "run_mode.json",
+        {
+            "quick": bool(args.quick),
+            "cascade_draws": draws,
+            "tracks": sorted(want),
+            "complete": args.tracks is None,
+        },
+    )
+
     if "0" in want:
         _write("track0_data.json", run_track0(df))
         score = validation.scorecard(df, params)

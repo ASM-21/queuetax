@@ -83,7 +83,7 @@ def test_most_of_the_apparent_utility_spread_is_slicing_noise(results):
     assert null["real_component_std"] < null["observed_std"]
 
 
-def test_a_real_component_survives_the_null(results):
+def test_a_real_component_survives_the_null(results, full_run_only):
     """Not everything is noise: the standard-deviation statistic clears the
     null, and the region explains less than random labels would give it."""
     payload = results["track9_utility"]

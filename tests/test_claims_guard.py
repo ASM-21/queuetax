@@ -40,7 +40,7 @@ def flat_docs(docs) -> dict:
     return {name: check_claims._flatten(text) for name, text in docs.items()}
 
 
-def test_the_real_docs_pass(docs):
+def test_the_real_docs_pass(docs, full_run_only):
     assert check_claims.check_docs(docs) == []
 
 
@@ -78,14 +78,14 @@ def test_an_overclaiming_phrase_is_caught(docs):
     assert any("overclaiming" in f for f in failures)
 
 
-def test_scoped_blockquotes_may_state_a_limitation(docs):
+def test_scoped_blockquotes_may_state_a_limitation(docs, full_run_only):
     """A blockquote is allowed to name the thing the repo does NOT claim."""
     ok = dict(docs)
     ok["README.md"] += "\n> No claim here is universal; nine US regions is the scope.\n"
     assert check_claims.check_docs(ok) == []
 
 
-def test_reflowing_a_paragraph_does_not_break_the_guard(docs):
+def test_reflowing_a_paragraph_does_not_break_the_guard(docs, full_run_only):
     """Whitespace is normalized, so re-wrapping prose is not a failure."""
     rewrapped = {name: text.replace("\n", " ") for name, text in docs.items()}
     assert check_claims.check_docs(rewrapped) == []

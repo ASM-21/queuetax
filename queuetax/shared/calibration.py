@@ -23,6 +23,10 @@ from .costgen import DEFAULT_PARAMS, CostParams
 #: per-status figures weighted by PJM's observed status shares.
 TARGET_MEDIAN_USD_PER_KW = 110.0
 
+#: The companion mean target, used by tools/calibrate_costs.py to fit the tail
+#: parameter. Defined here so the two calibration entry points cannot drift.
+TARGET_MEAN_USD_PER_KW = 430.0
+
 
 def _median_for(df: pd.DataFrame, params: CostParams) -> float:
     res = run_study(df, method="cluster", rule="postage_stamp", params=params)

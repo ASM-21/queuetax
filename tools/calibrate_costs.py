@@ -19,12 +19,15 @@ from pathlib import Path
 
 import numpy as np
 
-from queuetax.shared import cost_model, costgen, ingest
+from queuetax.shared import calibration, cost_model, costgen, ingest
 
-# Pooled targets for PJM requests entering 2020-2024, built from LBNL's
-# published per-status figures weighted by PJM's observed status shares.
-TARGET_MEDIAN = 110.0
-TARGET_MEAN = 430.0
+# Single source of truth: shared.calibration owns the targets, so the level
+# solver used here and the per-exponent refit used by tools/exponent_robustness
+# cannot drift apart. They are pooled targets for PJM requests entering
+# 2020-2024, built from LBNL's published per-status figures weighted by PJM's
+# observed status shares.
+TARGET_MEDIAN = calibration.TARGET_MEDIAN_USD_PER_KW
+TARGET_MEAN = calibration.TARGET_MEAN_USD_PER_KW
 
 
 def pjm_stats(params: costgen.CostParams, df) -> dict:

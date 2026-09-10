@@ -40,7 +40,12 @@ def main() -> int:
     }
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "meta.json").write_text(json.dumps(payload, indent=2))
-    print(json.dumps(payload, indent=2))
+    try:
+        print(json.dumps(payload, indent=2))
+    except BrokenPipeError:
+        # Piping into head is a normal way to run this; do not fail because
+        # the reader stopped listening.
+        pass
     return 0
 
 
