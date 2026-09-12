@@ -1,0 +1,397 @@
+"""Track 10 -- is the Order 2023 withdrawal penalty sized to the harm it offsets?
+
+Question: FERC set withdrawal penalties at 5%, 10% and 20% of a project's
+assigned network upgrade cost, escalating by how far the project got before it
+left. Those funds are not revenue for the transmission provider; Order No. 2023
+requires them to be distributed within the same cluster and used to offset the
+increase in network upgrade costs borne by the customers who stayed. So the
+penalty is a transfer aimed squarely at the cost shift track 2 measures, and
+the natural question is whether it is big enough to cover it.
+
+The regulatory mechanism, which the model follows rather than invents:
+
+    tier by phase        2x study costs if the project leaves during the
+                         cluster study, then 5% of assigned network upgrade
+                         cost during cluster restudy, 10% during the facilities
+                         study, and 20% for terminating an executed agreement
+                         before commercial operation
+    materiality          no penalty unless the withdrawal materially affects
+                         another request in the same cluster
+    use of proceeds      first to fund studies and restudies for the remaining
+                         customers, then to offset their network upgrade cost
+                         increases, then refunded
+    exemption            no penalty where the customer withdraws following a
+                         significant and unanticipated increase in its own
+                         network upgrade costs
+
+Two of those provisions do real work here. Materiality means the penalty is
+only collected in exactly the cases where the model finds a cost shift, which
+is a clean alignment rather than an assumption. The exemption cuts the other
+way: the projects most likely to leave are the ones facing a cost spike, and
+those are the ones that owe nothing, so the model reports coverage with and
+without it.
+
+What this track can and cannot say. It cannot say whether penalties are
+collectible in practice, whether providers assess them consistently, or what
+deposits are actually on hand; Order No. 2023-A caps a penalty at the amount
+collected from customers, and this model has no deposit ledger. What it can say
+is whether the tiers are the right ORDER OF MAGNITUDE against the cost shift
+they exist to offset, on a real queue population.
+
+Sources: FERC Order No. 2023 and Order No. 2023-A, as summarized by FERC's own
+explainer and by contemporaneous law firm analyses; see POLICY.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+import numpy as np
+import pandas as pd
+
+from ..shared import hazard, milestones
+from ..shared.cost_model import enumerate_groups
+from ..shared.costgen import DEFAULT_PARAMS, CostParams, locus_cost_factor
+from . import track2_cascade as t2
+
+#: Penalty as a share of the withdrawing project's assigned network upgrade
+#: cost, by the phase it reached. The cluster-study tier is set on study costs
+#: rather than upgrade costs and is not modeled: withdrawals that early never
+#: enter a scoped upgrade here, so they shift no cost and need no offset.
+PENALTY_TIERS = {"restudy": 0.05, "facilities": 0.10, "post_agreement": 0.20}
+
+
+@dataclass
+class PenaltyConfig:
+    """Phase boundaries in queue tenure, anchored to observed milestones."""
+
+    #: Cluster study completes and the restudy phase opens.
+    scope_day: float = 547.0
+    #: Facilities study follows the restudy by roughly one study cycle.
+    facilities_day: float = 727.0
+    #: Agreement executed. Defaults to the observed request-to-agreement median.
+    agreement_day: float | None = None
+    #: Apply the exemption for customers who leave after a cost spike. The
+    #: model has no cost-shock process, so this is applied as a share of
+    #: withdrawals exempted, swept rather than assumed.
+    exempt_share: float = 0.0
+    #: Multiplier on observed withdrawal tenures. Order 2023's readiness
+    #: requirements are meant to push non-viable projects out earlier, so this
+    #: is the lever the reform's other half pulls on.
+    tenure_shift: float = 1.0
+    n_draws: int = 200
+    seed: int = 20260904
+    rule: str = "postage_stamp"
+    treatment: str = "restudy"
+    min_group_size: int = 2
+    group_col: str = "cluster_key"
+    #: Penalty rates by phase. Defaults to the tiers Order No. 2023 set;
+    #: overridden when asking what a different schedule would do.
+    tiers: tuple[tuple[str, float], ...] = tuple(PENALTY_TIERS.items())
+
+    @property
+    def tier_map(self) -> dict:
+        return dict(self.tiers)
+
+
+def phase_of(tenure: np.ndarray, cfg: PenaltyConfig, agreement_day: float) -> np.ndarray:
+    """Map queue tenure onto the interconnection phase the project reached."""
+    out = np.full(tenure.shape, "cluster_study", dtype=object)
+    out = np.where(tenure > cfg.scope_day, "restudy", out)
+    out = np.where(tenure > cfg.facilities_day, "facilities", out)
+    out = np.where(tenure > agreement_day, "post_agreement", out)
+    return out
+
+
+def penalty_rate(phase: np.ndarray, tiers: dict | None = None) -> np.ndarray:
+    rate = np.zeros(phase.shape, dtype=float)
+    for name, value in (tiers or PENALTY_TIERS).items():
+        rate = np.where(phase == name, value, rate)
+    return rate
+
+
+def simulate_group(
+    group,
+    p_withdraw: float,
+    sampler: hazard.TenureSampler,
+    cfg: PenaltyConfig,
+    agreement_day: float,
+    params: CostParams = DEFAULT_PARAMS,
+) -> dict | None:
+    """Penalties collected against cost shifted, for one study group."""
+    mw = group.mw
+    k = mw.size
+    if k < cfg.min_group_size or group.need_mw <= 0:
+        return None
+
+    rng = t2._group_rng(cfg.seed, group.key)
+    n = cfg.n_draws
+    withdrew = rng.random((n, k)) < p_withdraw
+    tenure = sampler.sample(n * k, rng).reshape(n, k)
+
+    in_scope = ~(withdrew & (tenure <= cfg.scope_day))
+    survivor = ~withdrew
+    free = group.free_headroom_mw
+    factor = locus_cost_factor(group.locus, params)
+
+    def cost_of(need: np.ndarray) -> np.ndarray:
+        need = np.clip(need, 0.0, None)
+        raw = params.fixed_usd + params.scale_usd * np.power(need, params.exponent)
+        return np.where(need > 0, raw * factor, 0.0)
+
+    need0 = np.clip((mw[None, :] * in_scope).sum(axis=1) - free, 0.0, None)
+    cost0 = cost_of(need0)
+    initial = cost0[:, None] * t2._shares(mw, in_scope, free, cfg.rule)
+
+    need1 = np.clip((mw[None, :] * survivor).sum(axis=1) - free, 0.0, None)
+    cost1 = cost_of(need1)
+    if cfg.treatment == "restudy":
+        final = cost1[:, None] * t2._shares(mw, survivor, free, cfg.rule)
+    elif cfg.treatment == "follows_upgrade":
+        final = cost0[:, None] * t2._shares(mw, survivor, free, cfg.rule)
+    else:
+        raise ValueError(f"unsupported treatment {cfg.treatment!r}")
+
+    # Cost shifted onto the customers who stayed, per draw. Only increases
+    # count: where a restudy leaves survivors better off there is nothing to
+    # offset, and the penalty is not a windfall for them either.
+    shift = np.clip(((final - initial) * survivor).sum(axis=1), 0.0, None)
+
+    # Penalties are owed only by post-scoping withdrawals, only at the tier for
+    # the phase reached, and only where the withdrawal was material, which here
+    # means the draw actually shifted cost.
+    post_scope = withdrew & (tenure > cfg.scope_day)
+    rate = penalty_rate(phase_of(tenure, cfg, agreement_day), cfg.tier_map)
+    owed = rate * initial * post_scope
+    if cfg.exempt_share > 0:
+        exempt = rng.random((n, k)) < cfg.exempt_share
+        owed = owed * ~exempt
+    collected = owed.sum(axis=1) * (shift > 0)
+
+    return {
+        "group_key": group.key,
+        "region": group.region,
+        "size": k,
+        "group_mw": float(mw.sum()),
+        "cost_shifted_usd": float(shift.mean()),
+        "penalties_collected_usd": float(collected.mean()),
+        "share_of_draws_with_shift": float((shift > 0).mean()),
+        "initial_survivor_usd": float((initial * survivor).sum(axis=1).mean()),
+    }
+
+
+def simulate(
+    df: pd.DataFrame, cfg: PenaltyConfig | None = None, params: CostParams = DEFAULT_PARAMS
+) -> pd.DataFrame:
+    cfg = cfg or PenaltyConfig()
+    agreement_day = cfg.agreement_day
+    if agreement_day is None:
+        agreement_day = milestones.request_to_agreement(df)["median_days"]
+    probs = t2._withdrawal_probabilities(df, t2.CascadeConfig(seed=cfg.seed))
+    samplers, _ = hazard.region_tenure_samplers(df, shift=cfg.tenure_shift)
+    groups = enumerate_groups(df, method="cluster", group_col=cfg.group_col, params=params)
+
+    rows = []
+    for g in groups:
+        row = simulate_group(
+            g, probs.get(g.region, 0.75), samplers[g.region], cfg, agreement_day, params
+        )
+        if row is not None:
+            rows.append(row)
+    out = pd.DataFrame(rows)
+    out.attrs["agreement_day"] = float(agreement_day)
+    return out
+
+
+def coverage(groups: pd.DataFrame) -> dict:
+    """Penalties collected as a share of the cost they are meant to offset."""
+    shifted = float(groups["cost_shifted_usd"].sum())
+    collected = float(groups["penalties_collected_usd"].sum())
+    return {
+        "n_groups": int(len(groups)),
+        "cost_shifted_usd": shifted,
+        "penalties_collected_usd": collected,
+        "coverage_ratio": float(collected / shifted) if shifted > 0 else float("nan"),
+        "shortfall_usd": float(shifted - collected),
+        "share_of_groups_with_a_shift": float((groups["cost_shifted_usd"] > 0).mean()),
+    }
+
+
+def coverage_by_depth(groups: pd.DataFrame) -> list[dict]:
+    g = groups.copy()
+    g["depth"] = pd.cut(
+        g["size"], bins=[2, 3, 5, 10, 20, 10**9], labels=["2", "3-4", "5-9", "10-19", "20+"],
+        right=False,
+    )
+    rows = []
+    for depth, block in g.groupby("depth", observed=True):
+        shifted = block["cost_shifted_usd"].sum()
+        rows.append(
+            {
+                "depth": str(depth),
+                "n_groups": int(len(block)),
+                "coverage_ratio": float(block["penalties_collected_usd"].sum() / shifted)
+                if shifted > 0 else float("nan"),
+                "mean_cost_shifted_usd": float(block["cost_shifted_usd"].mean()),
+            }
+        )
+    return rows
+
+
+def timing_frontier(
+    df: pd.DataFrame,
+    cfg: PenaltyConfig | None = None,
+    params: CostParams = DEFAULT_PARAMS,
+    shifts: tuple[float, ...] = (0.6, 0.8, 1.0, 1.25, 1.5),
+) -> list[dict]:
+    """How the shift and its coverage move together when withdrawals move.
+
+    Order No. 2023 pulls two levers at once, and they act on the same variable.
+    Readiness requirements are meant to push non-viable projects out earlier,
+    which shrinks the cost shift because a project that leaves before its
+    cluster's upgrade is scoped costs nobody anything. But the penalty tiers
+    escalate with how far a project got, so the same change moves withdrawals
+    into cheaper tiers and collects less.
+
+    The quantity that decides whether the two levers cooperate is neither the
+    shift nor the coverage ratio on its own. It is the cost left uncovered.
+    """
+    cfg = cfg or PenaltyConfig()
+    rows = []
+    for shift in shifts:
+        groups = simulate(df, replace(cfg, tenure_shift=float(shift)), params)
+        cov = coverage(groups)
+        rows.append(
+            {
+                "tenure_shift": float(shift),
+                "cost_shifted_usd": cov["cost_shifted_usd"],
+                "penalties_collected_usd": cov["penalties_collected_usd"],
+                "coverage_ratio": cov["coverage_ratio"],
+                "uncovered_usd": cov["shortfall_usd"],
+            }
+        )
+    return rows
+
+
+def timing_neutral_early_tier(
+    df: pd.DataFrame,
+    cfg: PenaltyConfig | None = None,
+    params: CostParams = DEFAULT_PARAMS,
+    early_shift: float = 0.6,
+    candidates: tuple[float, ...] = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30),
+) -> dict:
+    """What restudy-phase rate would stop the two instruments fighting.
+
+    Under the tiers as written, pushing withdrawals earlier lowers the cost
+    shift but raises the part of it left uncovered, because the schedule
+    escalates faster than the harm does. This solves for the restudy-phase rate
+    at which an earlier withdrawal distribution leaves no more uncovered cost
+    than today's does, which is the rate that makes readiness screening and
+    withdrawal penalties pull in the same direction.
+
+    Reported as a bracket from a coarse sweep rather than a point estimate: the
+    underlying dollars are modeled, so a second decimal place would be false
+    precision.
+    """
+    cfg = cfg or PenaltyConfig()
+    baseline = coverage(simulate(df, cfg, params))["shortfall_usd"]
+    rows = []
+    for rate in candidates:
+        tiers = dict(cfg.tier_map)
+        tiers["restudy"] = float(rate)
+        early = replace(cfg, tenure_shift=early_shift, tiers=tuple(tiers.items()))
+        result = coverage(simulate(df, early, params))
+        rows.append(
+            {
+                "restudy_tier": float(rate),
+                "uncovered_usd_at_early_timing": result["shortfall_usd"],
+                "coverage_ratio_at_early_timing": result["coverage_ratio"],
+                "at_least_as_good_as_today": bool(result["shortfall_usd"] <= baseline),
+            }
+        )
+    qualifying = [r for r in rows if r["at_least_as_good_as_today"]]
+    return {
+        "baseline_uncovered_usd": baseline,
+        "early_shift": early_shift,
+        "sweep": rows,
+        "lowest_qualifying_tier": (
+            min(r["restudy_tier"] for r in qualifying) if qualifying else None
+        ),
+        "as_written": PENALTY_TIERS["restudy"],
+    }
+
+
+def run(
+    df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = 200
+) -> dict:
+    """Coverage under the Order 2023 default, plus the sensitivities that matter."""
+    base_cfg = PenaltyConfig(n_draws=n_draws)
+    # The sweeps run at fewer draws than the headline. Track 2's seed study
+    # puts Monte Carlo spread under half a percent, two orders of magnitude
+    # below the effects these sweeps measure, so more draws would buy precision
+    # that changes no conclusion.
+    sweep_cfg = replace(base_cfg, n_draws=max(n_draws // 4, 50))
+    base = simulate(df, base_cfg, params)
+    out = {
+        "policy": {
+            "tiers": PENALTY_TIERS,
+            "agreement_day": base.attrs["agreement_day"],
+            "treatment": base_cfg.treatment,
+            "note": (
+                "Penalty proceeds are required to be used within the cluster to "
+                "offset network upgrade cost increases borne by the customers "
+                "who remained, which is the quantity in the denominator here."
+            ),
+        },
+        "headline": coverage(base),
+        "by_depth": coverage_by_depth(base),
+        "sensitivities": {},
+    }
+
+    # Every project pays the lowest tier: the most conservative reading.
+    lowest = simulate(df, replace(sweep_cfg, facilities_day=1e9, agreement_day=1e9), params)
+    out["sensitivities"]["all_at_lowest_tier"] = coverage(lowest)
+
+    # Every post-scoping withdrawal pays the top tier: the generous reading.
+    highest = simulate(
+        df,
+        replace(sweep_cfg, facilities_day=sweep_cfg.scope_day, agreement_day=sweep_cfg.scope_day),
+        params,
+    )
+    out["sensitivities"]["all_at_top_tier"] = coverage(highest)
+
+    # The exemption for customers leaving after their own costs spike, which
+    # removes exactly the projects most likely to be leaving.
+    for share in (0.25, 0.50):
+        exempt = simulate(df, replace(sweep_cfg, exempt_share=share), params)
+        out["sensitivities"][f"exempt_{int(share * 100)}pct"] = coverage(exempt)
+
+    # Against the committed-upgrade treatment, where the shift is far larger.
+    committed = simulate(df, replace(sweep_cfg, treatment="follows_upgrade"), params)
+    out["sensitivities"]["committed_upgrade_treatment"] = coverage(committed)
+
+    frontier = timing_frontier(df, sweep_cfg, params)
+    baseline = [r for r in frontier if r["tenure_shift"] == 1.0][0]
+    earliest = min(frontier, key=lambda r: r["tenure_shift"])
+    out["timing_frontier"] = frontier
+    out["timing_neutral_early_tier"] = timing_neutral_early_tier(df, sweep_cfg, params)
+    out["instrument_interaction"] = {
+        "earlier_withdrawals_cut_the_shift_by": float(
+            1 - earliest["cost_shifted_usd"] / baseline["cost_shifted_usd"]
+        ),
+        "earlier_withdrawals_cut_coverage_by": float(
+            1 - earliest["coverage_ratio"] / baseline["coverage_ratio"]
+        ),
+        "earlier_withdrawals_cut_uncovered_cost_by": float(
+            1 - earliest["uncovered_usd"] / baseline["uncovered_usd"]
+        ),
+        "levers_cooperate": bool(earliest["uncovered_usd"] < baseline["uncovered_usd"]),
+        "reading": (
+            "Readiness screening and withdrawal penalties pull the same lever in "
+            "opposite directions: moving withdrawals earlier shrinks the cost "
+            "shift and simultaneously moves the remaining withdrawals into "
+            "cheaper penalty tiers. Whether the reform nets out is a question "
+            "about the cost left uncovered, not about either instrument alone."
+        ),
+    }
+    return out

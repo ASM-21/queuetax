@@ -18,9 +18,10 @@ abstract: >-
   QueueTax measures how interconnection network upgrade cost is redistributed
   across a real queue population under different study methodologies and
   cost-causation rules, and quantifies how much of a withdrawn project's
-  assigned cost lands on the projects still waiting behind it. Nine independent
-  tracks, each answering one falsifiable question, with a held-out validation
-  scorecard and a nine-attack falsification harness. The queue
+  assigned cost lands on the projects still waiting behind it, and whether the
+  withdrawal penalty FERC set in Order No. 2023 covers that shift. Ten
+  independent tracks, each answering one falsifiable question, with a held-out
+  validation scorecard and a nine-attack falsification harness. The queue
   population, capacities, technologies, locations, cluster labels, statuses and
   withdrawal timing are real, from Berkeley Lab's "Queued Up" dataset. The
   dollar figures are modeled, because project-level interconnection cost data

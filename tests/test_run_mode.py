@@ -108,3 +108,11 @@ def test_ci_verifies_claims_against_a_full_run():
     # Tests that skip under reduced draws must still run somewhere, and this
     # is the only job with full-precision results.
     assert any("pytest" in line for line in commands)
+    # Ordering matters: the guard reads counts and the exponent table, and the
+    # tests exercise the guard, so both must be refreshed before pytest.
+    order = [i for i, line in enumerate(commands)
+             if any(k in line for k in ("collect_meta", "exponent_robustness", "pytest"))]
+    labels = [next(k for k in ("collect_meta", "exponent_robustness", "pytest") if k in commands[i])
+              for i in order]
+    assert labels.index("pytest") > labels.index("collect_meta")
+    assert labels.index("pytest") > labels.index("exponent_robustness")

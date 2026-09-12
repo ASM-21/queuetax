@@ -1,46 +1,87 @@
 # QueueTax
 
-**Who actually pays when a grid upgrade gets triggered, and how much of that bill is quietly passed to whoever is left in line.**
+## The question
 
-Every generator that wants to interconnect is assigned a share of the network
-upgrades its addition triggers. QueueTax measures what that share turns out to
-be across 32,493 interconnection requests, and asks the question FERC
-Order 2023 was written to answer: when a project withdraws after its upgrades
-have been scoped but before they are built, how much of its assigned cost lands
-on the projects still waiting behind it.
+When a power plant gives up on connecting to the grid, it usually leaves behind
+a bill. The transmission upgrades it triggered were scoped, sized and priced
+with that project in the study group, and the projects still waiting inherit
+what it walked away from.
 
-Short answer, on this model and this queue: survivors pay 1.91x their original
-assignment when the upgrade is already committed, 1.17x if the upgrade is
-re-scoped to what is left, and 65.1% of the scoped cost is stranded if nobody
-downstream is billed for it at all. That headline speaks for 71.1% of the
-system's upgrade dollars, and it falls to 1.67x at the observed agreement
-median, which is the latest defensible moment for an upgrade cost to become
-firm.
+FERC's Order No. 2023 knows this. It requires a withdrawing project to pay a
+penalty of 5%, 10% or 20% of its assigned network upgrade cost, escalating by
+how far it got, and it requires that money to be spent inside the same cluster
+offsetting the cost increase borne by the customers who stayed.
 
-![Cost inflation for surviving projects](figures/fig2_track2_cascade.png)
+Nobody appears to have checked whether those numbers add up. That is this
+repository's question:
 
-## What is real and what is modeled
+> **How much cost does a withdrawal actually shift onto the projects behind it,
+> and does the penalty FERC set cover it?**
 
-This distinction governs how every number below should be read.
+## The answer
 
-**Real**, from Berkeley Lab's "Queued Up" 2025 release: 32,493 interconnection
-requests from 2000 to 2024, 5,572 GW of capacity, nine regions and 3,662 study
-areas, with capacities, technologies, counties, request dates and statuses.
-27.9% of requests carry a published cluster label, and withdrawal dates are
-reported where the entity publishes them.
+**The shift is large and it compounds with queue depth.** Surviving projects pay
+1.91x their original assignment when the upgrade is already committed, 1.17x
+when it is re-scoped to whoever is left, and 65.1% of the scoped cost is
+stranded if nobody downstream is billed at all. In study groups of two the
+multiple is 1.36x; it reaches 3.02x in groups of twenty or more.
 
-**Modeled**: every dollar. The costs in this repo are modeled, generated from a
+**The penalty covers most of that shift, but only because of its top tier.**
+Collected penalties come to 77.5% of the cost shifted onto the customers who
+stayed. That figure is carried almost entirely by the 20% tier for projects
+that abandon an executed agreement. Had every project left during restudy and
+paid the 5% tier, coverage would be 23.7%. The tiers are sized for projects
+that die late, and most projects die early.
+
+**Two provisions decide whether it holds.** The exemption for customers who
+withdraw after their own costs spike removes exactly the projects most likely
+to be leaving; exempting a quarter of withdrawals drops coverage to 57.8%. And if
+an upgrade is already under construction and cannot be re-scoped, the shift is
+five times larger and coverage falls to 16.3%.
+
+**And the reform's two instruments work against each other.** Order No. 2023
+also tightened readiness requirements, whose purpose is to push non-viable
+projects out earlier. Earlier withdrawals do shrink the cost shift, by 27.6%
+when withdrawal timing is pulled forward by 40%. But the penalty schedule
+escalates with how far a project got, so the same change moves the remaining
+withdrawals into cheaper tiers: coverage falls 18.8%, and the cost left
+uncovered rises 17.3%. Screening out bad projects earlier reduces the harm and
+increases the share of it that nobody pays for.
+
+That has a fix, and it is a small one. Raising the restudy-phase tier from 5%
+to 10% is enough to make an earlier withdrawal distribution leave no more
+uncovered cost than today's does. At 30% the shift would be covered outright.
+
+So: the penalty is the right order of magnitude for the harm, it is under-sized
+in exactly the cases where the harm is worst, and its shape fights the other
+half of the reform.
+
+## How much to trust this
+
+Every dollar here is modeled. Berkeley Lab publishes project-level
+interconnection cost data, but only from a host this build environment cannot
+reach, and no mirror exists. The costs in this repo are modeled from a
 documented engineering cost curve calibrated to Berkeley Lab's published
-summary statistics, because their project-level cost dataset lives on
-emp.lbl.gov, which returns 403 from this build environment, and no mirror of it
-exists. The substitution is stated at the top of
-[`queuetax/shared/costgen.py`](queuetax/shared/costgen.py) rather than buried.
+summary statistics.
 
-So QueueTax measures how an allocation **rule** redistributes cost across a
-**real** queue population. It does not measure the level of interconnection
-costs, and no track should be read as doing so.
+Everything else is real: 32,493 interconnection requests from 2000 to 2024,
+5,572 GW of capacity, nine regions and 3,662 study areas, with capacities,
+technologies, counties, request dates and statuses from Berkeley Lab's "Queued
+Up" 2025 release. 27.9% of requests carry a published cluster label, and
+withdrawal dates are reported where the entity publishes them.
 
-Two constraints keep the modeled dollars from smuggling in the answers:
+**So QueueTax measures how an allocation rule redistributes cost across a real
+queue population.** It does not measure the level of interconnection costs, and
+no result here should be read as doing so. Ratios are the output; price tags
+are not. [POLICY.md](POLICY.md) maps every modeled construct to the provision
+it represents and names each simplification.
+
+![Withdrawal penalty coverage](figures/fig8_track10_penalty.png)
+
+## Two constraints that keep the model honest
+
+The modeled dollars are built so they cannot smuggle in the answers the tracks
+are supposed to test:
 
 - **no technology term** in the cost model, so track 4's technology gradient
   comes from real siting rather than an assumption
@@ -48,7 +89,8 @@ Two constraints keep the modeled dollars from smuggling in the answers:
   why track 5 answers a different question than the one originally posed
 
 Both are enforced by tests that permute those columns and assert that not a
-dollar moves.
+dollar moves. The substitution itself is stated at the top of
+[`queuetax/shared/costgen.py`](queuetax/shared/costgen.py) rather than buried.
 
 ## Method
 
@@ -63,6 +105,7 @@ dollar moves.
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
 | 8 | Can the headlines be broken on purpose? | nine attacks | falsification harness | 9 of nine attacks left the claims standing, one rescoped |
 | 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
+| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset? | the rule's own tiers, materiality test and exemption | penalties collected against cost shifted, over the same simulated withdrawals | 77.5% as written, 23.7% if projects leave during restudy |
 
 ## Findings
 
@@ -182,7 +225,10 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 146 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 159 tests cover the rest.
+- **The regulation is represented, not paraphrased.** [POLICY.md](POLICY.md)
+  maps every modeled construct to the provision it stands for, names each
+  simplification, and lists what is not represented at all.
 - **It has been verified from nothing.** A clean virtual environment, a PyPI
   install, the documented data fetch, the pipeline, the tests and the guard,
   run end to end. The deterministic tracks come out bit-identical to the
@@ -210,13 +256,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 ```
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
                      withdrawal hazard, observed milestones, held-out validation
-queuetax/tracks/     nine independent tracks, one question each
+queuetax/tracks/     ten independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
                      collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json and meta.json,
                      which is what check_claims verifies against
-figures/             seven figures
-tests/               146 tests
+figures/             eight figures
+tests/               159 tests
 ```
 
 ## Reproduce

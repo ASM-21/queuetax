@@ -79,6 +79,7 @@ def build_claims() -> list[Claim]:
     t9 = _load("track9_utility")
     expo = _load("exponent_robustness")
     by_exponent = {c["exponent"]: c for c in expo["columns"]}
+    t10 = _load("track10_penalty")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -198,6 +199,27 @@ def build_claims() -> list[Claim]:
               pct, 0.05),
         Claim("t9_ppl", r"survivors exposed to ([\d.]+)x",
               lambda: d("worked_example_ppl", "weighted_inflation", source=t9), mult, 0.01),
+        Claim("t10_coverage", r"come to ([\d.]+)% of the cost shifted",
+              lambda: d("headline", "coverage_ratio", source=t10) * 100, pct, 0.05),
+        Claim("t10_coverage_pitch", r"penalties come to ([\d.]+)% of the cost shifted",
+              lambda: d("headline", "coverage_ratio", source=t10) * 100, pct, 0.05),
+        Claim("t10_lowest_tier", r"coverage would be ([\d.]+)%",
+              lambda: t10["sensitivities"]["all_at_lowest_tier"]["coverage_ratio"] * 100,
+              pct, 0.05),
+        Claim("t10_exempt", r"drops coverage to ([\d.]+)%",
+              lambda: t10["sensitivities"]["exempt_25pct"]["coverage_ratio"] * 100, pct, 0.05),
+        Claim("t10_committed", r"coverage falls to ([\d.]+)%",
+              lambda: t10["sensitivities"]["committed_upgrade_treatment"]["coverage_ratio"] * 100,
+              pct, 0.05),
+        Claim("t10_shift_cut", r"shrink the cost shift, by ([\d.]+)%",
+              lambda: d("instrument_interaction", "earlier_withdrawals_cut_the_shift_by",
+                        source=t10) * 100, pct, 0.05),
+        Claim("t10_coverage_cut", r"coverage falls ([\d.]+)%",
+              lambda: d("instrument_interaction", "earlier_withdrawals_cut_coverage_by",
+                        source=t10) * 100, pct, 0.05),
+        Claim("t10_uncovered_rise", r"uncovered rises ([\d.]+)%",
+              lambda: -d("instrument_interaction", "earlier_withdrawals_cut_uncovered_cost_by",
+                         source=t10) * 100, pct, 0.05),
         Claim("t8_survived", r"([\d]+) of nine attacks",
               lambda: float(t8["n_survived"]), plain),
     ]
@@ -216,6 +238,10 @@ REQUIRED_CAVEATS = [
     ("failures are published, not fixed by re-fitting",
      "the held-out scorecard must keep saying what happens to a failed check"),
     ("slicing noise", "track 9's result is a null and must not be quoted as a finding of variation"),
+    ("every dollar here is modeled",
+     "the substitution must survive any rewrite of the opening"),
+    ("does not mean late withdrawals are desirable",
+     "F13 must keep its interpretation guard: the finding is about schedule shape, not timing"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study

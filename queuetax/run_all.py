@@ -30,6 +30,7 @@ from .tracks import track6_regional as t6
 from .tracks import track7_independent as t7
 from .tracks import track8_falsification as t8
 from .tracks import track9_utility as t9
+from .tracks import track10_penalty as t10
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 
@@ -84,7 +85,7 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
 
     draws = 40 if args.quick else 200
-    want = set(args.tracks) if args.tracks else {str(i) for i in range(10)}
+    want = set(args.tracks) if args.tracks else {str(i) for i in range(11)}
     params = costgen.DEFAULT_PARAMS
     t_start = time.time()
 
@@ -215,6 +216,16 @@ def main(argv: list[str] | None = None) -> None:
             f"track 9 done in {time.time() - t0:.0f}s, "
             f"{payload['n_utilities_reported']} utilities, "
             f"{payload['permutation_null']['share_of_variance_real']:.0%} of spread real"
+        )
+
+    if "10" in want:
+        t0 = time.time()
+        payload = t10.run(df, params=params, n_draws=60 if args.quick else 200)
+        _write("track10_penalty.json", payload)
+        plotting.fig_track10_penalty(payload)
+        print(
+            f"track 10 done in {time.time() - t0:.0f}s, penalties cover "
+            f"{payload['headline']['coverage_ratio']:.0%} of the cost shift"
         )
 
     if "8" in want:

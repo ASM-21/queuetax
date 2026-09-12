@@ -92,7 +92,17 @@ real component grows under both, utility-level allocation policy becomes worth
 arguing about; if it does not, the region is the right unit and the question is
 settled.
 
-## 9. Cut the full-pipeline runtime
+## 9. Price the penalty against the deposits that actually back it
+
+Track 10 assumes every assessed penalty is collected. Order No. 2023-A caps a
+penalty at the amount collected from interconnection customers, and the
+schedule sets a floor at the study deposit, so the real ceiling is a deposit
+ledger the model does not have. FERC published the deposit tiers; pairing them
+with the commercial readiness deposits that escalate to 20% of estimated
+network upgrade costs would turn the coverage ratio from an upper bound into a
+range. This is the single largest caveat on F12.
+
+## 10. Cut the full-pipeline runtime
 
 The claims job runs the full pipeline, the tests and the exponent table, which
 is about twenty minutes. Most of it is track 1, which rebuilds two complete
@@ -101,7 +111,7 @@ rebuilds them again for each attack. Caching study results keyed by
 (method, rule, params) would cut both several-fold and make the verified path
 cheap enough to run on every push.
 
-## 10. Load interconnection
+## 11. Load interconnection
 
 The dataset covers generation. Large load interconnection (data centres in
 particular) now triggers the same upgrades and the same allocation fights, and

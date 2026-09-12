@@ -193,3 +193,40 @@ def fig_track9_utility(payload: dict) -> Path:
     )
     _style(axes[1], "Most of that spread is slicing noise", "", "spread across utilities (sd)")
     return _save(fig, "fig7_track9_utility.png")
+
+
+def fig_track10_penalty(payload: dict) -> Path:
+    """Does the withdrawal penalty cover the cost it is meant to offset?"""
+    sens = payload["sensitivities"]
+    labels = [
+        "all leave in\nrestudy (5%)",
+        "Order 2023\nas written",
+        "all leave after\nagreement (20%)",
+        "with 25% of\nwithdrawals exempt",
+        "if the upgrade is\nalready committed",
+    ]
+    values = [
+        sens["all_at_lowest_tier"]["coverage_ratio"],
+        payload["headline"]["coverage_ratio"],
+        sens["all_at_top_tier"]["coverage_ratio"],
+        sens["exempt_25pct"]["coverage_ratio"],
+        sens["committed_upgrade_treatment"]["coverage_ratio"],
+    ]
+    colors = [ACCENT if v < 1 else SECOND for v in values]
+    colors[1] = SECOND
+
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    bars = ax.bar(labels, values, color=colors, width=0.6)
+    ax.axhline(1.0, color=INK, linewidth=1.2, linestyle="--")
+    ax.text(4.48, 1.02, "fully covered", fontsize=8, color=INK, ha="right")
+    for bar, value in zip(bars, values):
+        ax.text(bar.get_x() + bar.get_width() / 2, value + 0.02, f"{value:.0%}",
+                ha="center", fontsize=9)
+    ax.set_ylim(0, 1.15)
+    _style(
+        ax,
+        "Withdrawal penalties collected, against the cost shifted onto the projects that stayed",
+        "",
+        "share of the cost shift covered",
+    )
+    return _save(fig, "fig8_track10_penalty.png")

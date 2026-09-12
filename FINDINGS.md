@@ -254,6 +254,69 @@ measured rather than simulated. Also by a larger minimum group threshold: if the
 real component grows as small utilities are excluded, the effect is being
 suppressed by noise rather than manufactured by it.
 
+## F12. The Order 2023 withdrawal penalty covers 77% of the cost it exists to offset
+
+**Claim.** FERC requires withdrawal penalties to be spent inside the same
+cluster offsetting the network upgrade cost increases borne by the customers
+who stayed. Applying the rule's own tiers to a real queue population, collected
+penalties come to 77.5% of the cost shifted onto those customers.
+
+**The number is carried by one tier.** If every withdrawal paid the 5%
+restudy-phase rate, coverage would be 23.7%; if every one paid the 20% rate for
+abandoning an executed agreement, 94.6%. The schedule is sized for projects
+that fail late, and the observed withdrawal hazard is front-loaded.
+
+**Two provisions decide whether it holds.** The exemption for customers
+withdrawing after an unanticipated increase in their own network upgrade costs
+removes exactly the projects most likely to be leaving; exempting a quarter of
+withdrawals takes coverage to 57.8%. And where an upgrade is already committed
+and cannot be re-scoped, the shift is five times larger and coverage falls to
+16.3%.
+
+**Rests on.** The rule as written, mapped construct by construct in
+[POLICY.md](POLICY.md), including the materiality test, which is applied as
+stated: a penalty is collected only where that draw actually shifted cost. The
+deposit floor and the Order 2023-A cap on penalty size are not modeled and
+would push the answer in opposite directions.
+
+**Reproduce.** `python -m queuetax.run_all --tracks 10` then
+`results/track10_penalty.json`.
+
+**Falsified by.** Real assigned-cost data, which would replace the modeled
+denominator. Also by evidence on how often providers actually assess penalties,
+which the model assumes is always.
+
+## F13. The reform's two instruments pull against each other
+
+**Claim.** Order No. 2023 tightened readiness requirements and introduced
+withdrawal penalties. Both aim at the same harm, and they act on the same
+variable: when a project leaves. Pulling withdrawal timing forward by 40% cuts
+the cost shift by 27.6%, because a project that leaves before its cluster's
+upgrade is scoped costs nobody anything. But the penalty schedule escalates
+with phase, so the same change moves the remaining withdrawals into cheaper
+tiers, cutting coverage by 18.8% and raising the cost left uncovered by 17.3%.
+
+**What that means, and does not.** It does not mean late withdrawals are
+desirable. It means the penalty schedule escalates faster than the harm does,
+so the residual borne by remaining customers grows when screening works. The
+two instruments need to be designed against each other, not separately.
+
+**The correction is small.** Raising the restudy-phase tier from 5% to 10%
+leaves an earlier withdrawal distribution no worse off than today's. At 30% the
+shift is fully covered. Reported as a bracket from a coarse sweep, since the
+dollars underneath are modeled.
+
+**Rests on.** The same simulation as F12, with the observed withdrawal-timing
+distribution scaled. The direction is a property of a schedule that escalates
+with phase and would survive any cost model; the magnitudes are not.
+
+**Reproduce.** `results/track10_penalty.json`, keys `timing_frontier`,
+`instrument_interaction` and `timing_neutral_early_tier`.
+
+**Falsified by.** A penalty schedule keyed to harm rather than phase, which
+would break the mechanism entirely. Also by evidence that readiness deposits do
+not in fact move withdrawal timing, in which case the interaction is moot.
+
 ## Cross-track thread
 
 The same structural fact drives four of these findings: **an interconnection
@@ -266,3 +329,17 @@ the technology gradient is a gradient in who shares pools with whom (F5). The
 allocation rule matters far less than the population dynamics it is applied to,
 which is the same shape of conclusion as grid-lab's finding that locational
 facts dominate control sophistication.
+
+F12 and F13 carry that thread into the policy. If exposure is a property of
+population dynamics rather than of allocation rules, then an instrument that
+prices withdrawal by the PHASE a project reached, rather than by the harm it
+caused, will be mis-calibrated whenever those dynamics shift. That is not a
+hypothetical: shifting them is precisely what the other half of the same reform
+is trying to do. The withdrawal penalty and the readiness requirements were
+designed as complements and behave as substitutes.
+
+F11 marks the boundary of the thread. Exposure is a property of how fast a
+queue empties and of who happens to share your upgrade, not of whose territory
+you are in: the transmission owner sitting between the region and the study
+group carries little independent signal once the noise from fine slicing is
+subtracted.

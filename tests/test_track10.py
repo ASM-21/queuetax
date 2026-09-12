@@ -1,0 +1,115 @@
+"""Track 10 tests.
+
+This track represents a specific regulation, so the tests are about the
+representation being faithful: the right tiers, the materiality condition
+applied as written, and the conclusions traceable to the rule rather than to a
+modeling choice.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from queuetax.tracks import track10_penalty as t10
+
+
+def test_tiers_are_the_ones_the_rule_sets():
+    """5% in cluster restudy, 10% in the facilities study, 20% after an
+    executed agreement, as a share of assigned network upgrade cost."""
+    assert t10.PENALTY_TIERS == {"restudy": 0.05, "facilities": 0.10, "post_agreement": 0.20}
+
+
+def test_phase_boundaries_follow_queue_tenure():
+    cfg = t10.PenaltyConfig()
+    tenure = np.array([100.0, 600.0, 750.0, 900.0])
+    phases = t10.phase_of(tenure, cfg, agreement_day=792.0)
+    assert list(phases) == ["cluster_study", "restudy", "facilities", "post_agreement"]
+    rates = t10.penalty_rate(phases)
+    assert list(rates) == [0.0, 0.05, 0.10, 0.20]
+
+
+def test_cluster_study_withdrawals_owe_no_upgrade_penalty():
+    """The earliest tier is set on study costs, not upgrade costs, and those
+    withdrawals shift no upgrade cost in this model."""
+    rates = t10.penalty_rate(np.array(["cluster_study"]))
+    assert rates[0] == 0.0
+
+
+def test_penalty_rates_can_be_overridden_for_counterfactuals():
+    custom = {"restudy": 0.30, "facilities": 0.30, "post_agreement": 0.30}
+    rates = t10.penalty_rate(np.array(["restudy", "post_agreement"]), custom)
+    assert list(rates) == [0.30, 0.30]
+
+
+def test_penalties_cover_most_but_not_all_of_the_shift(results):
+    head = results["track10_penalty"]["headline"]
+    assert 0.70 < head["coverage_ratio"] < 0.85
+    assert head["shortfall_usd"] > 0
+    assert head["cost_shifted_usd"] > 0
+
+
+def test_coverage_depends_almost_entirely_on_the_top_tier(results):
+    """The headline is carried by projects that abandon executed agreements."""
+    sens = results["track10_penalty"]["sensitivities"]
+    assert sens["all_at_lowest_tier"]["coverage_ratio"] < 0.35
+    assert sens["all_at_top_tier"]["coverage_ratio"] > 0.85
+    head = results["track10_penalty"]["headline"]["coverage_ratio"]
+    assert sens["all_at_lowest_tier"]["coverage_ratio"] < head < sens["all_at_top_tier"]["coverage_ratio"]
+
+
+def test_the_exemption_materially_reduces_coverage(results):
+    """The exemption targets exactly the projects most likely to be leaving."""
+    sens = results["track10_penalty"]["sensitivities"]
+    assert sens["exempt_25pct"]["coverage_ratio"] < results["track10_penalty"]["headline"]["coverage_ratio"]
+    assert sens["exempt_50pct"]["coverage_ratio"] < sens["exempt_25pct"]["coverage_ratio"]
+
+
+def test_a_committed_upgrade_leaves_the_penalty_far_behind(results):
+    sens = results["track10_penalty"]["sensitivities"]["committed_upgrade_treatment"]
+    head = results["track10_penalty"]["headline"]
+    assert sens["cost_shifted_usd"] > 3 * head["cost_shifted_usd"]
+    assert sens["coverage_ratio"] < 0.25
+
+
+def test_earlier_withdrawals_cut_the_shift_but_raise_what_is_uncovered(results):
+    """The central policy finding: the reform's two instruments conflict."""
+    interaction = results["track10_penalty"]["instrument_interaction"]
+    assert interaction["earlier_withdrawals_cut_the_shift_by"] > 0.15
+    assert interaction["earlier_withdrawals_cut_coverage_by"] > 0.10
+    assert interaction["earlier_withdrawals_cut_uncovered_cost_by"] < 0
+    assert interaction["levers_cooperate"] is False
+
+
+def test_the_timing_frontier_is_monotone_in_the_shift(results):
+    """Later withdrawals mean more projects are still in the cluster when the
+    upgrade is scoped, so the gross shift has to rise."""
+    frontier = sorted(results["track10_penalty"]["timing_frontier"],
+                      key=lambda r: r["tenure_shift"])
+    shifted = [r["cost_shifted_usd"] for r in frontier]
+    assert shifted == sorted(shifted)
+
+
+def test_doubling_the_early_tier_makes_the_instruments_cooperate(results):
+    fix = results["track10_penalty"]["timing_neutral_early_tier"]
+    assert fix["as_written"] == 0.05
+    assert fix["lowest_qualifying_tier"] is not None
+    assert fix["lowest_qualifying_tier"] > fix["as_written"]
+    assert fix["lowest_qualifying_tier"] <= 0.15
+
+
+def test_materiality_is_applied_as_the_rule_states(results):
+    """No penalty where the withdrawal did not shift cost onto anyone."""
+    import inspect
+
+    src = inspect.getsource(t10.simulate_group)
+    assert "(shift > 0)" in src
+
+
+def test_policy_document_maps_every_modeled_provision():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "POLICY.md").read_text()
+    for phrase in ("materiality", "exemption", "restudy", "20%", "distribution factor"):
+        assert phrase.lower() in text.lower(), phrase
+    assert "not represented at all" in text.lower()

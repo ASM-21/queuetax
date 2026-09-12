@@ -12,6 +12,8 @@ python tools/fetch_data.py      # downloads the LBNL workbook, about 14 MB
 python -m queuetax.run_all      # writes results/ and figures/, ~12 min
 python tools/exponent_robustness.py 0.70 0.90   # both cost-curve exponents
 python tools/collect_meta.py    # records test and figure counts for the guard
+                                # run this BEFORE pytest: the guard reads it,
+                                # and the tests exercise the guard
 pytest -q
 python tools/check_claims.py
 ```

@@ -46,11 +46,13 @@ jobs:
         run: python tools/fetch_data.py
       - name: Run the full pipeline
         run: python -m queuetax.run_all
-      - name: Tests, including the ones that need full draw counts
-        run: pytest -q
+      # Counts and the exponent table are inputs to the guard, and the guard is
+      # exercised by the tests, so both must be refreshed before pytest runs.
       - name: Exponent robustness
         run: python tools/exponent_robustness.py 0.70 0.90
       - name: Record repo counts
         run: python tools/collect_meta.py
+      - name: Tests, including the ones that need full draw counts
+        run: pytest -q
       - name: Verify documented claims
         run: python tools/check_claims.py

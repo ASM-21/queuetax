@@ -1,0 +1,182 @@
+{
+  "policy": {
+    "tiers": {
+      "restudy": 0.05,
+      "facilities": 0.1,
+      "post_agreement": 0.2
+    },
+    "agreement_day": 792.0,
+    "treatment": "restudy",
+    "note": "Penalty proceeds are required to be used within the cluster to offset network upgrade cost increases borne by the customers who remained, which is the quantity in the denominator here."
+  },
+  "headline": {
+    "n_groups": 5906,
+    "cost_shifted_usd": 26711643981.96849,
+    "penalties_collected_usd": 20692862946.38948,
+    "coverage_ratio": 0.7746757541526854,
+    "shortfall_usd": 6018781035.57901,
+    "share_of_groups_with_a_shift": 0.9148323738570945
+  },
+  "by_depth": [
+    {
+      "depth": "2",
+      "n_groups": 2471,
+      "coverage_ratio": 0.7112412553780978,
+      "mean_cost_shifted_usd": 1158675.4228068024
+    },
+    {
+      "depth": "3-4",
+      "n_groups": 2026,
+      "coverage_ratio": 0.7320035146965335,
+      "mean_cost_shifted_usd": 3621211.679504573
+    },
+    {
+      "depth": "5-9",
+      "n_groups": 1084,
+      "coverage_ratio": 0.7936001061784846,
+      "mean_cost_shifted_usd": 8915664.813771088
+    },
+    {
+      "depth": "10-19",
+      "n_groups": 270,
+      "coverage_ratio": 0.82793282622931,
+      "mean_cost_shifted_usd": 17887109.204246085
+    },
+    {
+      "depth": "20+",
+      "n_groups": 55,
+      "coverage_ratio": 0.8017261823547103,
+      "mean_cost_shifted_usd": 36688763.75022394
+    }
+  ],
+  "sensitivities": {
+    "all_at_lowest_tier": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 6346736723.231096,
+      "coverage_ratio": 0.2365401529527369,
+      "shortfall_usd": 20484803901.07567,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "all_at_top_tier": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 25386946892.924385,
+      "coverage_ratio": 0.9461606118109476,
+      "shortfall_usd": 1444593731.3823814,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "exempt_25pct": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 15505280867.73711,
+      "coverage_ratio": 0.5778751613573331,
+      "shortfall_usd": 11326259756.569656,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "exempt_50pct": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 10201898462.125523,
+      "coverage_ratio": 0.38022037589908625,
+      "shortfall_usd": 16629642162.181244,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "committed_upgrade_treatment": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 133548681678.77498,
+      "penalties_collected_usd": 21706330240.641197,
+      "coverage_ratio": 0.1625349645371378,
+      "shortfall_usd": 111842351438.13379,
+      "share_of_groups_with_a_shift": 1.0
+    }
+  },
+  "timing_frontier": [
+    {
+      "tenure_shift": 0.6,
+      "cost_shifted_usd": 19417495129.043434,
+      "penalties_collected_usd": 12114823869.794891,
+      "coverage_ratio": 0.6239128059146167,
+      "uncovered_usd": 7302671259.248543
+    },
+    {
+      "tenure_shift": 0.8,
+      "cost_shifted_usd": 23630463396.839355,
+      "penalties_collected_usd": 17458338796.003296,
+      "coverage_ratio": 0.738806450928017,
+      "uncovered_usd": 6172124600.83606
+    },
+    {
+      "tenure_shift": 1.0,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 20604917114.79579,
+      "coverage_ratio": 0.7679364149567223,
+      "uncovered_usd": 6226623509.510975
+    },
+    {
+      "tenure_shift": 1.25,
+      "cost_shifted_usd": 28992139358.166405,
+      "penalties_collected_usd": 24028623793.265724,
+      "coverage_ratio": 0.8287978853998377,
+      "uncovered_usd": 4963515564.900681
+    },
+    {
+      "tenure_shift": 1.5,
+      "cost_shifted_usd": 31252628507.76619,
+      "penalties_collected_usd": 26962240144.78641,
+      "coverage_ratio": 0.8627191193881939,
+      "uncovered_usd": 4290388362.9797783
+    }
+  ],
+  "timing_neutral_early_tier": {
+    "baseline_uncovered_usd": 6226623509.510975,
+    "early_shift": 0.6,
+    "sweep": [
+      {
+        "restudy_tier": 0.05,
+        "uncovered_usd_at_early_timing": 7302671259.248543,
+        "coverage_ratio_at_early_timing": 0.6239128059146167,
+        "at_least_as_good_as_today": false
+      },
+      {
+        "restudy_tier": 0.1,
+        "uncovered_usd_at_early_timing": 5840585596.0679245,
+        "coverage_ratio_at_early_timing": 0.6992101423354059,
+        "at_least_as_good_as_today": true
+      },
+      {
+        "restudy_tier": 0.15,
+        "uncovered_usd_at_early_timing": 4378499932.88731,
+        "coverage_ratio_at_early_timing": 0.7745074787561949,
+        "at_least_as_good_as_today": true
+      },
+      {
+        "restudy_tier": 0.2,
+        "uncovered_usd_at_early_timing": 2916414269.7066917,
+        "coverage_ratio_at_early_timing": 0.849804815176984,
+        "at_least_as_good_as_today": true
+      },
+      {
+        "restudy_tier": 0.25,
+        "uncovered_usd_at_early_timing": 1454328606.5260735,
+        "coverage_ratio_at_early_timing": 0.9251021515977732,
+        "at_least_as_good_as_today": true
+      },
+      {
+        "restudy_tier": 0.3,
+        "uncovered_usd_at_early_timing": -7757056.654541016,
+        "coverage_ratio_at_early_timing": 1.000399488018562,
+        "at_least_as_good_as_today": true
+      }
+    ],
+    "lowest_qualifying_tier": 0.1,
+    "as_written": 0.05
+  },
+  "instrument_interaction": {
+    "earlier_withdrawals_cut_the_shift_by": 0.2763182926792853,
+    "earlier_withdrawals_cut_coverage_by": 0.18754626846315414,
+    "earlier_withdrawals_cut_uncovered_cost_by": -0.17281400555115267,
+    "levers_cooperate": false,
+    "reading": "Readiness screening and withdrawal penalties pull the same lever in opposite directions: moving withdrawals earlier shrinks the cost shift and simultaneously moves the remaining withdrawals into cheaper penalty tiers. Whether the reform nets out is a question about the cost left uncovered, not about either instrument alone."
+  }
+}
