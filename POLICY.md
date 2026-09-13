@@ -48,6 +48,14 @@ here could not support:
 | `participant_funded` | pay for the capacity you personally pushed past the limit, the cost-causation end |
 | `hybrid` | a direct-assignment share funded by the causer, the rest socialized |
 
+**The real method is contested, not just unmodeled.** In PJM's Order No. 2023
+compliance proceeding, stakeholders argued the proportional impact method is
+unclear and could assign network upgrade costs to projects with little or no
+actual contribution to the underlying reliability violation; a Commissioner
+concurrence in 2026 highlighted the same concern. So the gap between the
+model's bracketing rules and the tariff's method is not merely a modeling
+shortcut, it sits on an open question.
+
 **Simplification, and it matters.** None of these is the distribution-factor
 method. A real proportional-impact allocation would sit between the two ends,
 closer to `participant_funded` for projects electrically near the constraint.
@@ -92,6 +100,12 @@ applies where the customer withdraws following a significant and unanticipated
 increase in its own network upgrade costs. Order No. 2023-A caps a penalty at
 the amount collected from interconnection customers.
 
+**A real instance.** MISO withholds advanced withdrawal payments from
+withdrawing customers and reallocates them on a pro-rata per MW basis toward
+the study and network upgrade costs of the remaining projects in the study
+cluster that proceed to agreement execution. That is the mechanism track 10
+models, with the allocation basis the model already uses.
+
 **In the model.** Track 10 applies the 5%, 10% and 20% tiers to the withdrawing
 project's assigned network upgrade cost, with the phase set by queue tenure
 against observed milestones, and compares what is collected against the cost
@@ -99,7 +113,12 @@ shift the proceeds are required to offset. Materiality is applied as stated:
 a penalty is collected only where that draw actually shifted cost onto the
 customers who stayed.
 
-**Simplifications.** The cluster-study tier is set on study costs, which the
+**Simplifications.** The exemption is swept as a share of withdrawals rather
+than modeled, and is an upper bound: Order No. 2023-A declined to extend
+penalty-free withdrawal to large network upgrade cost estimates. Order No.
+2023-A also clarified that penalties used to offset financial security payments
+do not reduce the total network upgrade cost a provider places in rate base,
+which the model does not represent. The cluster-study tier is set on study costs, which the
 model does not price; withdrawals that early never enter a scoped upgrade here,
 so they shift no cost and need no offset. The deposit floor and the Order
 2023-A cap are not modeled, because the model has no deposit ledger; both would

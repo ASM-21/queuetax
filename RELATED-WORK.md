@@ -119,11 +119,49 @@ it is somebody's tariff.
 | The reform's two instruments conflicting (F13) | **new**, and it follows from the penalty being keyed to phase rather than to harm |
 | Utility-level exposure as mostly slicing noise (F11) | **new**, and negative |
 
-## What this search did not cover
+## The stakeholder record, searched second
 
-A systematic review. This was a targeted search for work on withdrawal cost
-reallocation, interconnection cost allocation, and queue reform, run after the
-results existed. Claims of novelty above mean "not found in that search" and
-should be read that way. In particular, ISO stakeholder process materials and
-state commission filings were not searched and are the most likely place for
-prior analysis of penalty adequacy to be sitting.
+The first version of this document named ISO stakeholder materials and
+compliance proceedings as the likeliest place for prior analysis of penalty
+adequacy, and did not search them. That was an obvious hole in a novelty claim
+attached to the repo's headline finding, so the search was run. It found three
+things worth recording, one of which was an error in this repository.
+
+**The mechanism track 10 models is already operating, with the same allocation
+basis.** MISO withholds advanced withdrawal payments from withdrawing customers
+and reallocates them pro rata per MW toward the study and network upgrade costs
+of the remaining projects in the cluster that proceed to agreement execution.
+The model's allocation is pro rata per MW. That is not a coincidence worth
+claiming credit for, but it does mean the modeled mechanism is a real one.
+
+**The stated intent matches the measured result, in words.** MISO's own
+stakeholder materials describe withdrawals as causing "cost shifts for those
+interconnection customers that remain in the queue" and the automatic
+withdrawal penalty structure as "intended to alleviate, in part, this harm."
+Track 10 puts a number on "in part": 77.5%. The search found assertions of
+intent throughout the record and no quantification of adequacy anywhere, so
+the novelty claim for F12 survives its own stress test.
+
+**And it found an error here.** An earlier version of F12 presented the penalty
+exemption as a live threat to coverage, since it would excuse exactly the
+projects most likely to be leaving. The record says otherwise. Order No. 2023-A
+declined to allow penalty-free withdrawal for customers receiving network
+upgrade cost estimates above a threshold, and declined to include network
+upgrade costs in the exemption calculation; MISO struck its own equivalent
+provision, which had allowed penalty-free exit on a cost increase above 50% and
+$20,000/MW. The exemption sweep is now labelled an upper bound on a provision
+the Commission has narrowed. The finding is unchanged; its framing was wrong.
+
+One further note from the same record: PJM's proportional impact method for
+network upgrade allocation is itself contested, with stakeholders and a
+Commissioner concurrence arguing it may assign costs to projects with little
+contribution to the underlying violation. The gap between this repo's
+bracketing rules and the tariff's method therefore sits on an open question
+rather than a settled one.
+
+## What this search still did not cover
+
+A systematic review. Both passes were targeted searches run after the results
+existed. Claims of novelty above mean "not found in those searches" and should
+be read that way. State commission proceedings, ISO market monitor reports and
+the academic literature outside the two papers named here were not searched.

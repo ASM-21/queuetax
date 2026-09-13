@@ -113,3 +113,28 @@ def test_policy_document_maps_every_modeled_provision():
     for phrase in ("materiality", "exemption", "restudy", "20%", "distribution factor"):
         assert phrase.lower() in text.lower(), phrase
     assert "not represented at all" in text.lower()
+
+
+def test_the_exemption_is_labelled_an_upper_bound(results):
+    """FERC narrowed the exemption on rehearing and MISO struck its version, so
+    the sweep must not be presented as an expected case. Found by searching the
+    compliance record after the finding was already published here."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    findings = (root / "FINDINGS.md").read_text()
+    assert "upper bound on a provision the Commission has narrowed" in findings
+    policy = (root / "POLICY.md").read_text()
+    assert "declined to extend" in policy or "declined to allow" in policy
+    # The sensitivity itself stays in the results; only its framing changed.
+    assert "exempt_25pct" in results["track10_penalty"]["sensitivities"]
+
+
+def test_policy_records_a_real_instance_of_the_modeled_mechanism():
+    """MISO reallocates withheld withdrawal payments pro rata per MW to the
+    remaining cluster, which is what track 10 models."""
+    from pathlib import Path
+
+    policy = (Path(__file__).resolve().parents[1] / "POLICY.md").read_text()
+    assert "MISO" in policy
+    assert "pro-rata per MW" in policy or "pro rata per MW" in policy

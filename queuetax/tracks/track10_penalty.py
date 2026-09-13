@@ -22,14 +22,24 @@ The regulatory mechanism, which the model follows rather than invents:
                          increases, then refunded
     exemption            no penalty where the customer withdraws following a
                          significant and unanticipated increase in its own
-                         network upgrade costs
+                         costs. FERC narrowed this on rehearing: Order No.
+                         2023-A declined to allow penalty-free withdrawal for
+                         customers receiving network upgrade cost estimates
+                         over a threshold, and declined to include network
+                         upgrade costs in the exemption calculation. MISO
+                         struck its own equivalent provision, which had allowed
+                         penalty-free exit on a cost increase above 50% and
+                         $20,000/MW. The exemption sweep below is therefore an
+                         UPPER BOUND on a provision the Commission has already
+                         narrowed, not a likely case
 
 Two of those provisions do real work here. Materiality means the penalty is
 only collected in exactly the cases where the model finds a cost shift, which
-is a clean alignment rather than an assumption. The exemption cuts the other
-way: the projects most likely to leave are the ones facing a cost spike, and
-those are the ones that owe nothing, so the model reports coverage with and
-without it.
+is a clean alignment rather than an assumption. The exemption would cut the other way if it were broad, since the projects most
+likely to leave are the ones facing a cost spike. It is not broad: FERC
+declined on rehearing to extend penalty-free withdrawal to large network
+upgrade cost estimates. The sweep is reported as a bound on that provision, not
+as an expected case.
 
 What this track can and cannot say. It cannot say whether penalties are
 collectible in practice, whether providers assess them consistently, or what

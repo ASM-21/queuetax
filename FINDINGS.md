@@ -275,12 +275,17 @@ restudy-phase rate, coverage would be 23.7%; if every one paid the 20% rate for
 abandoning an executed agreement, 94.6%. The schedule is sized for projects
 that fail late, and the observed withdrawal hazard is front-loaded.
 
-**Two provisions decide whether it holds.** The exemption for customers
-withdrawing after an unanticipated increase in their own network upgrade costs
-removes exactly the projects most likely to be leaving; exempting a quarter of
-withdrawals takes coverage to 57.8%. And where an upgrade is already committed
-and cannot be re-scoped, the shift is five times larger and coverage falls to
-16.3%.
+**Two provisions bound it.** Where an upgrade is already committed and cannot
+be re-scoped, the shift is five times larger and coverage falls to 16.3%. The
+penalty exemption would also bite if it were broad, since it would excuse
+exactly the projects most likely to be leaving: exempting a quarter of
+withdrawals takes coverage to 57.8%. An earlier version of this file presented
+that as a live threat. It is not. Order No. 2023-A declined to allow
+penalty-free withdrawal for customers receiving network upgrade cost estimates
+above a threshold and declined to include network upgrade costs in the
+exemption calculation, and MISO struck its own equivalent provision, which had
+allowed penalty-free exit on a cost increase above 50% and $20,000/MW. Read the
+exemption row as an upper bound on a provision the Commission has narrowed.
 
 **Rests on.** The rule as written, mapped construct by construct in
 [POLICY.md](POLICY.md), including the materiality test, which is applied as

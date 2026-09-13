@@ -33,11 +33,13 @@ that abandon an executed agreement. Had every project left during restudy and
 paid the 5% tier, coverage would be 23.7%. The tiers are sized for projects
 that die late, and most projects die early.
 
-**Two provisions decide whether it holds.** The exemption for customers who
-withdraw after their own costs spike removes exactly the projects most likely
-to be leaving; exempting a quarter of withdrawals drops coverage to 57.8%. And if
-an upgrade is already under construction and cannot be re-scoped, the shift is
-five times larger and coverage falls to 16.3%.
+**Two provisions bound it.** If an upgrade is already under construction and
+cannot be re-scoped, the shift is five times larger and coverage falls to
+16.3%. The penalty exemption would also bite, if it were broad: exempting a
+quarter of withdrawals drops coverage to 57.8%. It is not broad. FERC declined
+on rehearing to extend penalty-free withdrawal to customers facing large
+network upgrade cost estimates, and MISO struck its own version of that escape
+hatch, so treat the exemption figure as a bound rather than an expectation.
 
 **And the reform's two instruments work against each other.** Order No. 2023
 also tightened readiness requirements, whose purpose is to push non-viable
@@ -225,12 +227,14 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 161 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 163 tests cover the rest.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
-  work that had better data. That search also produced a new falsification
-  attack and changed how track 5 is framed.
+  work that had better data. The first pass produced a new falsification attack
+  and changed how track 5 is framed. The second, into the compliance and
+  stakeholder record, found an error in how this repo described the penalty
+  exemption and corrected it.
 - **The regulation is represented, not paraphrased.** [POLICY.md](POLICY.md)
   maps every modeled construct to the provision it stands for, names each
   simplification, and lists what is not represented at all.
@@ -267,7 +271,7 @@ tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               161 tests
+tests/               163 tests
 ```
 
 ## Reproduce
