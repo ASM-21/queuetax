@@ -72,6 +72,12 @@ class CascadeConfig:
     regions: tuple[str, ...] | None = None
     group_col: str = "cluster_key"
     exponent_override: float | None = None
+    #: Within-group correlation of withdrawal, as a Gaussian copula parameter.
+    #: Zero means projects withdraw independently, which is what this repo
+    #: assumed until Heidari (2026) showed empirically that withdrawals cluster
+    #: in time and within technology categories. Marginal withdrawal rates are
+    #: preserved exactly at any value.
+    withdrawal_correlation: float = 0.0
     treatments: tuple[str, ...] = field(default=TREATMENTS)
 
 
@@ -136,7 +142,19 @@ def simulate_group(
 
     rng = _group_rng(cfg.seed, group.key)
     n = cfg.n_draws
-    withdrew = rng.random((n, k)) < p_withdraw
+    if cfg.withdrawal_correlation > 0:
+        # Gaussian copula: one latent shock per study group plus idiosyncratic
+        # noise per member. Marginals are unchanged, so the withdrawal rate is
+        # the same measured rate; only the co-occurrence changes.
+        from scipy.stats import norm
+
+        rho = float(cfg.withdrawal_correlation)
+        common = rng.standard_normal((n, 1))
+        idio = rng.standard_normal((n, k))
+        latent = np.sqrt(rho) * common + np.sqrt(1.0 - rho) * idio
+        withdrew = norm.cdf(latent) < p_withdraw
+    else:
+        withdrew = rng.random((n, k)) < p_withdraw
     tenure = sampler.sample(n * k, rng).reshape(n, k)
 
     in_scope = ~(withdrew & (tenure <= cfg.scope_day))

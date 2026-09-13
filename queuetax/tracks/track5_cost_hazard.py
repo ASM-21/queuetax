@@ -20,6 +20,13 @@ So this track does three things instead, in increasing order of usefulness:
    hazard ratio sits at 1. If it does not, the cost model is leaking outcome
    information and every other track is contaminated.
 
+   A reader who wants the causal estimate should not use this track. "An
+   Empirical Analysis of the Interconnection Queue" (NBER Working Paper 31946,
+   2023) estimates it directly from project-level cost data, finds that high
+   interconnection costs are a key driver of withdrawal, and evaluates reforms
+   in a dynamic structural model. What follows is the second-best version
+   available without that data.
+
 3. A CALIBRATION INVERSION. LBNL reports that withdrawn PJM projects carried
    roughly eight times the network upgrade cost of completed ones ($563/kW
    against $71/kW). Given the real queue, how strong would the cost-withdrawal

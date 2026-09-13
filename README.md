@@ -103,7 +103,7 @@ dollar moves. The substitution itself is stated at the top of
 | 5 | Does assigned cost cause withdrawal? | real tenure, real statuses | Cox proportional hazards, negative control, calibration inversion | question rescoped, see below |
 | 6 | Does the cascade generalize beyond PJM? | all nine regions | track 2 re-run per region | it does, and PJM is not the worst case |
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
-| 8 | Can the headlines be broken on purpose? | nine attacks | falsification harness | 9 of nine attacks left the claims standing, one rescoped |
+| 8 | Can the headlines be broken on purpose? | ten attacks | falsification harness | 10 of ten attacks left the claims standing, one rescoped |
 | 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
 | 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset? | the rule's own tiers, materiality test and exemption | penalties collected against cost shifted, over the same simulated withdrawals | 77.5% as written, 23.7% if projects leave during restudy |
 
@@ -225,7 +225,12 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 159 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 161 tests cover the rest.
+- **It is positioned against the literature, after the fact.**
+  [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
+  corroborate someone else by a different method, and which are superseded by
+  work that had better data. That search also produced a new falsification
+  attack and changed how track 5 is framed.
 - **The regulation is represented, not paraphrased.** [POLICY.md](POLICY.md)
   maps every modeled construct to the provision it stands for, names each
   simplification, and lists what is not represented at all.
@@ -259,10 +264,10 @@ queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
 queuetax/tracks/     ten independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
                      collect_meta.py, check_claims.py
-results/             one JSON per track plus validation.json and meta.json,
-                     which is what check_claims verifies against
+results/             one JSON per track plus validation.json, meta.json and
+                     run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               159 tests
+tests/               161 tests
 ```
 
 ## Reproduce

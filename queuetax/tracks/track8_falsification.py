@@ -354,6 +354,53 @@ def attack_narrower_locus(
     }
 
 
+def attack_correlated_withdrawals(
+    df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = DEFAULT_DRAWS
+) -> dict:
+    """(j) Let withdrawals cluster instead of arriving independently.
+
+    Track 2 draws each project's withdrawal independently. Heidari (2026,
+    arXiv:2609.10455) shows on the same LBNL data that withdrawals are
+    temporally clustered (dispersion indices 5.0 to 102.4) and concentrated
+    within technology categories in every region tested, so independence is
+    not merely a convenience, it is contradicted.
+
+    The attack imposes within-group correlation through a Gaussian copula,
+    which leaves every marginal withdrawal rate exactly where it was measured
+    and changes only co-occurrence. The direction is not obvious in advance:
+    clustering produces more groups where everyone leaves, which strands cost
+    rather than shifting it, and more groups where nobody does.
+    """
+    rows = []
+    for rho in (0.0, 0.2, 0.4):
+        head = t2.headline(
+            t2.simulate(
+                df, t2.CascadeConfig(n_draws=n_draws, withdrawal_correlation=rho), params
+            )
+        )
+        rows.append(
+            {
+                "correlation": rho,
+                "cascade_follows_upgrade": head["weighted_inflation_follows_upgrade"],
+                "cascade_restudy": head["weighted_inflation_restudy"],
+                "stranded_share": head["stranded_share_of_initial"],
+                "mean_survivor_mw_share": head["mean_survivor_mw_share"],
+            }
+        )
+    tab = pd.DataFrame(rows)
+    base = float(tab[tab["correlation"] == 0.0]["cascade_follows_upgrade"].iloc[0])
+    worst = float(tab["cascade_follows_upgrade"].min())
+    return {
+        "attack": "withdrawals correlated within study groups (Gaussian copula)",
+        "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+        "baseline": base,
+        "attacked": worst,
+        "table": tab.to_dict("records"),
+        "survived": bool(worst > 1.2),
+        "source": "Heidari 2026, arXiv:2609.10455",
+    }
+
+
 def run(
     df: pd.DataFrame,
     params: CostParams = DEFAULT_PARAMS,
@@ -379,6 +426,9 @@ def run(
         ),
         "h_locus_headroom": lambda: attack_locus_headroom(df, params, max(n_draws // 2, 30)),
         "i_narrower_locus": lambda: attack_narrower_locus(df, params, max(n_draws // 2, 30)),
+        "j_correlated_withdrawals": lambda: attack_correlated_withdrawals(
+            df, params, max(n_draws // 2, 30)
+        ),
     }
     attacks = {k: fn() for k, fn in runners.items() if want is None or k in want}
     return summarize(attacks)

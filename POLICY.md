@@ -69,7 +69,7 @@ withdrawing project's share:
 | model treatment | represents |
 |---|---|
 | `restudy` | the upgrade is re-sized to the remaining customers and re-priced. This is the Order 2023 default and the operative case |
-| `follows_upgrade` | the upgrade is already committed at its original scope and the survivors carry it. The pre-reform case, and the upper bound |
+| `follows_upgrade` | the upgrade is already committed at its original scope and the survivors carry it. Not a hypothetical: under NYISO's Class Year process a project withdrawing mid-study has its cost share reallocated to the remaining Class Year participants |
 | `sunk_stays` | survivors keep their original shares and the stranded amount falls elsewhere. The lower bound |
 
 **Why the headline still quotes both.** The repo's most-cited number, 1.91x,

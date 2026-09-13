@@ -220,7 +220,7 @@ def build_claims() -> list[Claim]:
         Claim("t10_uncovered_rise", r"uncovered rises ([\d.]+)%",
               lambda: -d("instrument_interaction", "earlier_withdrawals_cut_uncovered_cost_by",
                          source=t10) * 100, pct, 0.05),
-        Claim("t8_survived", r"([\d]+) of nine attacks",
+        Claim("t8_survived", r"([\d]+) of ten attacks",
               lambda: float(t8["n_survived"]), plain),
     ]
 

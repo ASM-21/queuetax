@@ -168,8 +168,39 @@
       "attacked_groups": 2590,
       "survived": true,
       "note": "The cascade size and the share of the system it speaks for are different quantities, and a narrower locus moves them differently."
+    },
+    "j_correlated_withdrawals": {
+      "attack": "withdrawals correlated within study groups (Gaussian copula)",
+      "metric": "dollar-weighted cost inflation for survivors, committed-upgrade rule",
+      "baseline": 1.920817235447655,
+      "attacked": 1.6708852801508565,
+      "table": [
+        {
+          "correlation": 0.0,
+          "cascade_follows_upgrade": 1.920817235447655,
+          "cascade_restudy": 1.172452060824294,
+          "stranded_share": 0.654038119489687,
+          "mean_survivor_mw_share": 0.21738845503322574
+        },
+        {
+          "correlation": 0.2,
+          "cascade_follows_upgrade": 1.8021086171693204,
+          "cascade_restudy": 1.1494147274925857,
+          "stranded_share": 0.657582589672503,
+          "mean_survivor_mw_share": 0.21783930386486178
+        },
+        {
+          "correlation": 0.4,
+          "cascade_follows_upgrade": 1.6708852801508565,
+          "cascade_restudy": 1.125602484842134,
+          "stranded_share": 0.6641331638348618,
+          "mean_survivor_mw_share": 0.21764893938887267
+        }
+      ],
+      "survived": true,
+      "source": "Heidari 2026, arXiv:2609.10455"
     }
   },
-  "n_attacks": 9,
-  "n_survived": 9
+  "n_attacks": 10,
+  "n_survived": 10
 }

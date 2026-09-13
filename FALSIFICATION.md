@@ -1,6 +1,6 @@
 # Falsification log
 
-Nine attacks were run against the headline claims, each a choice a careful
+Ten attacks were run against the headline claims, each a choice a careful
 reviewer could have made instead. Three statistical traps were also caught
 during the build, two of which had already produced wrong answers before they
 were found. Both kinds are recorded, because a repo that only publishes its
@@ -253,6 +253,26 @@ rejected sentence put the banned word back into the documents. The blockquote
 above is the intended escape hatch: quoted and scoped lines are exempt, plain
 assertions are not. Both catches are left on the record rather than tidied
 away, since a guard nobody has watched bite is a guard nobody should trust.
+
+### J. Let withdrawals cluster instead of arriving independently
+
+**Why.** Not a hypothetical this time. Heidari (2026, arXiv:2609.10455) shows
+on the same LBNL dataset that withdrawals are temporally clustered, dispersion
+indices 5.0 to 102.4, and concentrated within technology categories in every
+region tested. Track 2 drew withdrawals independently, which was not a
+considered choice but an unexamined default, and the evidence says it is wrong.
+
+**Result.** SURVIVED, at a lower value. Imposing within-group correlation
+through a Gaussian copula, which leaves every measured marginal withdrawal rate
+exactly unchanged, moves the cascade from 1.92x to 1.80x at a correlation of
+0.2 and 1.67x at 0.4. The stranded share barely moves.
+
+**The direction is the interesting part.** Clustering makes the survivor
+cascade smaller, not larger, because it produces more groups where everyone
+leaves, and a group with no survivors strands its cost rather than shifting it.
+The burden does not vanish; it moves from the developers who stayed to whoever
+absorbs a stranded upgrade. Independence is now a swept parameter rather than a
+silent assumption.
 
 ---
 

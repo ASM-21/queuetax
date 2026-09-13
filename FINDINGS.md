@@ -54,9 +54,18 @@ projects is not risk pooling; it is exposure.
 
 **Reproduce.** `results/track2_cascade.json`, key `by_queue_depth`.
 
+**Corroborated independently.** Heidari (2026, arXiv:2609.10455) models the
+same cascade as network contagion on a stylized network and reports 1.0 to 1.5x
+amplification at average degree 3 to 10, against this repo's 1.36x to 2.23x for
+groups of two to nine. That paper's phase transition to 8.7x at degree 20 does
+not appear here, and its own caveat explains why: the instability is a boundary
+condition that disappears under pro-rata redistribution, which is the rule this
+repo uses. See [RELATED-WORK.md](RELATED-WORK.md).
+
 **Falsified by.** A tariff that caps a survivor's exposure at its original
 share, which is exactly the `sunk_stays` treatment and sets the multiple to 1.0
-by construction.
+by construction. Also weakened, though not broken, by correlated withdrawals:
+attack (j) takes the multiple to 1.67x at a within-group correlation of 0.4.
 
 ## F3. Cluster study reassigns cost off 72.5% of projects and onto 17.0%
 

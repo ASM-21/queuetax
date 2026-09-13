@@ -346,7 +346,7 @@ def test_track7_finds_the_same_study_groups(results):
 
 def test_track8_records_every_attack(results):
     payload = results["track8_falsification"]
-    assert payload["n_attacks"] == 9
+    assert payload["n_attacks"] == 10
     for name, attack in payload["attacks"].items():
         assert "attack" in attack and "metric" in attack, name
         assert "survived" in attack, name
@@ -393,3 +393,22 @@ def test_track8_narrower_locus_shrinks_coverage_more_than_the_cascade(results):
     coverage_drop = 1 - attack["attacked_dollar_coverage"] / attack["baseline_dollar_coverage"]
     assert attack["attacked"] > 1.2
     assert coverage_drop > 2 * cascade_drop
+
+
+def test_track8_cascade_survives_correlated_withdrawals(results):
+    """Heidari (2026) shows withdrawals cluster; independence was this repo's
+    unexamined default, so the assumption is swept rather than assumed."""
+    attack = results["track8_falsification"]["attacks"]["j_correlated_withdrawals"]
+    table = {r["correlation"]: r for r in attack["table"]}
+    assert attack["attacked"] > 1.2
+    # Clustering shrinks the survivor cascade: groups where everyone leaves
+    # strand their cost instead of shifting it.
+    assert table[0.4]["cascade_follows_upgrade"] < table[0.0]["cascade_follows_upgrade"]
+    # The copula must not move the marginal withdrawal rate it was calibrated to.
+    assert table[0.4]["mean_survivor_mw_share"] == pytest.approx(
+        table[0.0]["mean_survivor_mw_share"], abs=0.01
+    )
+
+
+def test_track8_now_records_ten_attacks(results):
+    assert results["track8_falsification"]["n_attacks"] == 10
