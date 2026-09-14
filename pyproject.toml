@@ -9,7 +9,7 @@ description = "Who pays when an interconnection upgrade is triggered, and how mu
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Andrew" }]
+authors = [{ name = "Andrew Morrissey" }]
 keywords = [
     "ferc-order-2023",
     "interconnection-queue",

@@ -2,12 +2,11 @@
 
 Three things in this repository need your details, and one is a decision.
 
-## 1. One field left: your surname
+## 1. Optional: affiliation
 
-`CITATION.cff`, `LICENSE` and `pyproject.toml` carry a given name and your
-ORCID. The ORCID is what citation tooling resolves against, so this is not
-broken, but `family-names:` in `CITATION.cff` is a one-line addition and worth
-making before anyone cites it. An `affiliation:` field is available too.
+`CITATION.cff` carries your full name and ORCID, which is everything citation
+tooling needs. If you want the record to show an institution, add an
+`affiliation:` line under the author entry.
 
 ## 2. Continuous integration will take about twenty minutes per run
 
@@ -25,7 +24,7 @@ track 1 and track 8 rebuilding identical study passes.
 
 - repository URLs point at `github.com/ASM-21/queuetax`, in `pyproject.toml`
   and `CITATION.cff`
-- your ORCID is on the citation record
+- the citation record carries your full name and ORCID
 - the branch is `main`, matching the CI trigger and GitHub's default
 - the 14 MB LBNL workbook is gitignored; `tools/fetch_data.py` retrieves it
 - `results/` and `figures/` are committed, because the claims guard and the
