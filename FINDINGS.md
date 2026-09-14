@@ -331,6 +331,45 @@ with phase and would survive any cost model; the magnitudes are not.
 would break the mechanism entirely. Also by evidence that readiness deposits do
 not in fact move withdrawal timing, in which case the interaction is moot.
 
+## F14. The harm the penalty prices does not escalate, but the penalty does
+
+**Claim.** Order No. 2023 prices a withdrawal by the phase it reached: 5%
+during cluster restudy, 10% during the facilities study, 20% for abandoning an
+executed agreement. Asking instead what each withdrawal actually costs the
+customers who stayed, as a share of its own assigned network upgrade cost,
+gives 9.7%, 9.6% and 9.8% for the same three phases. The harm escalates by
+1.03x across phases. The schedule escalates by 4.00x.
+
+**Why the total still comes out close.** F12 finds 77.5% coverage because the
+top tier over-collects by roughly as much as the bottom tier under-collects.
+The schedule is approximately right in aggregate and wrong project by project,
+which is the failure mode that only shows up when the mix of projects changes.
+
+**Two routes, one number.** The harm-keyed rate near 10% is arrived at
+independently of the F13 result that raising the restudy tier from 5% to 10%
+makes an earlier withdrawal distribution no worse than today's. One comes from
+attributing damage, the other from solving for timing neutrality.
+
+**Method and its caveat.** Each withdrawal's harm is its marginal contribution:
+what the remaining customers pay, against what they would have paid had that
+one project stayed. Marginal contributions do not sum to the total shift
+because withdrawals interact, and here they over-count it by 1.43x. Rates are
+divided by that factor so a flat schedule set at them would collect the shift
+exactly rather than over-recover. The un-normalized marginal rates are near 14%
+and are reported alongside.
+
+**Rests on.** The same simulation as F12 and the same modeled dollars. The
+flatness is the finding, not the level: a different cost model would move 10%
+but would not obviously produce escalation where there is none, since the
+assigned cost a penalty is charged on already scales with the project.
+
+**Reproduce.** `results/track10_penalty.json`, key `harm_keyed_schedule`.
+
+**Falsified by.** Real assigned-cost data. Also by a mechanism that makes late
+withdrawals genuinely more damaging than early ones in a way this model omits,
+such as construction commitments that cannot be unwound, which is exactly the
+committed-upgrade case where coverage is worst.
+
 ## Cross-track thread
 
 The same structural fact drives four of these findings: **an interconnection
@@ -344,13 +383,15 @@ allocation rule matters far less than the population dynamics it is applied to,
 which is the same shape of conclusion as grid-lab's finding that locational
 facts dominate control sophistication.
 
-F12 and F13 carry that thread into the policy. If exposure is a property of
+F12, F13 and F14 carry that thread into the policy. If exposure is a property of
 population dynamics rather than of allocation rules, then an instrument that
 prices withdrawal by the PHASE a project reached, rather than by the harm it
 caused, will be mis-calibrated whenever those dynamics shift. That is not a
 hypothetical: shifting them is precisely what the other half of the same reform
 is trying to do. The withdrawal penalty and the readiness requirements were
-designed as complements and behave as substitutes.
+designed as complements and behave as substitutes. F14 gives the reason in one
+line: the instrument escalates fourfold across phases while the harm it prices
+is flat to within 3%.
 
 F11 marks the boundary of the thread. Exposure is a property of how fast a
 queue empties and of who happens to share your upgrade, not of whose territory

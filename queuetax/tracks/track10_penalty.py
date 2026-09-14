@@ -248,6 +248,137 @@ def coverage_by_depth(groups: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def harm_keyed_schedule(
+    df: pd.DataFrame,
+    cfg: PenaltyConfig | None = None,
+    params: CostParams = DEFAULT_PARAMS,
+    max_groups: int | None = None,
+) -> dict:
+    """What the penalty schedule would look like if it were keyed to harm.
+
+    F13 shows the trouble with pricing a withdrawal by the PHASE it reached:
+    the schedule escalates faster than the harm does, so it mis-prices whenever
+    withdrawal timing moves. The obvious alternative is to price the harm
+    itself, and the harm is computable here.
+
+    For each withdrawing project the model asks a counterfactual: what would the
+    customers who stayed have paid if this one project had stayed too? The
+    difference is that withdrawal's marginal contribution to their bill.
+    Expressed as a share of the withdrawer's own assigned network upgrade cost,
+    it is directly comparable to FERC's 5%, 10% and 20% tiers.
+
+    One caveat is structural and is reported rather than hidden: marginal
+    contributions computed one project at a time do not sum to the total shift,
+    because withdrawals interact. The ratio of the two is reported as
+    `attribution_gap`, and a schedule built from marginals would under-recover
+    by that factor.
+    """
+    cfg = cfg or PenaltyConfig()
+    agreement_day = cfg.agreement_day or milestones.request_to_agreement(df)["median_days"]
+    probs = t2._withdrawal_probabilities(df, t2.CascadeConfig(seed=cfg.seed))
+    samplers, _ = hazard.region_tenure_samplers(df, shift=cfg.tenure_shift)
+    groups = enumerate_groups(df, method="cluster", group_col=cfg.group_col, params=params)
+    if max_groups is not None:
+        groups = groups[:max_groups]
+
+    rates_by_phase: dict[str, list[float]] = {k: [] for k in PENALTY_TIERS}
+    weights_by_phase: dict[str, list[float]] = {k: [] for k in PENALTY_TIERS}
+    total_marginal = 0.0
+    total_shift = 0.0
+
+    for group in groups:
+        mw = group.mw
+        k = mw.size
+        if k < cfg.min_group_size or group.need_mw <= 0:
+            continue
+        rng = t2._group_rng(cfg.seed, group.key)
+        n = cfg.n_draws
+        withdrew = rng.random((n, k)) < probs.get(group.region, 0.75)
+        tenure = samplers[group.region].sample(n * k, rng).reshape(n, k)
+        in_scope = ~(withdrew & (tenure <= cfg.scope_day))
+        survivor = ~withdrew
+        free = group.free_headroom_mw
+        factor = locus_cost_factor(group.locus, params)
+
+        def cost_of(need):
+            need = np.clip(need, 0.0, None)
+            raw = params.fixed_usd + params.scale_usd * np.power(need, params.exponent)
+            return np.where(need > 0, raw * factor, 0.0)
+
+        def borne_by(members, payers):
+            """What `payers` pay when `members` are the ones being studied."""
+            need = np.clip((mw[None, :] * members).sum(axis=1) - free, 0.0, None)
+            cost = cost_of(need)
+            shares = t2._shares(mw, members, free, cfg.rule)
+            return (cost[:, None] * shares * payers).sum(axis=1)
+
+        initial = cost_of(
+            np.clip((mw[None, :] * in_scope).sum(axis=1) - free, 0.0, None)
+        )[:, None] * t2._shares(mw, in_scope, free, cfg.rule)
+
+        actual = borne_by(survivor, survivor)
+        total_shift += float(np.clip(actual - (initial * survivor).sum(axis=1), 0, None).mean())
+
+        post_scope = withdrew & (tenure > cfg.scope_day)
+        phases = phase_of(tenure, cfg, agreement_day)
+        for j in range(k):
+            mask = post_scope[:, j]
+            if not mask.any():
+                continue
+            stayed = survivor.copy()
+            stayed[:, j] = True
+            counterfactual = borne_by(stayed, survivor)
+            marginal = np.clip(actual - counterfactual, 0.0, None)
+            assigned = initial[:, j]
+            valid = mask & (assigned > 0)
+            if not valid.any():
+                continue
+            total_marginal += float((marginal * mask).mean())
+            rate = marginal[valid] / assigned[valid]
+            for phase in PENALTY_TIERS:
+                sel = phases[valid, j] == phase
+                if sel.any():
+                    rates_by_phase[phase].extend(rate[sel].tolist())
+                    weights_by_phase[phase].extend(assigned[valid][sel].tolist())
+
+    schedule = {}
+    for phase, values in rates_by_phase.items():
+        if not values:
+            continue
+        arr = np.array(values)
+        weights = np.array(weights_by_phase[phase])
+        schedule[phase] = {
+            "n": int(arr.size),
+            "median_rate": float(np.median(arr)),
+            "dollar_weighted_rate": float((arr * weights).sum() / weights.sum()),
+            "p90_rate": float(np.quantile(arr, 0.90)),
+            "as_written": PENALTY_TIERS[phase],
+        }
+    gap = float(total_marginal / total_shift) if total_shift > 0 else np.nan
+    for phase, row in schedule.items():
+        # Marginal contributions over-count the total shift by `gap`, so a
+        # schedule set at the raw marginal rate would over-recover. Dividing
+        # through gives the flat rate that collects the shift exactly.
+        row["normalized_rate"] = row["dollar_weighted_rate"] / gap
+    rates = [row["normalized_rate"] for row in schedule.values()]
+    return {
+        "schedule": schedule,
+        "attribution_gap": gap,
+        "flat_rate_range": [float(min(rates)), float(max(rates))] if rates else None,
+        "escalation_in_harm": (
+            float(max(rates) / min(rates)) if rates and min(rates) > 0 else None
+        ),
+        "escalation_as_written": PENALTY_TIERS["post_agreement"] / PENALTY_TIERS["restudy"],
+        "note": (
+            "Rates are each withdrawal's marginal contribution to what the "
+            "remaining customers pay, as a share of its own assigned network "
+            "upgrade cost, which is the unit FERC's tiers use. Marginal "
+            "contributions do not sum to the total shift; attribution_gap "
+            "reports the ratio."
+        ),
+    }
+
+
 def timing_frontier(
     df: pd.DataFrame,
     cfg: PenaltyConfig | None = None,
@@ -385,6 +516,7 @@ def run(
     earliest = min(frontier, key=lambda r: r["tenure_shift"])
     out["timing_frontier"] = frontier
     out["timing_neutral_early_tier"] = timing_neutral_early_tier(df, sweep_cfg, params)
+    out["harm_keyed_schedule"] = harm_keyed_schedule(df, sweep_cfg, params)
     out["instrument_interaction"] = {
         "earlier_withdrawals_cut_the_shift_by": float(
             1 - earliest["cost_shifted_usd"] / baseline["cost_shifted_usd"]

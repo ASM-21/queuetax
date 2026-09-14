@@ -172,6 +172,42 @@
     "lowest_qualifying_tier": 0.1,
     "as_written": 0.05
   },
+  "harm_keyed_schedule": {
+    "schedule": {
+      "restudy": {
+        "n": 83381,
+        "median_rate": 0.16624518770549762,
+        "dollar_weighted_rate": 0.13787596811293512,
+        "p90_rate": 0.49028753211998655,
+        "as_written": 0.05,
+        "normalized_rate": 0.09668907163100321
+      },
+      "facilities": {
+        "n": 29272,
+        "median_rate": 0.016242412576867753,
+        "dollar_weighted_rate": 0.13685578713129462,
+        "p90_rate": 0.4856816288552889,
+        "as_written": 0.1,
+        "normalized_rate": 0.09597364345769292
+      },
+      "post_agreement": {
+        "n": 328913,
+        "median_rate": 0.22288763091230865,
+        "dollar_weighted_rate": 0.14044271928547766,
+        "p90_rate": 0.5176830894696066,
+        "as_written": 0.2,
+        "normalized_rate": 0.09848907196012253
+      }
+    },
+    "attribution_gap": 1.4259726129041184,
+    "flat_rate_range": [
+      0.09597364345769292,
+      0.09848907196012253
+    ],
+    "escalation_in_harm": 1.0262095760023788,
+    "escalation_as_written": 4.0,
+    "note": "Rates are each withdrawal's marginal contribution to what the remaining customers pay, as a share of its own assigned network upgrade cost, which is the unit FERC's tiers use. Marginal contributions do not sum to the total shift; attribution_gap reports the ratio."
+  },
   "instrument_interaction": {
     "earlier_withdrawals_cut_the_shift_by": 0.2763182926792853,
     "earlier_withdrawals_cut_coverage_by": 0.18754626846315414,

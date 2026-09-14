@@ -138,3 +138,35 @@ def test_policy_records_a_real_instance_of_the_modeled_mechanism():
     policy = (Path(__file__).resolve().parents[1] / "POLICY.md").read_text()
     assert "MISO" in policy
     assert "pro-rata per MW" in policy or "pro rata per MW" in policy
+
+
+def test_the_harm_keyed_schedule_is_flat_where_the_rule_escalates(results):
+    """The central claim of F14. If a change to the cost model ever produces
+    real escalation in harm, this fails and the finding must be rewritten."""
+    harm = results["track10_penalty"]["harm_keyed_schedule"]
+    assert harm["escalation_as_written"] == 4.0
+    assert harm["escalation_in_harm"] < 1.2
+    lo, hi = harm["flat_rate_range"]
+    assert 0.05 < lo <= hi < 0.15
+
+
+def test_harm_rates_are_normalized_for_the_attribution_gap(results):
+    """Marginal contributions over-count the total shift, so a schedule set at
+    the raw rate would over-recover. The normalization has to be applied and
+    the raw rate reported alongside."""
+    harm = results["track10_penalty"]["harm_keyed_schedule"]
+    assert harm["attribution_gap"] > 1.0
+    for row in harm["schedule"].values():
+        assert row["normalized_rate"] < row["dollar_weighted_rate"]
+        assert row["normalized_rate"] == pytest.approx(
+            row["dollar_weighted_rate"] / harm["attribution_gap"], rel=1e-6
+        )
+
+
+def test_the_two_routes_to_ten_percent_agree(results):
+    """F14 attributes damage; F13 solves for timing neutrality. They are
+    independent and should not disagree."""
+    harm = results["track10_penalty"]["harm_keyed_schedule"]
+    neutral = results["track10_penalty"]["timing_neutral_early_tier"]["lowest_qualifying_tier"]
+    lo, hi = harm["flat_rate_range"]
+    assert abs(neutral - (lo + hi) / 2) < 0.05

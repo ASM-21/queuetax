@@ -50,13 +50,21 @@ withdrawals into cheaper tiers: coverage falls 18.8%, and the cost left
 uncovered rises 17.3%. Screening out bad projects earlier reduces the harm and
 increases the share of it that nobody pays for.
 
-That has a fix, and it is a small one. Raising the restudy-phase tier from 5%
-to 10% is enough to make an earlier withdrawal distribution leave no more
-uncovered cost than today's does. At 30% the shift would be covered outright.
+**The fix is to stop escalating.** Ask what each withdrawal actually costs the
+customers who stayed, as a share of its own assigned network upgrade cost, and
+the answer barely moves across phases: 9.7%, 9.6% and 9.8%. The harm this
+schedule prices escalates by 1.03x. The schedule escalates by 4.00x. A flat
+rate near 10% would collect the same total and would not move when withdrawal
+timing does, which is what makes it compatible with the readiness reforms.
 
-So: the penalty is the right order of magnitude for the harm, it is under-sized
-in exactly the cases where the harm is worst, and its shape fights the other
-half of the reform.
+Two independent routes land on that number. Solving for the restudy tier that
+makes an earlier withdrawal distribution leave no more uncovered cost than
+today's also gives 10%.
+
+So: the penalty is the right order of magnitude in total, wrong in shape, and
+its shape is what makes it fight the other half of the reform. The total is
+about right because the top tier over-collects by as much as the bottom tier
+under-collects.
 
 ## How much to trust this
 
@@ -107,7 +115,7 @@ dollar moves. The substitution itself is stated at the top of
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
 | 8 | Can the headlines be broken on purpose? | ten attacks | falsification harness | 10 of ten attacks left the claims standing, one rescoped |
 | 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
-| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset? | the rule's own tiers, materiality test and exemption | penalties collected against cost shifted, over the same simulated withdrawals | 77.5% as written, 23.7% if projects leave during restudy |
+| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset, and what would a schedule keyed to the harm look like? | the rule's own tiers, materiality test and exemption | penalties collected against cost shifted; then each withdrawal's marginal contribution to what the others pay | 77.5% as written; the harm-keyed schedule is flat near 10% where the rule escalates 4x |
 
 ## Findings
 
@@ -227,7 +235,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 163 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 166 tests cover the rest.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
@@ -271,7 +279,7 @@ tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               163 tests
+tests/               166 tests
 ```
 
 ## Reproduce
