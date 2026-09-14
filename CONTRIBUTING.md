@@ -58,6 +58,9 @@ that runs the pipeline, the tests again, and the claims guard.
    constrain it, and if you cannot, sweep it in track 8 and quote the result as
    a range.
 
+For the wider picture, including how to substitute observed cost data and what
+parts of the model are reusable on their own, see [EXTENDING.md](EXTENDING.md).
+
 ## Adding a track
 
 Tracks are independent modules under `queuetax/tracks/` with a `run(df)` that

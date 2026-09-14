@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .shared import costgen, plotting, validation
+from .shared import costgen, observed_costs, plotting, validation
 from .shared.data import queue_frame
 from .tracks import track1_cluster_vs_serial as t1
 from .tracks import track2_cascade as t2
@@ -86,7 +86,12 @@ def main(argv: list[str] | None = None) -> None:
 
     draws = 40 if args.quick else 200
     want = set(args.tracks) if args.tracks else {str(i) for i in range(11)}
-    params = costgen.DEFAULT_PARAMS
+    params = observed_costs.params_from_env() or costgen.DEFAULT_PARAMS
+    if params is not costgen.DEFAULT_PARAMS:
+        print(
+            "using cost parameters from QUEUETAX_COST_PARAMS: "
+            f"exponent={params.exponent:.3f} scale={params.scale_usd:,.0f}"
+        )
     t_start = time.time()
 
     df = queue_frame(params)

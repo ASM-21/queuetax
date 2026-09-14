@@ -66,6 +66,26 @@ its shape is what makes it fight the other half of the reform. The total is
 about right because the top tier over-collects by as much as the bottom tier
 under-collects.
 
+## Building on this
+
+The modeled dollars are the repository's central limitation, so there is a
+tested interface for replacing them. If you can reach Berkeley Lab's
+project-level cost data, or have any comparable table:
+
+```bash
+python -c "from queuetax.shared import observed_costs as oc; \
+           from queuetax.shared.data import queue_frame; \
+           p, r = oc.fit_cost_curve(queue_frame(), oc.load_observed_costs('costs.csv')); \
+           print(r); oc.write_params(p, 'params.json')"
+QUEUETAX_COST_PARAMS=params.json python -m queuetax.run_all
+```
+
+That refits the engineering cost curve to measured dollars in your own
+population and re-runs every track against it. [EXTENDING.md](EXTENDING.md)
+covers what the fit can and cannot identify, how to add a track, which parts of
+the model are reusable on their own, and which guards will fight a change and
+why.
+
 ## How much to trust this
 
 Every dollar here is modeled. Berkeley Lab publishes project-level
@@ -235,7 +255,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 166 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 177 tests cover the rest.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
@@ -272,14 +292,15 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 
 ```
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
-                     withdrawal hazard, observed milestones, held-out validation
+                     withdrawal hazard, observed milestones, held-out
+                     validation, the observed-cost substitution seam
 queuetax/tracks/     ten independent tracks, one question each
 tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
                      collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               166 tests
+tests/               177 tests
 ```
 
 ## Reproduce

@@ -2,26 +2,14 @@
 
 Three things in this repository need your details, and one is a decision.
 
-## 1. Repository URL
+## 1. One field left: your surname
 
-`pyproject.toml` still says:
+`CITATION.cff`, `LICENSE` and `pyproject.toml` carry a given name and your
+ORCID. The ORCID is what citation tooling resolves against, so this is not
+broken, but `family-names:` in `CITATION.cff` is a one-line addition and worth
+making before anyone cites it. An `affiliation:` field is available too.
 
-```
-Source = "https://github.com/OWNER/queuetax"
-```
-
-Replace `OWNER` with your GitHub username. Worth adding the same URL to
-`CITATION.cff` as a `repository-code:` field, since that is what citation
-tooling reads.
-
-## 2. Attribution
-
-`LICENSE`, `CITATION.cff` and `pyproject.toml` all carry a bare first name.
-For a research repository you may want your full name, and `CITATION.cff`
-supports `orcid:` and `affiliation:` if you want the citation to resolve to
-you rather than to a common first name.
-
-## 3. Continuous integration will take about twenty minutes per run
+## 2. Continuous integration will take about twenty minutes per run
 
 Two jobs. The fast one runs the reduced-draw pipeline and the tests in roughly
 five minutes. The `claims` job runs the full pipeline, the tests again and the
@@ -35,6 +23,9 @@ track 1 and track 8 rebuilding identical study passes.
 
 ## Already handled
 
+- repository URLs point at `github.com/ASM-21/queuetax`, in `pyproject.toml`
+  and `CITATION.cff`
+- your ORCID is on the citation record
 - the branch is `main`, matching the CI trigger and GitHub's default
 - the 14 MB LBNL workbook is gitignored; `tools/fetch_data.py` retrieves it
 - `results/` and `figures/` are committed, because the claims guard and the
@@ -46,9 +37,14 @@ track 1 and track 8 rebuilding identical study passes.
 ## First push
 
 ```bash
-git remote add origin git@github.com:YOURNAME/queuetax.git
+git remote add origin git@github.com:ASM-21/queuetax.git
 git push -u origin main
 git push origin findings-2026-09
 ```
 
 The tag is what the CITATION file refers to, so push it too.
+
+Worth setting in the GitHub UI afterwards: the repository description (the
+README's one-line question works), topics matching the `keywords` in
+`pyproject.toml`, and Zenodo integration if you want the release to get a DOI,
+which is the usual way a study like this becomes citable.
