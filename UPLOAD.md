@@ -6,7 +6,9 @@ Three things in this repository need your details, and one is a decision.
 
 `CITATION.cff` carries your full name and ORCID, which is everything citation
 tooling needs. If you want the record to show an institution, add an
-`affiliation:` line under the author entry.
+`affiliation:` line under the author entry. Note that an employer affiliation
+would sit awkwardly beside the README's independence clause, so leaving it off
+may be the right call here.
 
 ## 2. Continuous integration will take about twenty minutes per run
 
@@ -25,6 +27,16 @@ track 1 and track 8 rebuilding identical study passes.
 - repository URLs point at `github.com/ASM-21/queuetax`, in `pyproject.toml`
   and `CITATION.cff`
 - the citation record carries your full name and ORCID
+- every commit and the release tag are authored as
+  `Andrew Morrissey <77601626+ASM-21@users.noreply.github.com>`, so GitHub will
+  attribute them to your account; the repository's local git config is set to
+  the same identity for anything you commit next
+- the code is Apache-2.0 with `Copyright 2026 Andrew Morrissey`, and NOTICE
+  carries both the Apache attribution and the Berkeley Lab data terms
+- the README states that this is independent personal work, not affiliated
+  with or produced on behalf of PPL Electric Utilities, using public data only;
+  the tree and the full history were checked for internal, confidential or
+  proprietary material and for secrets, and are clean
 - the branch is `main`, matching the CI trigger and GitHub's default
 - the 14 MB LBNL workbook is gitignored; `tools/fetch_data.py` retrieves it
 - `results/` and `figures/` are committed, because the claims guard and the
