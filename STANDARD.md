@@ -51,7 +51,28 @@ authors:
     given-names: Andrew
     orcid: "https://orcid.org/0009-0004-8758-2687"
 repository-code: "https://github.com/ASM-21/REPONAME"
+license: Apache-2.0
 ```
+
+with `Copyright 2026 Andrew Morrissey` in LICENSE and NOTICE, and commits
+authored as `Andrew Morrissey <77601626+ASM-21@users.noreply.github.com>`. Any
+other address leaves the commits unattributed on GitHub, which is easy to miss
+because nothing warns you. Check with `git log --format='%an <%ae>' | sort -u`
+before the first push, and fix it with `git filter-branch --env-filter` while
+the history is still local.
+
+**Independence clause**, required for anything touching power systems,
+utilities, interconnection, tariffs, grid reliability, electrification or
+energy markets:
+
+> This is an independent personal research project. It is not affiliated with,
+> endorsed by, or produced on behalf of PPL Electric Utilities or any other
+> employer, and it represents no employer's position. It uses public data only.
+> No non-public, internal, confidential or commercially sensitive information
+> appears in this repository or its history.
+
+Pair it with an actual check of the repository and its history, not just the
+sentence.
 
 **What to adjust per repository.** The substitution sentence only applies where
 data was unreachable and something was modeled in its place. The regulatory

@@ -8,7 +8,7 @@ authors:
     orcid: "https://orcid.org/0009-0004-8758-2687"
 version: 0.1.0
 date-released: "2026-09-05"
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/ASM-21/queuetax"
 url: "https://github.com/ASM-21/queuetax"
 keywords:
