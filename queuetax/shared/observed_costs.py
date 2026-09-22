@@ -1,9 +1,11 @@
 """Substitute observed project-level costs for the modeled ones.
 
 This module is the seam. Every dollar figure in QueueTax is generated, because
-Berkeley Lab's project-level interconnection cost data was not reachable from
-the environment the repo was built in. That is the repository's central
-limitation and the first item on its roadmap. If you can reach that data, or
+Berkeley Lab's public project-level cost workbooks sit on a host outside the
+build environment's network allowlist. That is the repository's central
+limitation and the first item on its roadmap, and it is a limitation of the
+sandbox rather than of the data: tools/fetch_cost_data.py has the exact URLs
+and tools/fit_observed_costs.py wraps this module for them. If you can reach that data, or
 have any comparable project-level cost table, this module is how you replace
 the modeled dollars without touching a track.
 

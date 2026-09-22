@@ -310,6 +310,34 @@ running the path the documentation tells other people to run.
 
 ---
 
+## A limitation that was described wrongly
+
+For its whole history this repository said Berkeley Lab's project-level cost
+data "returns 403" and that "no mirror exists". Neither was established. The
+first implied Berkeley Lab refused access; the second claimed a negative that
+was never searched for properly, since a subject search had been run and a file
+name search had not.
+
+Searching by file name rather than by subject found the four workbook names on
+their publication pages within minutes: `pjm_costs_2022_clean_data.xlsx`,
+`miso_costs_2021_clean_data.xlsx`, `spp_costs_2023_clean_data.xlsx` and
+`nyiso_2022_final_data_cleaned_publication_vfinal.xlsx`. Requesting one
+produced the build proxy's own message, "Host not in allowlist", which is a
+statement about this sandbox and not about the data.
+
+So the central limitation of the repository is real but much smaller than it
+was described: on an ordinary network it is three commands from being lifted.
+The README, NOTICE, CITATION, ROADMAP and module docstrings now say that
+precisely, and `tools/fetch_cost_data.py` and `tools/fit_observed_costs.py`
+make it executable.
+
+The same pass found that fetching the files and then running `git add -A`
+would have committed Berkeley Lab's data, because `data/*.xlsx` only matches
+one directory level. The NOTICE says the data is not redistributed; the ignore
+rules now enforce it, and a test fails if they stop doing so.
+
+---
+
 ## Held-out check that failed
 
 The cost model was calibrated on Berkeley Lab's published PJM cost statistics

@@ -5,3 +5,8 @@ __pycache__/
 .venv/
 data/cache/
 data/*.xlsx
+# Berkeley Lab's cost workbooks and the parameters fitted to them. The NOTICE
+# says this data is not redistributed, and `data/*.xlsx` above only matches one
+# directory level, so without this line `git add -A` after running
+# tools/fetch_cost_data.py would commit them.
+data/costs/

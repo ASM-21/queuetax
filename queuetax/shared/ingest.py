@@ -1,7 +1,8 @@
 """Load the LBNL "Queued Up" 2025 release into the canonical schema.
 
 Source: Lawrence Berkeley National Laboratory, "Queued Up" data file through
-2024 (v2). emp.lbl.gov is unreachable from this build environment, so the file
+2024 (v2). emp.lbl.gov is outside this build environment's network allowlist,
+which is a property of the sandbox and not of Berkeley Lab, so the file
 is obtained from the GitHub mirror keanuhea/interconnection-queue-analysis and
 cached under data/. Nothing is re-cleaned: the sheet is read as published.
 

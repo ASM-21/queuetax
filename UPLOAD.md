@@ -45,6 +45,22 @@ track 1 and track 8 rebuilding identical study passes.
 - a clean virtual environment, a PyPI install, the documented data fetch, the
   pipeline, 166 tests and the claims guard all verified end to end
 
+## Worth doing before or right after the first push
+
+The repository ships modeled dollars only because its build sandbox could not
+reach Berkeley Lab's host. Yours can:
+
+```bash
+python tools/fetch_cost_data.py
+python tools/fit_observed_costs.py data/costs/*.xlsx
+```
+
+Read the report it prints. If the join rate is healthy, that fitted curve is a
+better basis for every number in the repository than the calibration it ships
+with, and re-running the pipeline and the claims guard against it will show you
+exactly which documented figures move. The fetched workbooks are gitignored, so
+this cannot accidentally redistribute them.
+
 ## First push
 
 ```bash

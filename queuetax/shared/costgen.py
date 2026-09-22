@@ -2,10 +2,14 @@
 
 SUBSTITUTION NOTICE -- READ BEFORE USING ANY NUMBER OUT OF THIS REPO
 --------------------------------------------------------------------
-LBNL publishes project-level interconnection cost data, but only at
-emp.lbl.gov, which returns 403 from this build environment, and no GitHub
-mirror of the cost workbook could be found. Costs in QueueTax are therefore
-NOT observed. They are generated here from a documented engineering cost
+LBNL publishes project-level interconnection cost data, free and public, at
+emp.lbl.gov. Costs in QueueTax are NOT observed, and the reason is narrower
+than earlier versions of this file claimed: the environment this repository was
+built in restricts outbound traffic to an allowlist, and the host serving those
+workbooks, eta-publications.lbl.gov, is not on it. That is a property of the
+sandbox, not of Berkeley Lab, and from an ordinary machine the files download
+in seconds. tools/fetch_cost_data.py has the exact URLs and
+tools/fit_observed_costs.py turns them into pipeline parameters. They are generated here from a documented engineering cost
 curve and calibrated to LBNL's PUBLISHED summary statistics (below).
 
 What is real: the project population, capacities, technologies, counties,

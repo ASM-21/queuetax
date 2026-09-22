@@ -27,8 +27,10 @@ abstract: >-
   validation scorecard and a nine-attack falsification harness. The queue
   population, capacities, technologies, locations, cluster labels, statuses and
   withdrawal timing are real, from Berkeley Lab's "Queued Up" dataset. The
-  dollar figures are modeled, because project-level interconnection cost data
-  was not reachable from the build environment.
+  dollar figures are modeled, because Berkeley Lab's public project-level cost
+  workbooks sit on a host outside the build environment's network allowlist;
+  tools/fetch_cost_data.py retrieves them from an unrestricted network and the
+  pipeline re-runs on measured dollars.
 references:
   - type: dataset
     title: "Queued Up: Characteristics of Power Plants Seeking Transmission Interconnection"

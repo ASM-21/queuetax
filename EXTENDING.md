@@ -14,9 +14,21 @@ tested interface for it.
 
 Every cost figure here is generated. The queue population, capacities,
 technologies, locations, dates, statuses, cluster labels and withdrawal timing
-are real; the dollars are not, because Berkeley Lab's project-level
-interconnection cost data was unreachable from the build environment. If you
-can reach it, or have any comparable project-level cost table:
+are real; the dollars are not. Berkeley Lab's project-level interconnection
+cost workbooks are public and free; they are absent only because the build
+environment's network allowlist excluded the host serving them. On an ordinary
+network, the whole substitution is three commands:
+
+```bash
+python tools/fetch_cost_data.py                     # PJM, MISO, SPP, NYISO
+python tools/fit_observed_costs.py data/costs/*.xlsx
+QUEUETAX_COST_PARAMS=data/costs/params.json python -m queuetax.run_all
+```
+
+`fit_observed_costs.py` finds the data sheet inside a workbook that also carries
+documentation sheets, and warns when the table covers too little of the queue
+to trust. Under the hood it uses the module below, which also works directly
+with any comparable project-level cost table:
 
 ```python
 from queuetax.shared import observed_costs

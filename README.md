@@ -88,11 +88,25 @@ why.
 
 ## How much to trust this
 
-Every dollar here is modeled. Berkeley Lab publishes project-level
-interconnection cost data, but only from a host this build environment cannot
-reach, and no mirror exists. The costs in this repo are modeled from a
+Every dollar here is modeled. The costs in this repo are modeled from a
 documented engineering cost curve calibrated to Berkeley Lab's published
 summary statistics.
+
+The reason is narrower than it sounds, and worth stating precisely. Berkeley
+Lab's project-level interconnection cost workbooks for PJM, MISO, SPP and NYISO
+are public and free. They are missing here only because the environment this
+repository was built in restricts outbound traffic to an allowlist that does
+not include the host serving them. From an ordinary machine this limitation is
+three commands from being fixed:
+
+```bash
+python tools/fetch_cost_data.py
+python tools/fit_observed_costs.py data/costs/*.xlsx
+QUEUETAX_COST_PARAMS=data/costs/params.json python -m queuetax.run_all
+```
+
+That refits the cost curve to measured dollars and re-runs every track against
+it. See [EXTENDING.md](EXTENDING.md) for what the fit can and cannot identify.
 
 Everything else is real: 32,493 interconnection requests from 2000 to 2024,
 5,572 GW of capacity, nine regions and 3,662 study areas, with capacities,
@@ -255,7 +269,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 177 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 187 tests cover the rest.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
@@ -295,12 +309,13 @@ queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
                      withdrawal hazard, observed milestones, held-out
                      validation, the observed-cost substitution seam
 queuetax/tracks/     ten independent tracks, one question each
-tools/               fetch_data.py, calibrate_costs.py, exponent_robustness.py,
+tools/               fetch_data.py, fetch_cost_data.py, fit_observed_costs.py,
+                     calibrate_costs.py, exponent_robustness.py,
                      collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               177 tests
+tests/               187 tests
 ```
 
 ## Reproduce

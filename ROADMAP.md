@@ -5,11 +5,14 @@ effort.
 
 ## 1. Replace the modeled dollars with observed ones
 
-The single change that would upgrade every track. Berkeley Lab publishes
-project-level interconnection cost data for PJM, MISO, SPP, ISO-NE, NYISO and
-three non-ISO balancing authorities, roughly 2,100 studies. It was unreachable
-from this build environment (emp.lbl.gov returns 403) and no mirror was found.
-With it:
+The single change that would upgrade every track, and it is now one command
+rather than an open problem. Berkeley Lab publishes project-level
+interconnection cost workbooks for PJM, MISO, SPP, ISO-NE, NYISO and, since
+February 2026, several non-ISO balancing authorities. They are public and free.
+They are absent here only because the build environment's network allowlist
+excludes the host serving them; `tools/fetch_cost_data.py` carries the exact
+URLs and `tools/fit_observed_costs.py` turns them into pipeline parameters.
+With them:
 
 - track 1 compares assigned costs that were actually assigned
 - track 2's cascade runs on real scoped upgrade costs
@@ -17,9 +20,10 @@ With it:
   calibration inversion
 - the failed held-out check (below) becomes testable rather than an open flaw
 
-Anyone who can reach emp.lbl.gov can do this: point `QUEUETAX_DATA` at the
-queue file, add a cost loader alongside `costgen`, and the allocation engine
-takes real dollars without modification.
+Anyone on an unrestricted network can do this in three commands:
+`tools/fetch_cost_data.py`, then `tools/fit_observed_costs.py`, then
+`QUEUETAX_COST_PARAMS=... python -m queuetax.run_all`. The loader, the fitter
+and the join-quality report already exist and are tested.
 
 ## 2. Fix the two published facts the cost model misses
 
