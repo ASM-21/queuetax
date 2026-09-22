@@ -149,6 +149,17 @@ def test_fetched_cost_data_can_never_be_committed(tmp_path):
     after a fetch is the ordinary thing to do."""
     import subprocess
 
+    # Ignore rules only mean anything inside a git working tree. A release
+    # tarball or a `git archive` export has no .git, and nothing there can be
+    # committed, so there is nothing to check. CI checks out a real repository,
+    # which is where this assertion has teeth.
+    inside = subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    if inside.returncode != 0:
+        pytest.skip("not a git working tree; ignore rules do not apply")
+
     probe = ["data/costs/" + name for name in fetch_cost_data.REGIONS.values()]
     probe += ["data/costs/params.json", "data/LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx"]
     result = subprocess.run(
