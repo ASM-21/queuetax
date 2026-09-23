@@ -81,6 +81,45 @@ def request_to_operation(df: pd.DataFrame, min_year: int | None = None) -> dict:
     }
 
 
+def signed_share_after_agreement_milestone(
+    df: pd.DataFrame, agreement_day: float | None = None
+) -> dict:
+    """Of projects that withdrew after the agreement milestone, how many had signed?
+
+    Queue tenure past the median request-to-agreement time is not evidence that
+    a project signed an interconnection agreement: many projects linger without
+    one. Track 10 originally treated every such withdrawal as a post-agreement
+    termination owing the top penalty tier. This measures how often that was
+    true, using only regions that report agreement dates at all, so that a
+    missing date means an unsigned project rather than an unreported one.
+
+    The result is a lower bound, since some signed projects in reporting regions
+    will still lack a date. The best-reporting region is returned alongside as a
+    plausible upper value.
+    """
+    if agreement_day is None:
+        agreement_day = request_to_agreement(df)["median_days"]
+    reporting = sorted(df.loc[df["ia_date"].notna(), "region"].unique())
+    w = df[
+        (df["outcome"] == "withdrawn")
+        & df["tenure_observed"]
+        & df["region"].isin(reporting)
+        & (df["tenure_days"] > agreement_day)
+    ]
+    by_region = w.groupby("region")["ia_date"].apply(lambda s: float(s.notna().mean()))
+    counts = w["region"].value_counts()
+    well_reported = by_region[counts.reindex(by_region.index).fillna(0) >= 50]
+    return {
+        "share": float(w["ia_date"].notna().mean()) if len(w) else float("nan"),
+        "n": int(len(w)),
+        "agreement_day": float(agreement_day),
+        "reporting_regions": reporting,
+        "by_region": {str(k): float(v) for k, v in by_region.items()},
+        "upper_share": float(well_reported.max()) if len(well_reported) else float("nan"),
+        "upper_region": str(well_reported.idxmax()) if len(well_reported) else None,
+    }
+
+
 def summary(df: pd.DataFrame, evaluation_from: int = 2015) -> dict:
     """Everything the simulations anchor to, in one payload."""
     ia = request_to_agreement(df)

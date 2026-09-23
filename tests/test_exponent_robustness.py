@@ -77,3 +77,44 @@ def test_refit_saving_differs_from_the_unrefit_sweep(results):
     ][0]
     assert refit["track1_cluster_saving_share"] != sweep["cluster_saving_share"]
     assert refit["track1_cluster_saving_share"] > sweep["cluster_saving_share"]
+
+
+# --- calibration anchor ---------------------------------------------------
+
+def test_both_published_withdrawn_medians_are_recorded():
+    """The two Berkeley Lab documents disagree, and hiding one would make the
+    choice invisible."""
+    from queuetax.shared import calibration, costgen
+
+    wd = calibration.PUBLISHED_PJM_BY_STATUS["withdrawn"]
+    assert wd["median_brief"] == 244.0
+    assert wd["median_news"] == 156.0
+    assert costgen.LBNL_PJM_ANCHORS["withdrawn_median_technical_brief"] == 244.0
+
+
+def test_the_pooled_target_is_derived_not_eyeballed():
+    from queuetax.shared import calibration
+
+    news = calibration.pooled_target(156.0)
+    brief = calibration.pooled_target(244.0)
+    assert news["median_usd_per_kw"] == pytest.approx(103.7, abs=0.2)
+    assert brief["median_usd_per_kw"] == pytest.approx(145.2, abs=0.2)
+    # The mixture mean depends only on the published means, not the medians.
+    assert news["mean_usd_per_kw"] == brief["mean_usd_per_kw"]
+
+
+def test_no_headline_depends_on_which_median_is_right(results):
+    """A 43% move in the cost level must leave every conclusion intact, or the
+    repo's claim to be making ratio statements is false."""
+    anchor = results["anchor_sensitivity"]
+    assert anchor["level_change"] > 0.30
+    assert anchor["largest_absolute_change"] < 0.10
+    assert anchor["any_direction_changed"] is False
+
+
+def test_the_flatness_finding_is_insensitive_to_the_anchor(results):
+    """F14 is the finding most dependent on the cost model, so it gets its own
+    check."""
+    anchor = results["anchor_sensitivity"]
+    assert abs(anchor["relative_change"]["harm_escalation"]) < 0.02
+    assert anchor["headlines_primary_source"]["harm_escalation"] < 1.2

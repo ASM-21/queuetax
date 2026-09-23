@@ -1,0 +1,74 @@
+{
+  "published": {
+    "withdrawn": {
+      "mean": 599.0,
+      "median_brief": 244.0,
+      "median_news": 156.0
+    },
+    "active": {
+      "mean": 240.0,
+      "median": 85.0
+    },
+    "complete": {
+      "mean": 84.0,
+      "median": 30.0
+    }
+  },
+  "status_shares": {
+    "withdrawn": 0.599,
+    "active": 0.254,
+    "complete": 0.147
+  },
+  "target_under_news_summary": {
+    "median_usd_per_kw": 103.66256391653963,
+    "mean_usd_per_kw": 432.109,
+    "withdrawn_median_used": 156.0
+  },
+  "target_under_technical_brief": {
+    "median_usd_per_kw": 145.17513377819753,
+    "mean_usd_per_kw": 432.109,
+    "withdrawn_median_used": 244.0
+  },
+  "shipped_target_median": 110.0,
+  "shipped_target_gap_from_its_own_derivation": 0.06113524346708954,
+  "brief_fit": {
+    "target_median": 145.17513377819753,
+    "target_mean": 432.109,
+    "achieved_median": 144.60682466393877,
+    "achieved_mean": 457.6356767105461,
+    "achieved_ratio": 3.164689341419919,
+    "target_ratio": 2.9764670350515243,
+    "locus_sigma": 1.4,
+    "scale_usd": 554715.2893298464
+  },
+  "level_change": 0.42748951821265435,
+  "headlines_shipped": {
+    "cascade_follows_upgrade": 1.9159637375454384,
+    "cascade_restudy": 1.1720149769010393,
+    "stranded_share": 0.6526159197264492,
+    "penalty_coverage": 0.4537659876190086,
+    "harm_keyed_flat_rate": 0.21047662219409902,
+    "harm_escalation": 1.0023695319540784,
+    "share_pays_more_under_cluster": 0.17003662327270488
+  },
+  "headlines_primary_source": {
+    "cascade_follows_upgrade": 1.9184578827483043,
+    "cascade_restudy": 1.1628552800205127,
+    "stranded_share": 0.6519704287245556,
+    "penalty_coverage": 0.4771179954393185,
+    "harm_keyed_flat_rate": 0.20062413707024424,
+    "harm_escalation": 1.0063022704073916,
+    "share_pays_more_under_cluster": 0.17332964023020342
+  },
+  "relative_change": {
+    "cascade_follows_upgrade": 0.001301770567986441,
+    "cascade_restudy": -0.007815341152675345,
+    "stranded_share": -0.0009890825252380584,
+    "penalty_coverage": 0.05146266678743828,
+    "harm_keyed_flat_rate": -0.04681035366848931,
+    "harm_escalation": 0.003923441732757478,
+    "share_pays_more_under_cluster": 0.019366515837104054
+  },
+  "largest_absolute_change": 0.05146266678743828,
+  "any_direction_changed": false
+}

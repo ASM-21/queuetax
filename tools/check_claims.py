@@ -80,6 +80,7 @@ def build_claims() -> list[Claim]:
     expo = _load("exponent_robustness")
     by_exponent = {c["exponent"]: c for c in expo["columns"]}
     t10 = _load("track10_penalty")
+    anchor = _load("anchor_sensitivity")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -201,31 +202,48 @@ def build_claims() -> list[Claim]:
               lambda: d("worked_example_ppl", "weighted_inflation", source=t9), mult, 0.01),
         Claim("t10_coverage", r"come to ([\d.]+)% of the cost shifted",
               lambda: d("headline", "coverage_ratio", source=t10) * 100, pct, 0.05),
-        Claim("t10_coverage_pitch", r"penalties come to ([\d.]+)% of the cost shifted",
-              lambda: d("headline", "coverage_ratio", source=t10) * 100, pct, 0.05),
-        Claim("t10_lowest_tier", r"coverage would be ([\d.]+)%",
+        # Two phrasings, each anchored so it cannot capture a neighbouring bound:
+        # an earlier pattern matched "restudy tier, 94.6%" in FINDINGS, where the
+        # number after the phrase is the NEXT bound, and the guard caught it.
+        Claim("t10_lowest_tier", r"had every withdrawal paid the 5% restudy tier, ([\d.]+)%",
               lambda: t10["sensitivities"]["all_at_lowest_tier"]["coverage_ratio"] * 100,
               pct, 0.05),
+        Claim("t10_lowest_tier_findings", r"([\d.]+)% if every withdrawal paid the 5% restudy",
+              lambda: t10["sensitivities"]["all_at_lowest_tier"]["coverage_ratio"] * 100,
+              pct, 0.05),
+        Claim("t10_top_tier", r"20% tier for abandoning a signed agreement, ([\d.]+)%",
+              lambda: t10["sensitivities"]["all_at_top_tier"]["coverage_ratio"] * 100,
+              pct, 0.05),
+        Claim("t10_signed_share", r"only ([\d.]+)% of projects withdrawing after the median",
+              lambda: d("signed_share_measurement", "share", source=t10) * 100, pct, 0.05),
+        Claim("t10_old_assumption", r"which put coverage at ([\d.]+)%",
+              lambda: t10["sensitivities"]["every_long_tenure_withdrawal_signed"]["coverage_ratio"]
+              * 100, pct, 0.05),
+        Claim("t10_upper_region", r"21\.0% in ERCOT, gives ([\d.]+)%",
+              lambda: t10["sensitivities"]["best_reporting_region_signed_share"]["coverage_ratio"]
+              * 100, pct, 0.05),
         Claim("t10_exempt", r"drops coverage to ([\d.]+)%",
               lambda: t10["sensitivities"]["exempt_25pct"]["coverage_ratio"] * 100, pct, 0.05),
         Claim("t10_committed", r"coverage falls to ([\d.]+)%",
               lambda: t10["sensitivities"]["committed_upgrade_treatment"]["coverage_ratio"] * 100,
               pct, 0.05),
-        Claim("t10_harm_escalation", r"harm this schedule prices escalates by ([\d.]+)x",
-              lambda: d("harm_keyed_schedule", "escalation_in_harm", source=t10), mult, 0.01),
-        Claim("t10_rule_escalation", r"schedule escalates by ([\d.]+)x",
-              lambda: d("harm_keyed_schedule", "escalation_as_written", source=t10), mult, 0.01),
-        Claim("t10_attribution_gap", r"over-count it by ([\d.]+)x",
+        Claim("t10_harm_escalation", r"harm escalates by ([\d.]+)x across phases",
+              lambda: d("harm_keyed_schedule", "escalation_in_harm", source=t10), mult, 0.005),
+        Claim("t10_attribution_gap", r"over-counting it by ([\d.]+)x",
               lambda: d("harm_keyed_schedule", "attribution_gap", source=t10), mult, 0.01),
-        Claim("t10_shift_cut", r"shrink the cost shift, by ([\d.]+)%",
+        Claim("t10_shift_cut", r"cuts the cost shift by ([\d.]+)%",
               lambda: d("instrument_interaction", "earlier_withdrawals_cut_the_shift_by",
                         source=t10) * 100, pct, 0.05),
-        Claim("t10_coverage_cut", r"coverage falls ([\d.]+)%",
-              lambda: d("instrument_interaction", "earlier_withdrawals_cut_coverage_by",
+        Claim("t10_uncovered_cut", r"cost left uncovered (?:still falls )?by ([\d.]+)%",
+              lambda: d("instrument_interaction", "earlier_withdrawals_cut_uncovered_cost_by",
                         source=t10) * 100, pct, 0.05),
-        Claim("t10_uncovered_rise", r"uncovered rises ([\d.]+)%",
-              lambda: -d("instrument_interaction", "earlier_withdrawals_cut_uncovered_cost_by",
-                         source=t10) * 100, pct, 0.05),
+        Claim("anchor_level", r"moves the cost level by ([\d.]+)%",
+              lambda: d("level_change", source=anchor) * 100, pct, 0.5),
+        Claim("anchor_largest", r"no headline by more than ([\d.]+)%",
+              lambda: d("largest_absolute_change", source=anchor) * 100, pct, 0.05),
+        Claim("anchor_brief_target", r"\$([\d.]+)/kW under the technical brief",
+              lambda: d("target_under_technical_brief", "median_usd_per_kw", source=anchor),
+              plain, 0.05),
         Claim("t8_survived", r"([\d]+) of ten attacks",
               lambda: float(t8["n_survived"]), plain),
     ]
@@ -248,8 +266,10 @@ REQUIRED_CAVEATS = [
      "the substitution must survive any rewrite of the opening"),
     ("marginal contributions do not sum to the total shift",
      "F14's attribution caveat must stay attached to the recommended rate"),
-    ("does not mean late withdrawals are desirable",
-     "F13 must keep its interpretation guard: the finding is about schedule shape, not timing"),
+    ("Retracted: the reform's two instruments do not pull against each other",
+     "F13's retraction must stay numbered and visible, not be quietly deleted"),
+    ("only 8.0% of projects withdrawing after the median agreement milestone had in fact signed",
+     "the measurement that rescoped F12 must stay stated where the headline is"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study

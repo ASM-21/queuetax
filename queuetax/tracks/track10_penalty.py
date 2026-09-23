@@ -85,6 +85,13 @@ class PenaltyConfig:
     #: model has no cost-shock process, so this is applied as a share of
     #: withdrawals exempted, swept rather than assumed.
     exempt_share: float = 0.0
+    #: Share of long-tenure withdrawals that had actually signed an agreement.
+    #: None reproduces the original assumption, that every project withdrawing
+    #: after the agreement milestone had signed and so owes the 20% tier. The
+    #: real queue contradicts that: in the regions that report agreement dates,
+    #: only 9.3% of projects withdrawing after that milestone had signed one.
+    #: Unsigned long-tenure withdrawals are charged the facilities-study tier.
+    signed_share_long_tenure: float | None = None
     #: Multiplier on observed withdrawal tenures. Order 2023's readiness
     #: requirements are meant to push non-viable projects out earlier, so this
     #: is the lever the reform's other half pulls on.
@@ -171,7 +178,13 @@ def simulate_group(
     # the phase reached, and only where the withdrawal was material, which here
     # means the draw actually shifted cost.
     post_scope = withdrew & (tenure > cfg.scope_day)
-    rate = penalty_rate(phase_of(tenure, cfg, agreement_day), cfg.tier_map)
+    phases = phase_of(tenure, cfg, agreement_day)
+    if cfg.signed_share_long_tenure is not None:
+        # Tenure past the agreement milestone is not evidence of a signed
+        # agreement. Only a measured share of those projects had one.
+        signed = rng.random((n, k)) < cfg.signed_share_long_tenure
+        phases = np.where((phases == "post_agreement") & ~signed, "facilities", phases)
+    rate = penalty_rate(phases, cfg.tier_map)
     owed = rate * initial * post_scope
     if cfg.exempt_share > 0:
         exempt = rng.random((n, k)) < cfg.exempt_share
@@ -317,10 +330,20 @@ def harm_keyed_schedule(
         )[:, None] * t2._shares(mw, in_scope, free, cfg.rule)
 
         actual = borne_by(survivor, survivor)
-        total_shift += float(np.clip(actual - (initial * survivor).sum(axis=1), 0, None).mean())
+        shift = np.clip(actual - (initial * survivor).sum(axis=1), 0, None)
+        total_shift += float(shift.mean())
+        # The rule collects nothing where a withdrawal had no material impact,
+        # and coverage() applies that per draw. Harm rates are computed on the
+        # same population, or the schedule they imply will not collect what it
+        # claims to: an earlier version averaged over every draw, including the
+        # majority that shifted nothing, and so understated the rate needed.
+        material = shift > 0
 
         post_scope = withdrew & (tenure > cfg.scope_day)
         phases = phase_of(tenure, cfg, agreement_day)
+        if cfg.signed_share_long_tenure is not None:
+            signed = rng.random((n, k)) < cfg.signed_share_long_tenure
+            phases = np.where((phases == "post_agreement") & ~signed, "facilities", phases)
         for j in range(k):
             mask = post_scope[:, j]
             if not mask.any():
@@ -330,10 +353,10 @@ def harm_keyed_schedule(
             counterfactual = borne_by(stayed, survivor)
             marginal = np.clip(actual - counterfactual, 0.0, None)
             assigned = initial[:, j]
-            valid = mask & (assigned > 0)
+            valid = mask & (assigned > 0) & material
             if not valid.any():
                 continue
-            total_marginal += float((marginal * mask).mean())
+            total_marginal += float((marginal * mask * material).mean())
             rate = marginal[valid] / assigned[valid]
             for phase in PENALTY_TIERS:
                 sel = phases[valid, j] == phase
@@ -466,7 +489,8 @@ def run(
     df: pd.DataFrame, params: CostParams = DEFAULT_PARAMS, n_draws: int = 200
 ) -> dict:
     """Coverage under the Order 2023 default, plus the sensitivities that matter."""
-    base_cfg = PenaltyConfig(n_draws=n_draws)
+    signed = milestones.signed_share_after_agreement_milestone(df)
+    base_cfg = PenaltyConfig(n_draws=n_draws, signed_share_long_tenure=signed["share"])
     # The sweeps run at fewer draws than the headline. Track 2's seed study
     # puts Monte Carlo spread under half a percent, two orders of magnitude
     # below the effects these sweeps measure, so more draws would buy precision
@@ -474,6 +498,7 @@ def run(
     sweep_cfg = replace(base_cfg, n_draws=max(n_draws // 4, 50))
     base = simulate(df, base_cfg, params)
     out = {
+        "signed_share_measurement": signed,
         "policy": {
             "tiers": PENALTY_TIERS,
             "agreement_day": base.attrs["agreement_day"],
@@ -494,9 +519,17 @@ def run(
     out["sensitivities"]["all_at_lowest_tier"] = coverage(lowest)
 
     # Every post-scoping withdrawal pays the top tier: the generous reading.
+    # Every post-scoping withdrawal treated as a signed-agreement termination.
+    # The signed-share reclassification is switched off here, or this bound
+    # would quietly stop meaning what its name says.
     highest = simulate(
         df,
-        replace(sweep_cfg, facilities_day=sweep_cfg.scope_day, agreement_day=sweep_cfg.scope_day),
+        replace(
+            sweep_cfg,
+            facilities_day=sweep_cfg.scope_day,
+            agreement_day=sweep_cfg.scope_day,
+            signed_share_long_tenure=None,
+        ),
         params,
     )
     out["sensitivities"]["all_at_top_tier"] = coverage(highest)
@@ -506,6 +539,15 @@ def run(
     for share in (0.25, 0.50):
         exempt = simulate(df, replace(sweep_cfg, exempt_share=share), params)
         out["sensitivities"][f"exempt_{int(share * 100)}pct"] = coverage(exempt)
+
+    # The assumption an earlier version made silently: that every project
+    # withdrawing after the agreement milestone had signed and owes 20%.
+    everyone = simulate(df, replace(sweep_cfg, signed_share_long_tenure=None), params)
+    out["sensitivities"]["every_long_tenure_withdrawal_signed"] = coverage(everyone)
+    upper = simulate(
+        df, replace(sweep_cfg, signed_share_long_tenure=signed["upper_share"]), params
+    )
+    out["sensitivities"]["best_reporting_region_signed_share"] = coverage(upper)
 
     # Against the committed-upgrade treatment, where the shift is far larger.
     committed = simulate(df, replace(sweep_cfg, treatment="follows_upgrade"), params)
@@ -517,6 +559,15 @@ def run(
     out["timing_frontier"] = frontier
     out["timing_neutral_early_tier"] = timing_neutral_early_tier(df, sweep_cfg, params)
     out["harm_keyed_schedule"] = harm_keyed_schedule(df, sweep_cfg, params)
+    # Self-check: a schedule set at the harm-keyed flat rate, applied under the
+    # rule's own materiality test, should recover the shift. An earlier version
+    # of this track failed this check by more than half without knowing it,
+    # because it was never run.
+    flat = float(sum(out["harm_keyed_schedule"]["flat_rate_range"]) / 2)
+    flat_tiers = (("restudy", flat), ("facilities", flat), ("post_agreement", flat))
+    out["harm_keyed_schedule"]["flat_rate_recovers"] = coverage(
+        simulate(df, replace(sweep_cfg, tiers=flat_tiers), params)
+    )["coverage_ratio"]
     out["instrument_interaction"] = {
         "earlier_withdrawals_cut_the_shift_by": float(
             1 - earliest["cost_shifted_usd"] / baseline["cost_shifted_usd"]

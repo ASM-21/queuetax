@@ -116,7 +116,8 @@ it is somebody's tariff.
 | Technology-neutral rules landing unevenly (F5) | **new**, and it comes from real siting rather than a modeled technology term |
 | Cost causes withdrawal | **superseded** by NBER 31946, which measures it; track 5 reports an inversion instead and says so |
 | Penalty coverage of the cost shift (F12) | **new**, as far as this search found. The tiers are a number FERC chose; the harm is a number a model can compute, and nobody appears to have put them side by side |
-| The reform's two instruments conflicting (F13) | **new**, and it follows from the penalty being keyed to phase rather than to harm |
+| Harm flat across phases while the penalty escalates (F14) | **new**, and the most robust result in track 10 |
+| The reform's two instruments conflicting (F13) | **retracted**; an artifact of an unchecked phase assumption, recorded in FALSIFICATION.md |
 | Utility-level exposure as mostly slicing noise (F11) | **new**, and negative |
 
 ## The stakeholder record, searched second
@@ -138,7 +139,7 @@ claiming credit for, but it does mean the modeled mechanism is a real one.
 stakeholder materials describe withdrawals as causing "cost shifts for those
 interconnection customers that remain in the queue" and the automatic
 withdrawal penalty structure as "intended to alleviate, in part, this harm."
-Track 10 puts a number on "in part": 77.5%. The search found assertions of
+Track 10 puts a number on "in part": 45.5%. The search found assertions of
 intent throughout the record and no quantification of adequacy anywhere, so
 the novelty claim for F12 survives its own stress test.
 

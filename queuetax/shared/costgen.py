@@ -33,7 +33,8 @@ the answers the tracks are supposed to test:
 Calibration anchors (LBNL, published summaries, real):
     PJM 2020-2022, complete projects:  mean $84/kW, median $30/kW
     PJM 2020-2022, active projects:    mean $240/kW, median $85/kW
-    PJM 2020-2022, withdrawn projects: mean $599/kW, median $156/kW
+    PJM 2020-2022, withdrawn projects: mean $599/kW, median $244/kW in the
+        technical brief, $156/kW in the Lab's news summary of it
     Network upgrades are the dominant component and the driver of the increase
     ($71/kW complete, $227/kW active, $563/kW withdrawn).
     PJM complete-project mean over 2000-2019: $42/kW, i.e. costs roughly
@@ -61,7 +62,12 @@ LBNL_PJM_ANCHORS = {
     "active_mean": 240.0,
     "active_median": 85.0,
     "withdrawn_mean": 599.0,
+    # Published two ways by the same lab: $244/kW in the technical brief (the
+    # primary source) and $156/kW in its news summary, same $599/kW mean. The
+    # shipped calibration sits closest to the news figure; see
+    # tools/anchor_sensitivity.py for what the choice does and does not move.
     "withdrawn_median": 156.0,
+    "withdrawn_median_technical_brief": 244.0,
     "complete_mean_2000_2019": 42.0,  # held out, see module docstring
 }
 

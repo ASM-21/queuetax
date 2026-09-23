@@ -26,45 +26,48 @@ when it is re-scoped to whoever is left, and 65.1% of the scoped cost is
 stranded if nobody downstream is billed at all. In study groups of two the
 multiple is 1.36x; it reaches 3.02x in groups of twenty or more.
 
-**The penalty covers most of that shift, but only because of its top tier.**
-Collected penalties come to 77.5% of the cost shifted onto the customers who
-stayed. That figure is carried almost entirely by the 20% tier for projects
-that abandon an executed agreement. Had every project left during restudy and
-paid the 5% tier, coverage would be 23.7%. The tiers are sized for projects
-that die late, and most projects die early.
+**The penalty covers less than half of that shift.** Collected penalties come
+to 45.5% of the cost shifted onto the customers who stayed. Every bound around
+that figure is reported: had every withdrawal paid the 5% restudy tier, 23.7%;
+had every one paid the 20% tier for abandoning a signed agreement, 94.6%.
 
-**Two provisions bound it.** If an upgrade is already under construction and
-cannot be re-scoped, the shift is five times larger and coverage falls to
-16.3%. The penalty exemption would also bite, if it were broad: exempting a
-quarter of withdrawals drops coverage to 57.8%. It is not broad. FERC declined
-on rehearing to extend penalty-free withdrawal to customers facing large
-network upgrade cost estimates, and MISO struck its own version of that escape
-hatch, so treat the exemption figure as a bound rather than an expectation.
+**What decides where it lands is who actually signed.** The rule charges 20%
+only for terminating an executed agreement, and queue tenure is not evidence
+of one. In the regions that report agreement dates, only 8.0% of projects
+withdrawing after the median agreement milestone had in fact signed. An
+earlier version of this repository assumed all of them had, which put coverage
+at 76.8% and drove two findings that did not survive the correction; both are
+recorded in [FALSIFICATION.md](FALSIFICATION.md). Using the best-reporting
+region's signed share instead, 21.0% in ERCOT, gives 49.6%.
 
-**And the reform's two instruments work against each other.** Order No. 2023
-also tightened readiness requirements, whose purpose is to push non-viable
-projects out earlier. Earlier withdrawals do shrink the cost shift, by 27.6%
-when withdrawal timing is pulled forward by 40%. But the penalty schedule
-escalates with how far a project got, so the same change moves the remaining
-withdrawals into cheaper tiers: coverage falls 18.8%, and the cost left
-uncovered rises 17.3%. Screening out bad projects earlier reduces the harm and
-increases the share of it that nobody pays for.
+**Two provisions bound it further.** If an upgrade is already under
+construction and cannot be re-scoped, the shift is five times larger and
+coverage falls to 9.6%. The penalty exemption would also bite, if it were
+broad: exempting a quarter of withdrawals drops coverage to 33.8%. It is not
+broad. FERC declined on rehearing to extend penalty-free withdrawal to
+customers facing large network upgrade cost estimates, and MISO struck its own
+version of that escape hatch, so treat the exemption figure as a bound rather
+than an expectation.
 
-**The fix is to stop escalating.** Ask what each withdrawal actually costs the
-customers who stayed, as a share of its own assigned network upgrade cost, and
-the answer barely moves across phases: 9.7%, 9.6% and 9.8%. The harm this
-schedule prices escalates by 1.03x. The schedule escalates by 4.00x. A flat
-rate near 10% would collect the same total and would not move when withdrawal
-timing does, which is what makes it compatible with the readiness reforms.
+**The harm does not escalate, and the schedule does.** Ask what each
+withdrawal actually costs the customers who stayed, as a share of its own
+assigned network upgrade cost, and the answer barely moves across phases:
+20.9%, 21.2% and 20.9%. The harm escalates by 1.013x across phases; the
+schedule escalates fourfold. A flat rate near 21% of assigned network upgrade
+cost would recover the shift in full. The published tiers of 5%, 10% and 20%
+sit below that everywhere except at the top.
 
-Two independent routes land on that number. Solving for the restudy tier that
-makes an earlier withdrawal distribution leave no more uncovered cost than
-today's also gives 10%.
+**And the reform's two instruments cooperate.** Order No. 2023 also tightened
+readiness requirements, whose purpose is to push non-viable projects out
+earlier. Pulling withdrawal timing forward by 40% cuts the cost shift by 27.6%,
+and although it moves some withdrawals into cheaper tiers, the cost left
+uncovered still falls by 19.3%. Screening out bad projects earlier reduces the
+harm and the part of it nobody pays for.
 
-So: the penalty is the right order of magnitude in total, wrong in shape, and
-its shape is what makes it fight the other half of the reform. The total is
-about right because the top tier over-collects by as much as the bottom tier
-under-collects.
+So: the penalty is the right shape in intent and too small in level. It
+recovers under half the harm it exists to offset, and the schedule that would
+recover all of it is flat, not escalating, at roughly four times the rate the
+rule charges for a withdrawal during restudy.
 
 ## Building on this
 
@@ -149,7 +152,7 @@ dollar moves. The substitution itself is stated at the top of
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
 | 8 | Can the headlines be broken on purpose? | ten attacks | falsification harness | 10 of ten attacks left the claims standing, one rescoped |
 | 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
-| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset, and what would a schedule keyed to the harm look like? | the rule's own tiers, materiality test and exemption | penalties collected against cost shifted; then each withdrawal's marginal contribution to what the others pay | 77.5% as written; the harm-keyed schedule is flat near 10% where the rule escalates 4x |
+| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset, and what would a schedule keyed to the harm look like? | the rule's own tiers, materiality test and exemption, and which withdrawing projects actually signed | penalties collected against cost shifted; then each withdrawal's marginal contribution to what the others pay | 45.5% as written; the harm-keyed schedule is flat near 21% where the rule escalates 4x |
 
 ## Findings
 
@@ -260,6 +263,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 - **The headline is reproduced independently.** Track 7 rebuilds the queue
   sequencing, allocation and cascade arithmetic in a different style with no
   shared allocation code. The two engines agree to within 0.34%.
+- **The conclusions survive a 43% error in the cost level.** Berkeley Lab's
+  technical brief and its news summary publish different medians for withdrawn
+  PJM projects, and choosing one over the other moves the cost level by 43% and
+  no headline by more than 5.1%. The findings are claims about ratios, and
+  `results/anchor_sensitivity.json` shows directly that they behave like it:
+  $145.2/kW under the technical brief against the shipped $110/kW target, with
+  every conclusion intact.
 - **The cost model is scored against facts it was never fitted to.** Only two
   numbers were used to calibrate it. Four other published aggregates are checked
   in `results/validation.json`: it reproduces the point-of-interconnection cost
@@ -269,7 +279,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 187 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 191 tests cover the rest.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
@@ -311,11 +321,11 @@ queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
 queuetax/tracks/     ten independent tracks, one question each
 tools/               fetch_data.py, fetch_cost_data.py, fit_observed_costs.py,
                      calibrate_costs.py, exponent_robustness.py,
-                     collect_meta.py, check_claims.py
+                     anchor_sensitivity.py, collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               187 tests
+tests/               191 tests
 ```
 
 ## Reproduce

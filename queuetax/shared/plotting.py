@@ -196,36 +196,39 @@ def fig_track9_utility(payload: dict) -> Path:
 
 
 def fig_track10_penalty(payload: dict) -> Path:
-    """Does the withdrawal penalty cover the cost it is meant to offset?"""
+    """Penalty coverage, with the earlier assumption shown beside the correction."""
     sens = payload["sensitivities"]
+    signed = payload["signed_share_measurement"]["share"]
     labels = [
         "all leave in\nrestudy (5%)",
-        "Order 2023\nas written",
-        "all leave after\nagreement (20%)",
-        "with 25% of\nwithdrawals exempt",
+        f"Order 2023\nas written\n({signed:.0%} had signed)",
+        "earlier assumption:\nevery late leaver\nhad signed",
+        "all leave after\nsigning (20%)",
         "if the upgrade is\nalready committed",
     ]
     values = [
         sens["all_at_lowest_tier"]["coverage_ratio"],
         payload["headline"]["coverage_ratio"],
+        sens["every_long_tenure_withdrawal_signed"]["coverage_ratio"],
         sens["all_at_top_tier"]["coverage_ratio"],
-        sens["exempt_25pct"]["coverage_ratio"],
         sens["committed_upgrade_treatment"]["coverage_ratio"],
     ]
-    colors = [ACCENT if v < 1 else SECOND for v in values]
-    colors[1] = SECOND
+    colors = [MUTED, SECOND, MUTED, MUTED, ACCENT]
 
-    fig, ax = plt.subplots(figsize=(9, 4.4))
+    fig, ax = plt.subplots(figsize=(9.5, 4.6))
     bars = ax.bar(labels, values, color=colors, width=0.6)
+    bars[2].set_hatch("//")
+    bars[2].set_edgecolor(INK)
     ax.axhline(1.0, color=INK, linewidth=1.2, linestyle="--")
     ax.text(4.48, 1.02, "fully covered", fontsize=8, color=INK, ha="right")
     for bar, value in zip(bars, values):
         ax.text(bar.get_x() + bar.get_width() / 2, value + 0.02, f"{value:.0%}",
                 ha="center", fontsize=9)
     ax.set_ylim(0, 1.15)
+    ax.tick_params(axis="x", labelsize=7.5)
     _style(
         ax,
-        "Withdrawal penalties collected, against the cost shifted onto the projects that stayed",
+        "Withdrawal penalties collected against the cost shifted onto projects that stayed",
         "",
         "share of the cost shift covered",
     )

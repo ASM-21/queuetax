@@ -42,6 +42,7 @@ if [ "$MODE" = "--quick" ]; then
 else
   echo "== exponent robustness"
   python tools/exponent_robustness.py 0.70 0.90 --draws 60
+  python tools/anchor_sensitivity.py
 
   echo "== claims guard"
   python tools/check_claims.py

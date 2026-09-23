@@ -42,12 +42,35 @@ def test_penalty_rates_can_be_overridden_for_counterfactuals():
     assert list(rates) == [0.30, 0.30]
 
 
-def test_penalties_cover_most_but_not_all_of_the_shift(results):
+def test_penalties_cover_under_half_of_the_shift(results):
+    """F12 as rescoped. The earlier 77.5% rested on an unchecked assumption
+    about who had signed; the grounded figure is under half."""
     head = results["track10_penalty"]["headline"]
-    assert 0.70 < head["coverage_ratio"] < 0.85
+    assert 0.35 < head["coverage_ratio"] < 0.55
     assert head["shortfall_usd"] > 0
     assert head["cost_shifted_usd"] > 0
 
+
+def test_the_coverage_bounds_are_ordered(results):
+    """Every assumption about phase lands between the two extreme tiers, and
+    the grounded estimate sits near the bottom of that range."""
+    sens = results["track10_penalty"]["sensitivities"]
+    head = results["track10_penalty"]["headline"]["coverage_ratio"]
+    assert (sens["all_at_lowest_tier"]["coverage_ratio"]
+            < head
+            < sens["best_reporting_region_signed_share"]["coverage_ratio"]
+            < sens["every_long_tenure_withdrawal_signed"]["coverage_ratio"]
+            < sens["all_at_top_tier"]["coverage_ratio"])
+
+
+def test_the_signed_share_is_measured_not_assumed(results):
+    """The assumption that drove F12 and F13 wrong: tenure past the agreement
+    milestone treated as evidence of a signed agreement."""
+    m = results["track10_penalty"]["signed_share_measurement"]
+    assert 0.0 < m["share"] < 0.25
+    assert m["n"] > 500
+    assert m["upper_share"] >= m["share"]
+    assert m["upper_region"] is not None
 
 def test_coverage_depends_almost_entirely_on_the_top_tier(results):
     """The headline is carried by projects that abandon executed agreements."""
@@ -72,14 +95,14 @@ def test_a_committed_upgrade_leaves_the_penalty_far_behind(results):
     assert sens["coverage_ratio"] < 0.25
 
 
-def test_earlier_withdrawals_cut_the_shift_but_raise_what_is_uncovered(results):
-    """The central policy finding: the reform's two instruments conflict."""
+def test_the_instruments_cooperate(results):
+    """F13 claimed readiness screening and penalties conflict, and is
+    retracted. If this ever reports conflict again, F13's retraction in
+    FINDINGS.md has to be revisited rather than quietly reversed."""
     interaction = results["track10_penalty"]["instrument_interaction"]
     assert interaction["earlier_withdrawals_cut_the_shift_by"] > 0.15
-    assert interaction["earlier_withdrawals_cut_coverage_by"] > 0.10
-    assert interaction["earlier_withdrawals_cut_uncovered_cost_by"] < 0
-    assert interaction["levers_cooperate"] is False
-
+    assert interaction["earlier_withdrawals_cut_uncovered_cost_by"] > 0
+    assert interaction["levers_cooperate"] is True
 
 def test_the_timing_frontier_is_monotone_in_the_shift(results):
     """Later withdrawals mean more projects are still in the cluster when the
@@ -90,13 +113,13 @@ def test_the_timing_frontier_is_monotone_in_the_shift(results):
     assert shifted == sorted(shifted)
 
 
-def test_doubling_the_early_tier_makes_the_instruments_cooperate(results):
+def test_the_restudy_tier_as_written_needs_no_raise_for_timing(results):
+    """The retracted F13 recommended raising the restudy tier to 10%. With
+    phase grounded, the tier as written already leaves an earlier withdrawal
+    distribution no worse off than today's."""
     fix = results["track10_penalty"]["timing_neutral_early_tier"]
     assert fix["as_written"] == 0.05
-    assert fix["lowest_qualifying_tier"] is not None
-    assert fix["lowest_qualifying_tier"] > fix["as_written"]
-    assert fix["lowest_qualifying_tier"] <= 0.15
-
+    assert fix["lowest_qualifying_tier"] == fix["as_written"]
 
 def test_materiality_is_applied_as_the_rule_states(results):
     """No penalty where the withdrawal did not shift cost onto anyone."""
@@ -117,18 +140,15 @@ def test_policy_document_maps_every_modeled_provision():
 
 def test_the_exemption_is_labelled_an_upper_bound(results):
     """FERC narrowed the exemption on rehearing and MISO struck its version, so
-    the sweep must not be presented as an expected case. Found by searching the
-    compliance record after the finding was already published here."""
+    the sweep must not be presented as an expected case."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    findings = (root / "FINDINGS.md").read_text()
+    findings = " ".join((root / "FINDINGS.md").read_text().split())
     assert "upper bound on a provision the Commission has narrowed" in findings
-    policy = (root / "POLICY.md").read_text()
+    policy = " ".join((root / "POLICY.md").read_text().split())
     assert "declined to extend" in policy or "declined to allow" in policy
-    # The sensitivity itself stays in the results; only its framing changed.
     assert "exempt_25pct" in results["track10_penalty"]["sensitivities"]
-
 
 def test_policy_records_a_real_instance_of_the_modeled_mechanism():
     """MISO reallocates withheld withdrawal payments pro rata per MW to the
@@ -141,14 +161,13 @@ def test_policy_records_a_real_instance_of_the_modeled_mechanism():
 
 
 def test_the_harm_keyed_schedule_is_flat_where_the_rule_escalates(results):
-    """The central claim of F14. If a change to the cost model ever produces
-    real escalation in harm, this fails and the finding must be rewritten."""
+    """F14's central claim, which survived both corrections that moved its
+    level from near 10% to near 21%."""
     harm = results["track10_penalty"]["harm_keyed_schedule"]
     assert harm["escalation_as_written"] == 4.0
     assert harm["escalation_in_harm"] < 1.2
     lo, hi = harm["flat_rate_range"]
-    assert 0.05 < lo <= hi < 0.15
-
+    assert 0.15 < lo <= hi < 0.30
 
 def test_harm_rates_are_normalized_for_the_attribution_gap(results):
     """Marginal contributions over-count the total shift, so a schedule set at
@@ -163,10 +182,11 @@ def test_harm_rates_are_normalized_for_the_attribution_gap(results):
         )
 
 
-def test_the_two_routes_to_ten_percent_agree(results):
-    """F14 attributes damage; F13 solves for timing neutrality. They are
-    independent and should not disagree."""
+def test_the_flat_rate_actually_recovers_the_shift(results):
+    """Replaces a test that asserted two routes agreed on 10%, which was two
+    errors agreeing. This is the check that would have caught it: set every
+    tier at the harm-keyed flat rate, apply the rule's materiality test, and
+    see whether the shift is recovered."""
     harm = results["track10_penalty"]["harm_keyed_schedule"]
-    neutral = results["track10_penalty"]["timing_neutral_early_tier"]["lowest_qualifying_tier"]
-    lo, hi = harm["flat_rate_range"]
-    assert abs(neutral - (lo + hi) / 2) < 0.05
+    assert harm["flat_rate_recovers"] == pytest.approx(1.0, abs=0.03)
+

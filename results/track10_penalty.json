@@ -1,4 +1,25 @@
 {
+  "signed_share_measurement": {
+    "share": 0.08025830258302583,
+    "n": 1084,
+    "agreement_day": 792.0,
+    "reporting_regions": [
+      "CAISO",
+      "ERCOT",
+      "MISO",
+      "Southeast",
+      "West"
+    ],
+    "by_region": {
+      "CAISO": 0.03343465045592705,
+      "ERCOT": 0.20994475138121546,
+      "MISO": 0.13240418118466898,
+      "Southeast": 0.0,
+      "West": 0.0
+    },
+    "upper_share": 0.20994475138121546,
+    "upper_region": "ERCOT"
+  },
   "policy": {
     "tiers": {
       "restudy": 0.05,
@@ -12,40 +33,40 @@
   "headline": {
     "n_groups": 5906,
     "cost_shifted_usd": 26711643981.96849,
-    "penalties_collected_usd": 20692862946.38948,
-    "coverage_ratio": 0.7746757541526854,
-    "shortfall_usd": 6018781035.57901,
+    "penalties_collected_usd": 12153260606.136581,
+    "coverage_ratio": 0.4549798812211092,
+    "shortfall_usd": 14558383375.83191,
     "share_of_groups_with_a_shift": 0.9148323738570945
   },
   "by_depth": [
     {
       "depth": "2",
       "n_groups": 2471,
-      "coverage_ratio": 0.7112412553780978,
+      "coverage_ratio": 0.4132670639574248,
       "mean_cost_shifted_usd": 1158675.4228068024
     },
     {
       "depth": "3-4",
       "n_groups": 2026,
-      "coverage_ratio": 0.7320035146965335,
+      "coverage_ratio": 0.4280176022064713,
       "mean_cost_shifted_usd": 3621211.679504573
     },
     {
       "depth": "5-9",
       "n_groups": 1084,
-      "coverage_ratio": 0.7936001061784846,
+      "coverage_ratio": 0.4650375484891183,
       "mean_cost_shifted_usd": 8915664.813771088
     },
     {
       "depth": "10-19",
       "n_groups": 270,
-      "coverage_ratio": 0.82793282622931,
+      "coverage_ratio": 0.48793310129546485,
       "mean_cost_shifted_usd": 17887109.204246085
     },
     {
       "depth": "20+",
       "n_groups": 55,
-      "coverage_ratio": 0.8017261823547103,
+      "coverage_ratio": 0.4851535221267937,
       "mean_cost_shifted_usd": 36688763.75022394
     }
   ],
@@ -69,25 +90,41 @@
     "exempt_25pct": {
       "n_groups": 5906,
       "cost_shifted_usd": 26831540624.306767,
-      "penalties_collected_usd": 15505280867.73711,
-      "coverage_ratio": 0.5778751613573331,
-      "shortfall_usd": 11326259756.569656,
+      "penalties_collected_usd": 9072200778.362873,
+      "coverage_ratio": 0.33811702821657363,
+      "shortfall_usd": 17759339845.943893,
       "share_of_groups_with_a_shift": 0.9124619031493396
     },
     "exempt_50pct": {
       "n_groups": 5906,
       "cost_shifted_usd": 26831540624.306767,
-      "penalties_collected_usd": 10201898462.125523,
-      "coverage_ratio": 0.38022037589908625,
-      "shortfall_usd": 16629642162.181244,
+      "penalties_collected_usd": 6038167602.056286,
+      "coverage_ratio": 0.22503991427858203,
+      "shortfall_usd": 20793373022.25048,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "every_long_tenure_withdrawal_signed": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 20604917114.79579,
+      "coverage_ratio": 0.7679364149567223,
+      "shortfall_usd": 6226623509.510975,
+      "share_of_groups_with_a_shift": 0.9124619031493396
+    },
+    "best_reporting_region_signed_share": {
+      "n_groups": 5906,
+      "cost_shifted_usd": 26831540624.306767,
+      "penalties_collected_usd": 13296200489.74886,
+      "coverage_ratio": 0.49554368405158944,
+      "shortfall_usd": 13535340134.557907,
       "share_of_groups_with_a_shift": 0.9124619031493396
     },
     "committed_upgrade_treatment": {
       "n_groups": 5906,
       "cost_shifted_usd": 133548681678.77498,
-      "penalties_collected_usd": 21706330240.641197,
-      "coverage_ratio": 0.1625349645371378,
-      "shortfall_usd": 111842351438.13379,
+      "penalties_collected_usd": 12766226237.496506,
+      "coverage_ratio": 0.09559230444672712,
+      "shortfall_usd": 120782455441.27847,
       "share_of_groups_with_a_shift": 1.0
     }
   },
@@ -95,124 +132,125 @@
     {
       "tenure_shift": 0.6,
       "cost_shifted_usd": 19417495129.043434,
-      "penalties_collected_usd": 12114823869.794891,
-      "coverage_ratio": 0.6239128059146167,
-      "uncovered_usd": 7302671259.248543
+      "penalties_collected_usd": 7543958240.009206,
+      "coverage_ratio": 0.3885134611789057,
+      "uncovered_usd": 11873536889.03423
     },
     {
       "tenure_shift": 0.8,
       "cost_shifted_usd": 23630463396.839355,
-      "penalties_collected_usd": 17458338796.003296,
-      "coverage_ratio": 0.738806450928017,
-      "uncovered_usd": 6172124600.83606
+      "penalties_collected_usd": 10255219805.846268,
+      "coverage_ratio": 0.4339830173291453,
+      "uncovered_usd": 13375243590.993088
     },
     {
       "tenure_shift": 1.0,
       "cost_shifted_usd": 26831540624.306767,
-      "penalties_collected_usd": 20604917114.79579,
-      "coverage_ratio": 0.7679364149567223,
-      "uncovered_usd": 6226623509.510975
+      "penalties_collected_usd": 12126489562.79581,
+      "coverage_ratio": 0.4519490599734847,
+      "uncovered_usd": 14705051061.510956
     },
     {
       "tenure_shift": 1.25,
       "cost_shifted_usd": 28992139358.166405,
-      "penalties_collected_usd": 24028623793.265724,
-      "coverage_ratio": 0.8287978853998377,
-      "uncovered_usd": 4963515564.900681
+      "penalties_collected_usd": 13847713903.772404,
+      "coverage_ratio": 0.477636842617888,
+      "uncovered_usd": 15144425454.394001
     },
     {
       "tenure_shift": 1.5,
       "cost_shifted_usd": 31252628507.76619,
-      "penalties_collected_usd": 26962240144.78641,
-      "coverage_ratio": 0.8627191193881939,
-      "uncovered_usd": 4290388362.9797783
+      "penalties_collected_usd": 15285823930.40325,
+      "coverage_ratio": 0.48910522603258044,
+      "uncovered_usd": 15966804577.36294
     }
   ],
   "timing_neutral_early_tier": {
-    "baseline_uncovered_usd": 6226623509.510975,
+    "baseline_uncovered_usd": 14705051061.510956,
     "early_shift": 0.6,
     "sweep": [
       {
         "restudy_tier": 0.05,
-        "uncovered_usd_at_early_timing": 7302671259.248543,
-        "coverage_ratio_at_early_timing": 0.6239128059146167,
-        "at_least_as_good_as_today": false
+        "uncovered_usd_at_early_timing": 11873536889.03423,
+        "coverage_ratio_at_early_timing": 0.3885134611789057,
+        "at_least_as_good_as_today": true
       },
       {
         "restudy_tier": 0.1,
-        "uncovered_usd_at_early_timing": 5840585596.0679245,
-        "coverage_ratio_at_early_timing": 0.6992101423354059,
+        "uncovered_usd_at_early_timing": 10411451225.853611,
+        "coverage_ratio_at_early_timing": 0.46381079759969474,
         "at_least_as_good_as_today": true
       },
       {
         "restudy_tier": 0.15,
-        "uncovered_usd_at_early_timing": 4378499932.88731,
-        "coverage_ratio_at_early_timing": 0.7745074787561949,
+        "uncovered_usd_at_early_timing": 8949365562.672995,
+        "coverage_ratio_at_early_timing": 0.5391081340204839,
         "at_least_as_good_as_today": true
       },
       {
         "restudy_tier": 0.2,
-        "uncovered_usd_at_early_timing": 2916414269.7066917,
-        "coverage_ratio_at_early_timing": 0.849804815176984,
+        "uncovered_usd_at_early_timing": 7487279899.492378,
+        "coverage_ratio_at_early_timing": 0.6144054704412729,
         "at_least_as_good_as_today": true
       },
       {
         "restudy_tier": 0.25,
-        "uncovered_usd_at_early_timing": 1454328606.5260735,
-        "coverage_ratio_at_early_timing": 0.9251021515977732,
+        "uncovered_usd_at_early_timing": 6025194236.311762,
+        "coverage_ratio_at_early_timing": 0.689702806862062,
         "at_least_as_good_as_today": true
       },
       {
         "restudy_tier": 0.3,
-        "uncovered_usd_at_early_timing": -7757056.654541016,
-        "coverage_ratio_at_early_timing": 1.000399488018562,
+        "uncovered_usd_at_early_timing": 4563108573.1311455,
+        "coverage_ratio_at_early_timing": 0.765000143282851,
         "at_least_as_good_as_today": true
       }
     ],
-    "lowest_qualifying_tier": 0.1,
+    "lowest_qualifying_tier": 0.05,
     "as_written": 0.05
   },
   "harm_keyed_schedule": {
     "schedule": {
       "restudy": {
-        "n": 83381,
-        "median_rate": 0.16624518770549762,
-        "dollar_weighted_rate": 0.13787596811293512,
-        "p90_rate": 0.49028753211998655,
+        "n": 43599,
+        "median_rate": 0.36224138943830664,
+        "dollar_weighted_rate": 0.2986538675858066,
+        "p90_rate": 0.6051785845002559,
         "as_written": 0.05,
-        "normalized_rate": 0.09668907163100321
+        "normalized_rate": 0.20943871213457022
       },
       "facilities": {
-        "n": 29272,
-        "median_rate": 0.016242412576867753,
-        "dollar_weighted_rate": 0.13685578713129462,
-        "p90_rate": 0.4856816288552889,
+        "n": 178171,
+        "median_rate": 0.36700860833219223,
+        "dollar_weighted_rate": 0.3024172517275674,
+        "p90_rate": 0.6438828889918665,
         "as_written": 0.1,
-        "normalized_rate": 0.09597364345769292
+        "normalized_rate": 0.2120778821352453
       },
       "post_agreement": {
-        "n": 328913,
-        "median_rate": 0.22288763091230865,
-        "dollar_weighted_rate": 0.14044271928547766,
-        "p90_rate": 0.5176830894696066,
+        "n": 14267,
+        "median_rate": 0.36872461367779996,
+        "dollar_weighted_rate": 0.2986641114293597,
+        "p90_rate": 0.6639112626413728,
         "as_written": 0.2,
-        "normalized_rate": 0.09848907196012253
+        "normalized_rate": 0.20944589589354318
       }
     },
     "attribution_gap": 1.4259726129041184,
     "flat_rate_range": [
-      0.09597364345769292,
-      0.09848907196012253
+      0.20943871213457022,
+      0.2120778821352453
     ],
-    "escalation_in_harm": 1.0262095760023788,
+    "escalation_in_harm": 1.0126011565568611,
     "escalation_as_written": 4.0,
-    "note": "Rates are each withdrawal's marginal contribution to what the remaining customers pay, as a share of its own assigned network upgrade cost, which is the unit FERC's tiers use. Marginal contributions do not sum to the total shift; attribution_gap reports the ratio."
+    "note": "Rates are each withdrawal's marginal contribution to what the remaining customers pay, as a share of its own assigned network upgrade cost, which is the unit FERC's tiers use. Marginal contributions do not sum to the total shift; attribution_gap reports the ratio.",
+    "flat_rate_recovers": 0.9970559968069891
   },
   "instrument_interaction": {
     "earlier_withdrawals_cut_the_shift_by": 0.2763182926792853,
-    "earlier_withdrawals_cut_coverage_by": 0.18754626846315414,
-    "earlier_withdrawals_cut_uncovered_cost_by": -0.17281400555115267,
-    "levers_cooperate": false,
+    "earlier_withdrawals_cut_coverage_by": 0.14036006358393738,
+    "earlier_withdrawals_cut_uncovered_cost_by": 0.19255384837717027,
+    "levers_cooperate": true,
     "reading": "Readiness screening and withdrawal penalties pull the same lever in opposite directions: moving withdrawals earlier shrinks the cost shift and simultaneously moves the remaining withdrawals into cheaper penalty tiers. Whether the reform nets out is a question about the cost left uncovered, not about either instrument alone."
   }
 }

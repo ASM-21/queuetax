@@ -50,6 +50,8 @@ jobs:
       # exercised by the tests, so both must be refreshed before pytest runs.
       - name: Exponent robustness
         run: python tools/exponent_robustness.py 0.70 0.90
+      - name: Calibration anchor sensitivity
+        run: python tools/anchor_sensitivity.py
       - name: Record repo counts
         run: python tools/collect_meta.py
       - name: Tests, including the ones that need full draw counts

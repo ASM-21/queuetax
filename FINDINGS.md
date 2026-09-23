@@ -263,73 +263,78 @@ measured rather than simulated. Also by a larger minimum group threshold: if the
 real component grows as small utilities are excluded, the effect is being
 suppressed by noise rather than manufactured by it.
 
-## F12. The Order 2023 withdrawal penalty covers 77% of the cost it exists to offset
+## F12. The Order 2023 withdrawal penalty covers under half the cost it exists to offset
 
 **Claim.** FERC requires withdrawal penalties to be spent inside the same
 cluster offsetting the network upgrade cost increases borne by the customers
 who stayed. Applying the rule's own tiers to a real queue population, collected
-penalties come to 77.5% of the cost shifted onto those customers.
+penalties come to 45.5% of the cost shifted onto those customers.
 
-**The number is carried by one tier.** If every withdrawal paid the 5%
-restudy-phase rate, coverage would be 23.7%; if every one paid the 20% rate for
-abandoning an executed agreement, 94.6%. The schedule is sized for projects
-that fail late, and the observed withdrawal hazard is front-loaded.
+**What sets the number is who actually signed.** The 20% tier is for
+terminating an executed agreement. Queue tenure past the agreement milestone is
+not evidence of one: in the regions that report agreement dates, only 8.0% of
+projects withdrawing after the median milestone had signed. The bounds are
+reported alongside: 23.7% if every withdrawal paid the 5% restudy tier, 94.6%
+if every one paid 20%, and 49.6% using the best-reporting region's signed
+share, 21.0% in ERCOT.
 
-**Two provisions bound it.** Where an upgrade is already committed and cannot
-be re-scoped, the shift is five times larger and coverage falls to 16.3%. The
-penalty exemption would also bite if it were broad, since it would excuse
-exactly the projects most likely to be leaving: exempting a quarter of
-withdrawals takes coverage to 57.8%. An earlier version of this file presented
-that as a live threat. It is not. Order No. 2023-A declined to allow
-penalty-free withdrawal for customers receiving network upgrade cost estimates
-above a threshold and declined to include network upgrade costs in the
-exemption calculation, and MISO struck its own equivalent provision, which had
-allowed penalty-free exit on a cost increase above 50% and $20,000/MW. Read the
-exemption row as an upper bound on a provision the Commission has narrowed.
+**Rescoped.** An earlier version of this finding reported 76.8% coverage, and
+attributed it to the top tier, because it assumed every project withdrawing
+after the agreement milestone had signed. That assumption was never checked
+until the real queue was asked, and it was wrong by an order of magnitude. See
+[FALSIFICATION.md](FALSIFICATION.md).
+
+**Two provisions bound it further.** Where an upgrade is already committed and
+cannot be re-scoped, the shift is five times larger and coverage falls to 9.6%.
+The penalty exemption would also bite if it were broad: exempting a quarter of
+withdrawals takes coverage to 33.8%. It is not broad. Order No. 2023-A declined
+to allow penalty-free withdrawal for customers receiving network upgrade cost
+estimates above a threshold and declined to include network upgrade costs in
+the exemption calculation, and MISO struck its own equivalent provision. Read
+the exemption row as an upper bound on a provision the Commission has
+narrowed.
 
 **Rests on.** The rule as written, mapped construct by construct in
-[POLICY.md](POLICY.md), including the materiality test, which is applied as
-stated: a penalty is collected only where that draw actually shifted cost. The
-deposit floor and the Order 2023-A cap on penalty size are not modeled and
-would push the answer in opposite directions.
+[POLICY.md](POLICY.md), including the materiality test, applied as stated: a
+penalty is collected only where that draw actually shifted cost. The signed
+share is a lower bound, since some signed projects in reporting regions will
+still lack a date. The deposit floor and the Order 2023-A cap on penalty size
+are not modeled and would push the answer in opposite directions.
 
 **Reproduce.** `python -m queuetax.run_all --tracks 10` then
-`results/track10_penalty.json`.
+`results/track10_penalty.json`, keys `headline`, `signed_share_measurement`
+and `sensitivities`.
 
 **Falsified by.** Real assigned-cost data, which would replace the modeled
-denominator. Also by evidence on how often providers actually assess penalties,
-which the model assumes is always.
+denominator. A materially higher true signed share among long-tenure
+withdrawals, which would move coverage toward the 76.8% bound. Evidence on how
+often providers actually assess penalties, which the model assumes is always.
 
-## F13. The reform's two instruments pull against each other
+## F13. Retracted: the reform's two instruments do not pull against each other
 
-**Claim.** Order No. 2023 tightened readiness requirements and introduced
-withdrawal penalties. Both aim at the same harm, and they act on the same
-variable: when a project leaves. Pulling withdrawal timing forward by 40% cuts
-the cost shift by 27.6%, because a project that leaves before its cluster's
-upgrade is scoped costs nobody anything. But the penalty schedule escalates
-with phase, so the same change moves the remaining withdrawals into cheaper
-tiers, cutting coverage by 18.8% and raising the cost left uncovered by 17.3%.
+**What was claimed.** That readiness screening, by pushing withdrawals earlier,
+moves the remaining withdrawals into cheaper penalty tiers faster than it
+shrinks the harm, so that the cost left uncovered rises. It came with a
+recommended fix: raise the restudy tier from 5% to 10%.
 
-**What that means, and does not.** It does not mean late withdrawals are
-desirable. It means the penalty schedule escalates faster than the harm does,
-so the residual borne by remaining customers grows when screening works. The
-two instruments need to be designed against each other, not separately.
+**What is true.** With phase assigned by who actually signed rather than by
+tenure alone, pulling withdrawal timing forward by 40% cuts the cost shift by
+27.6%, cuts coverage by 14.0%, and cuts the cost left uncovered by 19.3%. The
+two instruments cooperate. The restudy tier as written already leaves an
+earlier withdrawal distribution no worse off than today's, so the recommended
+fix addressed a problem that does not exist.
 
-**The correction is small.** Raising the restudy-phase tier from 5% to 10%
-leaves an earlier withdrawal distribution no worse off than today's. At 30% the
-shift is fully covered. Reported as a bracket from a coarse sweep, since the
-dollars underneath are modeled.
+**Why it looked otherwise.** The conflict depended on a large share of
+withdrawals sitting in the 20% tier, so that moving them earlier cost a lot of
+penalty. Only about 8% of long-tenure withdrawers had signed, so most were
+never in that tier and moving them earlier costs little. The finding was an
+artifact of the same unchecked assumption that inflated F12.
 
-**Rests on.** The same simulation as F12, with the observed withdrawal-timing
-distribution scaled. The direction is a property of a schedule that escalates
-with phase and would survive any cost model; the magnitudes are not.
-
-**Reproduce.** `results/track10_penalty.json`, keys `timing_frontier`,
-`instrument_interaction` and `timing_neutral_early_tier`.
-
-**Falsified by.** A penalty schedule keyed to harm rather than phase, which
-would break the mechanism entirely. Also by evidence that readiness deposits do
-not in fact move withdrawal timing, in which case the interaction is moot.
+**Kept here, numbered, and not deleted,** because a retraction that disappears
+is indistinguishable from a finding that never existed. The instrument
+interaction is still computed and reported in `results/track10_penalty.json`
+under `instrument_interaction`, and a test fails if it ever reports conflict
+again without this section being revisited.
 
 ## F14. The harm the penalty prices does not escalate, but the penalty does
 
@@ -337,37 +342,38 @@ not in fact move withdrawal timing, in which case the interaction is moot.
 during cluster restudy, 10% during the facilities study, 20% for abandoning an
 executed agreement. Asking instead what each withdrawal actually costs the
 customers who stayed, as a share of its own assigned network upgrade cost,
-gives 9.7%, 9.6% and 9.8% for the same three phases. The harm escalates by
-1.03x across phases. The schedule escalates by 4.00x.
+gives 20.9%, 21.2% and 20.9% for the same three phases. The harm escalates by
+1.013x across phases; the schedule escalates fourfold. A flat rate near 21%
+would recover the shift in full, and is checked to: applied to every
+post-scoping withdrawal under the rule's materiality test, it recovers the
+shift to within half a percent.
 
-**Why the total still comes out close.** F12 finds 77.5% coverage because the
-top tier over-collects by roughly as much as the bottom tier under-collects.
-The schedule is approximately right in aggregate and wrong project by project,
-which is the failure mode that only shows up when the mix of projects changes.
-
-**Two routes, one number.** The harm-keyed rate near 10% is arrived at
-independently of the F13 result that raising the restudy tier from 5% to 10%
-makes an earlier withdrawal distribution no worse than today's. One comes from
-attributing damage, the other from solving for timing neutrality.
+**What survived a correction, and what did not.** An earlier version of this
+finding put the flat rate near 10%. The flatness was right. The level was not:
+harm rates had been averaged over every simulated draw, including the roughly
+two thirds in which a withdrawal shifted no cost and the rule would collect
+nothing. Restricted to the draws where the rule actually collects, which is
+what coverage is measured over, the rate is about 21%. The same correction
+removed a claimed agreement between this result and F13's, which turned out to
+be two errors landing on the same number.
 
 **Method and its caveat.** Each withdrawal's harm is its marginal contribution:
 what the remaining customers pay, against what they would have paid had that
 one project stayed. Marginal contributions do not sum to the total shift
-because withdrawals interact, and here they over-count it by 1.43x. Rates are
-divided by that factor so a flat schedule set at them would collect the shift
-exactly rather than over-recover. The un-normalized marginal rates are near 14%
-and are reported alongside.
+because withdrawals interact, over-counting it by 1.43x, so rates are divided
+by that factor.
 
 **Rests on.** The same simulation as F12 and the same modeled dollars. The
-flatness is the finding, not the level: a different cost model would move 10%
-but would not obviously produce escalation where there is none, since the
-assigned cost a penalty is charged on already scales with the project.
+flatness is the finding, and the most robust result in this track: it survives
+the phase correction, the materiality correction, and a 43% change in the cost
+level (see `results/anchor_sensitivity.json`). The level depends on the cost
+model and would move with real data.
 
 **Reproduce.** `results/track10_penalty.json`, key `harm_keyed_schedule`.
 
-**Falsified by.** Real assigned-cost data. Also by a mechanism that makes late
+**Falsified by.** Real assigned-cost data. A mechanism that makes late
 withdrawals genuinely more damaging than early ones in a way this model omits,
-such as construction commitments that cannot be unwound, which is exactly the
+such as construction commitments that cannot be unwound, which is the
 committed-upgrade case where coverage is worst.
 
 ## Cross-track thread
@@ -383,15 +389,12 @@ allocation rule matters far less than the population dynamics it is applied to,
 which is the same shape of conclusion as grid-lab's finding that locational
 facts dominate control sophistication.
 
-F12, F13 and F14 carry that thread into the policy. If exposure is a property of
-population dynamics rather than of allocation rules, then an instrument that
-prices withdrawal by the PHASE a project reached, rather than by the harm it
-caused, will be mis-calibrated whenever those dynamics shift. That is not a
-hypothetical: shifting them is precisely what the other half of the same reform
-is trying to do. The withdrawal penalty and the readiness requirements were
-designed as complements and behave as substitutes. F14 gives the reason in one
-line: the instrument escalates fourfold across phases while the harm it prices
-is flat to within 3%.
+F12 and F14 carry that thread into the policy. The harm a withdrawal causes is
+a property of the population it leaves behind, not of how far the withdrawing
+project got, so it is flat across phases while the penalty escalates fourfold.
+The penalty is under-sized rather than mis-shaped in any way that fights the
+rest of the reform: F13, which claimed it did, was an artifact and is
+retracted.
 
 F11 marks the boundary of the thread. Exposure is a property of how fast a
 queue empties and of who happens to share your upgrade, not of whose territory

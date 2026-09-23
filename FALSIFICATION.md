@@ -310,6 +310,75 @@ running the path the documentation tells other people to run.
 
 ---
 
+## The headline policy finding, rescoped, and one finding retracted
+
+This is the largest correction in the repository's history, and it came from
+checking a published figure against the real queue rather than from a planned
+attack.
+
+A news article cited Berkeley Lab's 2025 data: 41% of projects that signed
+interconnection agreements from 2000 to 2022 eventually withdrew. Asking the
+queue the related question exposed an assumption track 10 had made silently.
+The 20% penalty tier is for terminating an EXECUTED agreement, and track 10
+assigned that tier to every project withdrawing after the median agreement
+milestone, on tenure alone. In the regions that report agreement dates, only
+8.0% of those projects had actually signed.
+
+Correcting it moved three findings:
+
+| finding | before | after | status |
+|---|---|---|---|
+| F12, penalty coverage of the cost shift | 77.5% | 45.5% | rescoped |
+| F13, readiness screening and penalties conflict | conflict, fix at 10% | they cooperate | retracted |
+| F14, harm-keyed flat rate | near 10% | near 21% | rescoped; flatness survives |
+
+A second, independent error surfaced in the same pass. F14 averaged harm over
+every simulated draw, including the roughly two thirds in which a withdrawal
+shifted no cost and the rule's materiality test collects nothing. The flat
+rate it reported did not recover the shift when actually applied: it recovered
+45%. Restricted to the draws the rule collects on, the rate is about 21% and
+recovers the shift to within half a percent, a self-check the model now passes
+and did not before.
+
+The two errors had one especially misleading effect. The last version of this
+repository reported that two independent routes, attributing damage in F14 and
+solving for timing neutrality in F13, landed on the same 10% figure, and
+presented the agreement as corroboration. It was two errors agreeing. Both
+routes are now computed correctly and do not agree, because there is nothing
+for the second one to solve: the instruments were never in conflict.
+
+What survived is worth stating as clearly as what did not. The penalty is too
+small, not mis-shaped in a way that fights the reform. The harm it prices is
+flat across phases, which survived the phase correction, the materiality
+correction and a 43% change in the cost level. F13 stays in FINDINGS.md,
+numbered and marked retracted, because a retraction that disappears is
+indistinguishable from a finding that never existed.
+
+## A calibration anchor that the primary source contradicts
+
+Checking the calibration anchors against Berkeley Lab's technical brief, rather
+than the news summary they were first read from, found that the two disagree.
+Both give withdrawn PJM projects a mean of $599/kW. The brief gives a median of
+$244/kW; the news summary gives $156/kW. One lab, one dataset, two medians.
+
+The cost model is calibrated to a pooled target built from those figures, so
+the choice moves the target: $103.7/kW derived from the news figure and
+$145.2/kW under the technical brief. The same check found that the shipped
+target, $110/kW, had been eyeballed rather than derived, and sits about 6% above
+its own stated basis.
+
+`tools/anchor_sensitivity.py` refits the model to the primary source's target,
+tail and level both, and re-runs every headline. The refit moves the cost level
+by 43% and moves no headline beyond the bound recorded in
+`results/anchor_sensitivity.json`, and nothing changes direction or reading. The flatness of harm across phases, the finding most dependent on the
+cost model, does not move at all.
+
+The shipped calibration is kept, with the discrepancy recorded in `costgen.py`
+and `calibration.py`, because switching would churn every documented figure for
+changes of that size. The more useful result is the general one this confirms
+directly for the first time: QueueTax's conclusions are claims about ratios,
+and a 43% error in the cost level barely touches them.
+
 ## A limitation that was described wrongly
 
 For its whole history this repository said Berkeley Lab's project-level cost
