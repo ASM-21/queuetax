@@ -107,11 +107,21 @@ cluster that proceed to agreement execution. That is the mechanism track 10
 models, with the allocation basis the model already uses.
 
 **In the model.** Track 10 applies the 5%, 10% and 20% tiers to the withdrawing
-project's assigned network upgrade cost, with the phase set by queue tenure
-against observed milestones, and compares what is collected against the cost
-shift the proceeds are required to offset. Materiality is applied as stated:
-a penalty is collected only where that draw actually shifted cost onto the
-customers who stayed.
+project's assigned network upgrade cost and compares what is collected against
+the cost shift the proceeds are required to offset. Materiality is applied as
+stated: a penalty is collected only where that draw actually shifted cost onto
+the customers who stayed.
+
+**How phase is assigned, and how that went wrong once.** Queue tenure against
+observed milestones separates cluster restudy from the facilities study. It
+does not establish the top tier, which the rule reserves for terminating an
+EXECUTED agreement, because tenure past the agreement milestone is not
+evidence that a project signed. An earlier version of the model treated it as
+such and charged 20% to every late withdrawal. The model now charges 20% only
+to the share of late withdrawals that had actually signed, measured from the
+regions that report agreement dates at all, 8.0%, and the facilities-study
+tier to the rest. That correction halved the headline coverage figure and
+retracted a finding; FALSIFICATION.md has the record.
 
 **Simplifications.** The exemption is swept as a share of withdrawals rather
 than modeled, and is an upper bound: Order No. 2023-A declined to extend

@@ -112,7 +112,14 @@ class PenaltyConfig:
 
 
 def phase_of(tenure: np.ndarray, cfg: PenaltyConfig, agreement_day: float) -> np.ndarray:
-    """Map queue tenure onto the interconnection phase the project reached."""
+    """Map queue tenure onto the interconnection phase the project reached.
+
+    Tenure alone labels everything past the agreement milestone
+    `post_agreement`. That label is a CANDIDATE, not a finding: the rule's top
+    tier requires an executed agreement, and callers must reclassify all but
+    the measured signed share (PenaltyConfig.signed_share_long_tenure). Using
+    this function's output directly is the error that inflated F12.
+    """
     out = np.full(tenure.shape, "cluster_study", dtype=object)
     out = np.where(tenure > cfg.scope_day, "restudy", out)
     out = np.where(tenure > cfg.facilities_day, "facilities", out)
