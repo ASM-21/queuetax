@@ -46,29 +46,29 @@
     "cascade_follows_upgrade": 1.9159637375454384,
     "cascade_restudy": 1.1720149769010393,
     "stranded_share": 0.6526159197264492,
-    "penalty_coverage": 0.4537659876190086,
-    "harm_keyed_flat_rate": 0.21047662219409902,
-    "harm_escalation": 1.0023695319540784,
+    "penalty_coverage": 0.4676794645508363,
+    "harm_keyed_flat_rate": 0.21045665240097078,
+    "harm_escalation": 1.002315761360147,
     "share_pays_more_under_cluster": 0.17003662327270488
   },
   "headlines_primary_source": {
     "cascade_follows_upgrade": 1.9184578827483043,
     "cascade_restudy": 1.1628552800205127,
     "stranded_share": 0.6519704287245556,
-    "penalty_coverage": 0.4771179954393185,
-    "harm_keyed_flat_rate": 0.20062413707024424,
-    "harm_escalation": 1.0063022704073916,
+    "penalty_coverage": 0.4917310044955407,
+    "harm_keyed_flat_rate": 0.20070102551397173,
+    "harm_escalation": 1.0055291112538922,
     "share_pays_more_under_cluster": 0.17332964023020342
   },
   "relative_change": {
     "cascade_follows_upgrade": 0.001301770567986441,
     "cascade_restudy": -0.007815341152675345,
     "stranded_share": -0.0009890825252380584,
-    "penalty_coverage": 0.05146266678743828,
-    "harm_keyed_flat_rate": -0.04681035366848931,
-    "harm_escalation": 0.003923441732757478,
+    "penalty_coverage": 0.051427402243978584,
+    "harm_keyed_flat_rate": -0.046354566490073315,
+    "harm_escalation": 0.0032059257348050585,
     "share_pays_more_under_cluster": 0.019366515837104054
   },
-  "largest_absolute_change": 0.05146266678743828,
+  "largest_absolute_change": 0.051427402243978584,
   "any_direction_changed": false
 }

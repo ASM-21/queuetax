@@ -81,6 +81,7 @@ def build_claims() -> list[Claim]:
     by_exponent = {c["exponent"]: c for c in expo["columns"]}
     t10 = _load("track10_penalty")
     anchor = _load("anchor_sensitivity")
+    ext = _load("external_validation")
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -214,13 +215,31 @@ def build_claims() -> list[Claim]:
         Claim("t10_top_tier", r"20% tier for abandoning a signed agreement, ([\d.]+)%",
               lambda: t10["sensitivities"]["all_at_top_tier"]["coverage_ratio"] * 100,
               pct, 0.05),
-        Claim("t10_signed_share", r"only ([\d.]+)% of projects withdrawing after the median",
+        Claim("t10_signed_share", r"([\d.]+)% of projects withdrawing after the median",
               lambda: d("signed_share_measurement", "share", source=t10) * 100, pct, 0.05),
+        Claim("t10_raw_signed_share", r"measuring the signed share as ([\d.]+)%",
+              lambda: d("signed_share_measurement", "raw_share", source=t10) * 100, pct, 0.05),
+        Claim("t10_external_anchor", r"coverage could (?:be as high as|reach) ([\d.]+)%",
+              lambda: [r for r in t10["signed_share_sweep"] if "external" in r["label"]][0][
+                  "coverage_ratio"] * 100, pct, 0.05),
+        Claim("t10_destination_share", r"sent (?:only )?([\d.]+)% of its forfeited funds",
+              lambda: d("destination", "caiso_2025_share_to_upgrades", source=t10) * 100,
+              pct, 0.05),
+        Claim("t10_net_coverage", r"Routed that way, ([\d.]+)% of the shift",
+              lambda: d("destination", "net_coverage_at_caiso_2025", source=t10) * 100,
+              pct, 0.05),
+        Claim("t10_pjm_exempt_share", r"Decision Point III excuses ([\d.]+)% of withdrawals",
+              lambda: t10["sensitivities"]["exemption_rule_pjm"][
+                  "share_of_withdrawals_exempt_by_rule"] * 100, pct, 0.05),
+        Claim("t10_pjm_exempt_coverage", r"and takes coverage to ([\d.]+)%",
+              lambda: t10["sensitivities"]["exemption_rule_pjm"]["coverage_ratio"] * 100,
+              pct, 0.05),
+        Claim("t10_random_exempt", r"random quarter of withdrawals.{0,40}?([\d.]+)%",
+              lambda: t10["sensitivities"]["exempt_25pct"]["coverage_ratio"] * 100, pct, 0.05),
+        Claim("ext_spp_stranded", r"([\d.]+)% of (?:allocated cost|the cost allocated)",
+              lambda: ext["checks"]["stranded_share"]["published"] * 100, pct, 0.05),
         Claim("t10_old_assumption", r"which put coverage at ([\d.]+)%",
               lambda: t10["sensitivities"]["every_long_tenure_withdrawal_signed"]["coverage_ratio"]
-              * 100, pct, 0.05),
-        Claim("t10_upper_region", r"21\.0% in ERCOT, gives ([\d.]+)%",
-              lambda: t10["sensitivities"]["best_reporting_region_signed_share"]["coverage_ratio"]
               * 100, pct, 0.05),
         Claim("t10_exempt", r"drops coverage to ([\d.]+)%",
               lambda: t10["sensitivities"]["exempt_25pct"]["coverage_ratio"] * 100, pct, 0.05),
@@ -268,8 +287,10 @@ REQUIRED_CAVEATS = [
      "F14's attribution caveat must stay attached to the recommended rate"),
     ("Retracted: the reform's two instruments do not pull against each other",
      "F13's retraction must stay numbered and visible, not be quietly deleted"),
-    ("only 8.0% of projects withdrawing after the median agreement milestone had in fact signed",
-     "the measurement that rescoped F12 must stay stated where the headline is"),
+    ("This finding has been rescoped three times, and all three are on record",
+     "F12's revision history must stay attached to its headline"),
+    ("Collected is not delivered",
+     "coverage must never be quoted without the destination caveat"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study

@@ -54,13 +54,13 @@ projects is not risk pooling; it is exposure.
 
 **Reproduce.** `results/track2_cascade.json`, key `by_queue_depth`.
 
-**Corroborated independently.** Heidari (2026, arXiv:2609.10455) models the
-same cascade as network contagion on a stylized network and reports 1.0 to 1.5x
-amplification at average degree 3 to 10, against this repo's 1.36x to 2.23x for
-groups of two to nine. That paper's phase transition to 8.7x at degree 20 does
-not appear here, and its own caveat explains why: the instability is a boundary
-condition that disappears under pro-rata redistribution, which is the rule this
-repo uses. See [RELATED-WORK.md](RELATED-WORK.md).
+**Checked against a real cluster.** In SPP's DISIS-2024-001, 63.9% of the
+cost allocated after Phase 1 belonged to the projects that then withdrew,
+against 65.1% stranded here. One cluster, from an analyst's reading of SPP
+data, so a validation target rather than proof. An earlier version of this
+finding cited Heidari (2026) as independent corroboration of the multiplier;
+that paper measures amplification of withdrawals, not cost to survivors, and
+the comparison is withdrawn. See [RELATED-WORK.md](RELATED-WORK.md).
 
 **Falsified by.** A tariff that caps a survivor's exposure at its original
 share, which is exactly the `sunk_stays` treatment and sets the multiple to 1.0
@@ -263,52 +263,61 @@ measured rather than simulated. Also by a larger minimum group threshold: if the
 real component grows as small utilities are excluded, the effect is being
 suppressed by noise rather than manufactured by it.
 
-## F12. The Order 2023 withdrawal penalty covers under half the cost it exists to offset
+## F12. The Order 2023 withdrawal penalty covers about half the cost it exists to offset, and delivers less
 
 **Claim.** FERC requires withdrawal penalties to be spent inside the same
 cluster offsetting the network upgrade cost increases borne by the customers
 who stayed. Applying the rule's own tiers to a real queue population, collected
-penalties come to 45.5% of the cost shifted onto those customers.
+penalties come to 46.9% of the cost shifted onto those customers. The bounds:
+23.7% if every withdrawal paid the 5% restudy tier, 94.6% if every one paid 20%.
 
-**What sets the number is who actually signed.** The 20% tier is for
-terminating an executed agreement. Queue tenure past the agreement milestone is
-not evidence of one: in the regions that report agreement dates, only 8.0% of
-projects withdrawing after the median milestone had signed. The bounds are
-reported alongside: 23.7% if every withdrawal paid the 5% restudy tier, 94.6%
-if every one paid 20%, and 49.6% using the best-reporting region's signed
-share, 21.0% in ERCOT.
+**Collected is not delivered.** CAISO's 2025 distribution sent 23.4% of its
+forfeited funds to still-needed network upgrades and the rest to its
+transmission revenue requirement. Routed that way, 11.0% of the shift reaches
+the customers who carried it. Order No. 2023's waterfall points the money at
+the remaining customers; how much actually arrives is a matter of provider
+practice, and both figures are reported.
 
-**Rescoped.** An earlier version of this finding reported 76.8% coverage, and
-attributed it to the top tier, because it assumed every project withdrawing
-after the agreement milestone had signed. That assumption was never checked
-until the real queue was asked, and it was wrong by an order of magnitude. See
-[FALSIFICATION.md](FALSIFICATION.md).
+**What sets the collected figure is who actually signed.** The 20% tier is for
+terminating an executed agreement, and tenure past the agreement milestone is
+not evidence of one. Correcting for how often each region records the
+agreements it had, and using only the regions that record at least half of
+them, 12.1% of projects withdrawing after the median milestone had signed.
+
+**This finding has been rescoped three times, and all three are on record.**
+It first reported 77.5%, assuming every late withdrawer had signed. It then
+reported 45.5%, measuring the signed share as 8.0% by counting missing dates in
+poorly recorded regions as unsigned projects. It now reports 46.9% at the
+corrected 12.1%, and brackets what remains uncertain: this data release records
+far fewer agreement-signers withdrawing than Berkeley Lab's 2026 edition does,
+and if withdrawn signers lose their agreement dates more often than others,
+coverage could reach 63.7%. No reading the data supports reaches full recovery.
+See [FALSIFICATION.md](FALSIFICATION.md).
 
 **Two provisions bound it further.** Where an upgrade is already committed and
-cannot be re-scoped, the shift is five times larger and coverage falls to 9.6%.
-The penalty exemption would also bite if it were broad: exempting a quarter of
-withdrawals takes coverage to 33.8%. It is not broad. Order No. 2023-A declined
-to allow penalty-free withdrawal for customers receiving network upgrade cost
-estimates above a threshold and declined to include network upgrade costs in
-the exemption calculation, and MISO struck its own equivalent provision. Read
-the exemption row as an upper bound on a provision the Commission has
-narrowed.
+cannot be re-scoped, the shift is five times larger and coverage falls to 9.9%.
+The cost-increase exemptions, applied as the actual rules, matter little: PJM's
+penalty-free exit at Decision Point III excuses 6.4% of withdrawals and takes
+coverage to 45.0%, and Order 2023's own thresholds excuse fewer. Modeling the
+exemption as a random quarter of withdrawals instead, as an earlier version
+did, drops coverage to 34.9% and overstates its reach roughly fourfold.
 
-**Rests on.** The rule as written, mapped construct by construct in
-[POLICY.md](POLICY.md), including the materiality test, applied as stated: a
-penalty is collected only where that draw actually shifted cost. The signed
-share is a lower bound, since some signed projects in reporting regions will
-still lack a date. The deposit floor and the Order 2023-A cap on penalty size
-are not modeled and would push the answer in opposite directions.
+**Checked against outcomes.** PJM's Transition Cycle 1 reported underfunded
+network upgrades exceeding every forfeited readiness deposit, consistent with
+coverage below full recovery. That is a direction check, not a level check: no
+provider publishes enough to compute coverage directly.
 
-**Reproduce.** `python -m queuetax.run_all --tracks 10` then
-`results/track10_penalty.json`, keys `headline`, `signed_share_measurement`
-and `sensitivities`.
+**Rests on.** The rule as written, mapped in [POLICY.md](POLICY.md), with
+materiality applied as stated. The deposit floor and the Order 2023-A cap on
+penalty size are not modeled.
 
-**Falsified by.** Real assigned-cost data, which would replace the modeled
-denominator. A materially higher true signed share among long-tenure
-withdrawals, which would move coverage toward the 76.8% bound. Evidence on how
-often providers actually assess penalties, which the model assumes is always.
+**Reproduce.** `python -m queuetax.run_all --tracks 10`; `results/track10_penalty.json`
+keys `headline`, `signed_share_measurement`, `signed_share_sweep`,
+`destination` and `sensitivities`.
+
+**Falsified by.** Berkeley Lab's 2026 edition, which records agreement dates for
+over 90% of MISO, SPP and ERCOT requests and would pin the signed share down.
+Real assigned-cost data. Evidence on how often penalties are actually assessed.
 
 ## F13. Retracted: the reform's two instruments do not pull against each other
 
@@ -319,8 +328,10 @@ recommended fix: raise the restudy tier from 5% to 10%.
 
 **What is true.** With phase assigned by who actually signed rather than by
 tenure alone, pulling withdrawal timing forward by 40% cuts the cost shift by
-27.6%, cuts coverage by 14.0%, and cuts the cost left uncovered by 19.3%. The
-two instruments cooperate. The restudy tier as written already leaves an
+27.6% and cuts the cost left uncovered by 18.6%. The two instruments
+cooperate, and they do at every signed share the data can support, up to the
+63.7% external-anchor bound; they conflict only if essentially every late
+withdrawer had signed. The restudy tier as written already leaves an
 earlier withdrawal distribution no worse off than today's, so the recommended
 fix addressed a problem that does not exist.
 

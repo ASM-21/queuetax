@@ -19,25 +19,31 @@ withdrawal timing across seven ISO/RTOs. QueueTax simulates the cascade
 directly on the real queue population with an engineering cost model and the
 tariff's own treatments.
 
-**Where the two agree.** Heidari reports net cascade amplification of 1.0 to
-1.5x at low-to-moderate connectivity, average network degree of 3 to 10.
-QueueTax reports 1.36x for study groups of two and 2.23x for groups of five to
-nine, under the committed-upgrade treatment. Two methods with almost nothing in
-common landing in the same range is worth more than either result alone.
+**What the two measure, which is not the same thing.** Heidari reports cascade
+amplification of 1.0 to 1.5x at average network degree 3 to 10, rising past
+8.7x at degree 20. That is amplification of WITHDRAWALS: how many further exits
+one exit sets off. QueueTax's 1.91x is a COST multiplier on the projects that
+stay. An earlier version of this document set the two ranges side by side and
+called it independent corroboration. It was not; the units differ, and the
+comparison has been withdrawn. What does carry over is qualitative: Heidari's
+instability disappears under pro-rata redistribution, and QueueTax's headline
+rule is pro rata, so the absence of any instability here is what that paper
+predicts rather than a disagreement with it.
 
-**Where they diverge, and why that is reassuring.** Heidari finds a
-phase-transition-like shift to systemic instability at degree 20, exceeding
-8.7x amplification. QueueTax finds 3.02x in groups of twenty or more, with no
-instability anywhere. The explanation is in Heidari's own caveat: the phase
-transition is a boundary condition of the stylized network that disappears
-under pro-rata redistribution. QueueTax's headline rule IS pro-rata. The two
-results are not in conflict; the second is what the first predicts for the
-allocation rule the second uses.
+**The corroboration that does exist comes from an actual cluster.** In SPP's
+DISIS-2024-001, about $19.3B of the $30.2B allocated after Phase 1 sat with the
+122 projects that then withdrew: 63.9%, against the 65.1% of scoped cost
+QueueTax finds stranded under a sunk-cost rule. That is one cluster, reported
+by an analyst reading SPP's queue data rather than by SPP, so it is a
+validation target rather than a proof. It is also the first real outcome in
+this repository's history to land on a modeled number.
 
 **Where Heidari is right and this repo was wrong.** The paper's empirical
 contribution is that withdrawals are temporally clustered, with dispersion
-indices of 5.0 to 102.4, and concentrated within technology categories in every
-region tested. QueueTax drew withdrawals independently. That was not a
+indices of 5.0 to 102.4 across seven ISOs, and that co-withdrawal within
+cohorts is significant in four of seven regions. The clustering reproduces on
+this repository's own data: monthly dispersion indices from 2.7 in ERCOT to 75.9
+in PJM, against 2.3 to 12.1 from the model's independent-timing process. QueueTax drew withdrawals independently. That was not a
 considered choice, it was an unexamined default, and it is contradicted by
 evidence on the same dataset.
 
@@ -52,8 +58,8 @@ parameter rather than a silent one.
 
 ## On cost as a cause of withdrawal
 
-**"An Empirical Analysis of the Interconnection Queue," NBER Working Paper
-31946 (2023), Johnston and coauthors.**
+**Sarah Johnston, Yifei Liu and Chenyu Yang, "An Empirical Analysis of the
+Interconnection Queue," NBER Working Paper 31946 (2023; revised 2026).**
 
 This paper does what track 5 could not. Using project-level data, it finds that
 high interconnection costs are a key factor in a generator's decision to
@@ -106,6 +112,27 @@ it is somebody's tariff.
 
 ---
 
+## Outcomes since Order No. 2023
+
+The most useful sources turned out not to be papers but the first post-reform
+cluster outcomes. Each is recorded, with its URL and whether it is primary, in
+`data/external/evidence.csv`:
+
+- **SPP DISIS-2024-001**, where 122 projects withdrew after Phase 1 holding
+  about $19.3B of the $30.2B allocated, which validates the stranded share
+- **PJM Transition Cycle 1**, where FERC's order in EL26-39 records
+  post-decision network upgrade increases of 58% and 75%, and PJM reported
+  underfunded upgrades exceeding every forfeited readiness deposit
+- **CAISO's 2024 and 2025 distributions of forfeited funds**, which show where
+  penalty money actually goes, and are the only primary penalty-flow data found
+- **Berkeley Lab, Queued Up: 2026 Edition**, whose 41% post-agreement withdrawal
+  figure, by capacity, exposed an under-recording problem in the earlier data
+  release this repository uses
+
+Several are analysts' readings of ISO data rather than ISO documents, and are
+labelled secondary. They are validation targets, not established facts, until
+checked against the primary filings.
+
 ## What this repository adds
 
 | finding | status |
@@ -115,7 +142,7 @@ it is somebody's tariff.
 | Cluster versus serial redistribution (F3) | **new**, as far as this search found: a within-project paired comparison on real cluster membership |
 | Technology-neutral rules landing unevenly (F5) | **new**, and it comes from real siting rather than a modeled technology term |
 | Cost causes withdrawal | **superseded** by NBER 31946, which measures it; track 5 reports an inversion instead and says so |
-| Penalty coverage of the cost shift (F12) | **new**, as far as this search found. The tiers are a number FERC chose; the harm is a number a model can compute, and nobody appears to have put them side by side |
+| Penalty coverage of the cost shift (F12) | **new**, as far as these searches found, and now bracketed rather than pointed: 46.9% collected at the measured signed share, up to 63.7%, and far less delivered where funds follow CAISO's 2025 practice |
 | Harm flat across phases while the penalty escalates (F14) | **new**, and the most robust result in track 10 |
 | The reform's two instruments conflicting (F13) | **retracted**; an artifact of an unchecked phase assumption, recorded in FALSIFICATION.md |
 | Utility-level exposure as mostly slicing noise (F11) | **new**, and negative |

@@ -81,43 +81,144 @@ def request_to_operation(df: pd.DataFrame, min_year: int | None = None) -> dict:
     }
 
 
+
+#: A region's agreement dates are treated as informative only above this
+#: recording rate. Below it, a missing date says more about the data than
+#: about whether a project signed.
+MIN_AGREEMENT_DATE_COVERAGE = 0.50
+
+
+def agreement_date_coverage(df: pd.DataFrame) -> dict:
+    """How often a signed agreement is actually recorded, by region.
+
+    Every operational project signed an interconnection agreement, so the share
+    of operational projects carrying an agreement date measures the recording
+    rate directly. An earlier version of this repository treated any region
+    that reported some agreement dates as informative, which let regions
+    recording 35% (West) and 3.5% (Southeast) of agreements count their missing
+    dates as unsigned projects.
+    """
+    op = df[df["outcome"] == "completed"]
+    return {
+        str(r): float(g["ia_date"].notna().mean())
+        for r, g in op.groupby("region")
+    }
+
+
+def post_agreement_withdrawal_share(df: pd.DataFrame) -> dict:
+    """Share of agreement-signers that later withdrew, cohorts 2000-2022."""
+    signed = df[df["ia_date"].notna() & df["ia_date"].dt.year.between(2000, 2022)]
+    wd = signed["outcome"] == "withdrawn"
+    return {
+        "n": int(len(signed)),
+        "by_count": float(wd.mean()) if len(signed) else float("nan"),
+        "by_capacity": float(signed.loc[wd, "mw"].sum() / signed["mw"].sum())
+        if len(signed) else float("nan"),
+    }
+
+
 def signed_share_after_agreement_milestone(
     df: pd.DataFrame, agreement_day: float | None = None
 ) -> dict:
     """Of projects that withdrew after the agreement milestone, how many had signed?
 
-    Queue tenure past the median request-to-agreement time is not evidence that
-    a project signed an interconnection agreement: many projects linger without
-    one. Track 10 originally treated every such withdrawal as a post-agreement
-    termination owing the top penalty tier. This measures how often that was
-    true, using only regions that report agreement dates at all, so that a
-    missing date means an unsigned project rather than an unreported one.
+    Tenure past the median request-to-agreement time is not evidence of a
+    signed agreement, and the top penalty tier requires one. This estimate has
+    been revised twice, and all three versions are returned so the revision is
+    visible:
 
-    The result is a lower bound, since some signed projects in reporting regions
-    will still lack a date. The best-reporting region is returned alongside as a
-    plausible upper value.
+        raw        missing dates counted as unsigned, across every region that
+                   records any dates. Biased low: it included regions that
+                   record a third or less of the agreements they had.
+        share      coverage-corrected. Restricted to regions recording at least
+                   half of signed agreements, with each region's observed share
+                   divided by its recording rate. The default.
+        implied    an external-anchor upper estimate. This release shows far
+                   fewer agreement-signers withdrawing than Berkeley Lab's 2026
+                   edition does (41% of capacity). If that gap is withdrawn
+                   signers losing their agreement dates more often than other
+                   signers, the relative recording rate follows from the two
+                   figures, and so does a correction. Assumption-laden: the
+                   2026 figure also includes a 2025 withdrawal wave this
+                   release does not, so this is a bound, not an estimate.
     """
     if agreement_day is None:
         agreement_day = request_to_agreement(df)["median_days"]
-    reporting = sorted(df.loc[df["ia_date"].notna(), "region"].unique())
-    w = df[
+    coverage = agreement_date_coverage(df)
+    late = df[
         (df["outcome"] == "withdrawn")
         & df["tenure_observed"]
-        & df["region"].isin(reporting)
         & (df["tenure_days"] > agreement_day)
     ]
-    by_region = w.groupby("region")["ia_date"].apply(lambda s: float(s.notna().mean()))
-    counts = w["region"].value_counts()
-    well_reported = by_region[counts.reindex(by_region.index).fillna(0) >= 50]
+    reporting = sorted(r for r, c in coverage.items() if c > 0)
+    raw_pool = late[late["region"].isin(reporting)]
+
+    by_region = {}
+    weighted, weights = 0.0, 0
+    for region, g in late.groupby("region"):
+        c = coverage.get(str(region), 0.0)
+        observed = float(g["ia_date"].notna().mean())
+        corrected = min(observed / c, 1.0) if c > 0 else float("nan")
+        informative = c >= MIN_AGREEMENT_DATE_COVERAGE
+        by_region[str(region)] = {
+            "n": int(len(g)), "observed": observed, "coverage": c,
+            "corrected": corrected, "informative": bool(informative),
+        }
+        if informative:
+            weighted += corrected * len(g)
+            weights += len(g)
+    share = weighted / weights if weights else float("nan")
+
+    informative = {r: v for r, v in by_region.items() if v["informative"]}
+    upper_region = max(informative, key=lambda r: informative[r]["corrected"]) if informative else None
+
+    from . import evidence
+
+    # Berkeley Lab, Queued Up 2026 Edition: 41% of CAPACITY that signed
+    # agreements 2000-2022 had withdrawn by the end of 2025. Read from the
+    # evidence ledger so the figure has one definition.
+    anchor = post_agreement_withdrawal_share(df)
+    obs = anchor["by_capacity"]
+    lbnl = evidence.value("lbnl_2026_post_ia_withdrawn_capacity")
+    relative_recording = (obs / (1 - obs)) / (lbnl / (1 - lbnl))
+    implied = min(share / relative_recording, 1.0)
+
     return {
-        "share": float(w["ia_date"].notna().mean()) if len(w) else float("nan"),
-        "n": int(len(w)),
+        "share": float(share),
+        "raw_share": float(raw_pool["ia_date"].notna().mean()) if len(raw_pool) else float("nan"),
+        "implied_share": float(implied),
+        "n": int(weights),
         "agreement_day": float(agreement_day),
-        "reporting_regions": reporting,
-        "by_region": {str(k): float(v) for k, v in by_region.items()},
-        "upper_share": float(well_reported.max()) if len(well_reported) else float("nan"),
-        "upper_region": str(well_reported.idxmax()) if len(well_reported) else None,
+        "informative_regions": sorted(informative),
+        "coverage": coverage,
+        "by_region": by_region,
+        "upper_share": float(informative[upper_region]["corrected"]) if upper_region else float("nan"),
+        "upper_region": upper_region,
+        "external_anchor": {
+            "this_release_post_agreement_withdrawal_by_capacity": obs,
+            "lbnl_2026_post_agreement_withdrawal_by_capacity": lbnl,
+            "implied_relative_recording_rate_for_withdrawn_signers": float(relative_recording),
+        },
     }
+
+
+def agreement_timing_by_cohort(df: pd.DataFrame) -> list[dict]:
+    """Request-to-agreement medians by request cohort.
+
+    The pooled 792-day median is dominated by older cohorts. Berkeley Lab
+    reports the median exceeded three years in 2025. The latest cohort here is
+    right-censored: its projects that already have agreements are the fast
+    ones, so its median understates.
+    """
+    ia = df[df["ia_date"].notna()].copy()
+    ia["days"] = (ia["ia_date"] - ia["q_date"]).dt.days
+    ia = ia[ia["days"].between(*PLAUSIBLE_DAYS)]
+    rows = []
+    for lo, hi in ((2000, 2009), (2010, 2014), (2015, 2017), (2018, 2020), (2021, 2024)):
+        s = ia[ia["q_year"].between(lo, hi)]["days"]
+        rows.append({"cohort": f"{lo}-{hi}", "median_days": float(s.median()),
+                     "n": int(len(s)), "right_censored": hi >= 2021})
+    return rows
 
 
 def summary(df: pd.DataFrame, evaluation_from: int = 2015) -> dict:

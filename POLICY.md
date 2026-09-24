@@ -123,9 +123,28 @@ regions that report agreement dates at all, 8.0%, and the facilities-study
 tier to the rest. That correction halved the headline coverage figure and
 retracted a finding; FALSIFICATION.md has the record.
 
-**Simplifications.** The exemption is swept as a share of withdrawals rather
-than modeled, and is an upper bound: Order No. 2023-A declined to extend
-penalty-free withdrawal to large network upgrade cost estimates. Order No.
+**The exemption, as rules.** Order No. 2023 excuses a withdrawal following a
+cost increase of 25% or more after a cluster study or restudy, or 100% or more
+after a facilities study, and Order No. 2023-A declined to count network
+system upgrade costs toward that calculation. Because network upgrades are the
+only cost that moves in this model, the rule as clarified never triggers here,
+and the default applies no exemption. Two rule-based variants are reported: the
+Order 2023 thresholds applied to network upgrade increases, an upper bound on
+the rule's reach, and PJM's live penalty-free exit at Decision Point III, which
+requires network upgrade costs to rise at least 35% and by more than $25,000
+per MW. Each is evaluated at the moment a project leaves, against the members
+still in the study then, so a project excused because others left first is
+excused for the reason the rule intends.
+
+**Where the money goes.** The rule routes penalty funds first to the remaining
+customers' studies and restudies, then to shared network upgrades, and refunds
+any remainder. Provider practice can differ from that ordering: CAISO's 2025
+distribution sent 23.4% of forfeited funds to still-needed network upgrades and
+the rest to its transmission revenue requirement. Track 10 reports coverage both
+as collected and as delivered under that observed split.
+
+**Simplifications.** The random-share exemption sweep from earlier versions is
+kept only to show how much it overstated the rule's reach. Order No.
 2023-A also clarified that penalties used to offset financial security payments
 do not reduce the total network upgrade cost a provider places in rate base,
 which the model does not represent. The cluster-study tier is set on study costs, which the

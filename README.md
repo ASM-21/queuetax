@@ -26,28 +26,43 @@ when it is re-scoped to whoever is left, and 65.1% of the scoped cost is
 stranded if nobody downstream is billed at all. In study groups of two the
 multiple is 1.36x; it reaches 3.02x in groups of twenty or more.
 
-**The penalty covers less than half of that shift.** Collected penalties come
-to 45.5% of the cost shifted onto the customers who stayed. Every bound around
-that figure is reported: had every withdrawal paid the 5% restudy tier, 23.7%;
-had every one paid the 20% tier for abandoning a signed agreement, 94.6%.
+**The penalty covers about half of that shift, and less reaches the people
+who bore it.** Collected penalties come to 46.9% of the cost shifted onto the
+customers who stayed. Every bound around that figure is reported: had every
+withdrawal paid the 5% restudy tier, 23.7%; had every one paid the 20% tier for
+abandoning a signed agreement, 94.6%.
 
-**What decides where it lands is who actually signed.** The rule charges 20%
-only for terminating an executed agreement, and queue tenure is not evidence
-of one. In the regions that report agreement dates, only 8.0% of projects
-withdrawing after the median agreement milestone had in fact signed. An
-earlier version of this repository assumed all of them had, which put coverage
-at 76.8% and drove two findings that did not survive the correction; both are
-recorded in [FALSIFICATION.md](FALSIFICATION.md). Using the best-reporting
-region's signed share instead, 21.0% in ERCOT, gives 49.6%.
+Collected is not delivered. Order No. 2023 routes penalty funds to the
+remaining customers' studies and shared upgrades, but CAISO's 2025 distribution
+sent only 23.4% of its forfeited funds to still-needed network upgrades and the
+rest to its transmission revenue requirement. Routed that way, 11.0% of the
+shift reaches the customers who carried it. Which of the two numbers matters
+depends on the provider, and this repository now reports both.
+
+**What sets the collected figure is who actually signed.** The rule charges 20%
+only for terminating an executed agreement, and queue tenure is not evidence of
+one. In the three regions that record at least half of signed agreements,
+correcting for how often an agreement goes unrecorded, 12.1% of projects
+withdrawing after the median agreement milestone had in fact signed. That
+estimate has been revised twice, and all three versions are published: an
+earlier version assumed every late withdrawer had signed, which put coverage at
+76.8% and drove a finding that did not survive; a second counted missing dates
+in poorly recorded regions as unsigned projects, which put it at 8.0%. The
+remaining uncertainty is real. This data release shows far fewer
+agreement-signers withdrawing than Berkeley Lab's 2026 edition does, and if
+that gap is withdrawn signers losing their agreement dates, coverage could be as
+high as 63.7%. It cannot reach full recovery under any reading the data
+supports.
 
 **Two provisions bound it further.** If an upgrade is already under
 construction and cannot be re-scoped, the shift is five times larger and
-coverage falls to 9.6%. The penalty exemption would also bite, if it were
-broad: exempting a quarter of withdrawals drops coverage to 33.8%. It is not
-broad. FERC declined on rehearing to extend penalty-free withdrawal to
-customers facing large network upgrade cost estimates, and MISO struck its own
-version of that escape hatch, so treat the exemption figure as a bound rather
-than an expectation.
+coverage falls to 9.9%. The penalty exemption for customers whose own costs
+spiked matters much less than it looks: applied as the actual rules rather than
+as an assumed share, PJM's penalty-free exit at Decision Point III excuses
+6.4% of withdrawals and takes coverage to 45.0%, and Order 2023's own thresholds
+excuse fewer. An earlier version of this repository modeled the exemption as a
+random quarter of withdrawals, which drops coverage to 34.9% and overstated the
+exemption's reach roughly fourfold.
 
 **The harm does not escalate, and the schedule does.** Ask what each
 withdrawal actually costs the customers who stayed, as a share of its own
@@ -61,13 +76,25 @@ sit below that everywhere except at the top.
 readiness requirements, whose purpose is to push non-viable projects out
 earlier. Pulling withdrawal timing forward by 40% cuts the cost shift by 27.6%,
 and although it moves some withdrawals into cheaper tiers, the cost left
-uncovered still falls by 19.3%. Screening out bad projects earlier reduces the
-harm and the part of it nobody pays for.
+uncovered still falls by 18.6%. That holds at every signed share the data can
+support; the two instruments only conflict if essentially every late
+withdrawer had signed, which the data rules out.
 
-So: the penalty is the right shape in intent and too small in level. It
-recovers under half the harm it exists to offset, and the schedule that would
-recover all of it is flat, not escalating, at roughly four times the rate the
-rule charges for a withdrawal during restudy.
+So: the penalty recovers about half the harm it exists to offset, often less
+of it reaches the customers who bore it, and the schedule that would recover all
+of it is flat rather than escalating, at roughly four times the rate the rule
+charges for a withdrawal during restudy.
+
+**Checked against what actually happened.** Three published 2024-2026 outcomes
+land on the model: SPP's DISIS-2024-001, where 63.9% of allocated cost belonged
+to the projects that withdrew against 65.1% stranded here; PJM's Transition
+Cycle 1, whose reported post-decision cost increases of 1.58x and 1.75x fall
+inside the model's band; and the same cycle's underfunded upgrades, which
+exceeded every forfeited deposit. Three checks fail and are reported as
+failures, in `results/external_validation.json`: withdrawal timing is more
+bursty than the model allows, current agreement timelines are later than the
+pooled median it uses, and this data release under-records withdrawals by
+agreement-signers.
 
 ## Building on this
 
@@ -279,7 +306,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 193 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 207 tests cover the rest.
+- **It is checked against what actually happened, and the failures are
+  published.** `results/external_validation.json` scores the mechanisms against
+  2024-2026 cluster outcomes: three pass and three fail, and the failures bound
+  what the model can claim. Every outside figure comes from one sourced ledger,
+  `data/external/evidence.csv`, with its URL, date, and whether the source is
+  primary or an analyst's reading of primary data.
 - **It is positioned against the literature, after the fact.**
   [RELATED-WORK.md](RELATED-WORK.md) says which findings are new, which
   corroborate someone else by a different method, and which are superseded by
@@ -325,7 +358,7 @@ tools/               fetch_data.py, fetch_cost_data.py, fit_observed_costs.py,
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               193 tests
+tests/               207 tests
 ```
 
 ## Reproduce

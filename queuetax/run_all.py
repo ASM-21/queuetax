@@ -233,6 +233,23 @@ def main(argv: list[str] | None = None) -> None:
             f"{payload['headline']['coverage_ratio']:.0%} of the cost shift"
         )
 
+    # Mechanism checks against published 2024-2026 outcomes. Reads the results
+    # tracks 2 and 10 just wrote, so it runs whenever either was regenerated.
+    if {"2", "10"} & want and (RESULTS / "track2_cascade.json").exists() \
+            and (RESULTS / "track10_penalty.json").exists():
+        from .shared import external_validation
+
+        payload = external_validation.scorecard(
+            df,
+            json.loads((RESULTS / "track2_cascade.json").read_text()),
+            json.loads((RESULTS / "track10_penalty.json").read_text()),
+        )
+        _write("external_validation.json", payload)
+        print(
+            f"external validation: {payload['n_pass']} pass, {payload['n_fail']} fail "
+            f"of {payload['n_checks']} mechanism checks"
+        )
+
     if "8" in want:
         t0 = time.time()
         payload = t8.run(df, params=params, n_draws=30 if args.quick else 60)

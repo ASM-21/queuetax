@@ -310,6 +310,54 @@ running the path the documentation tells other people to run.
 
 ---
 
+## What outside evidence changed, September 2026
+
+A research pass looked for real 2024-2026 outcomes that could confirm or break
+the findings. It changed four things and confirmed three.
+
+**The signed share was revised a second time.** The last correction measured it
+as 8.0% by counting a missing agreement date as an unsigned project in every
+region that records any dates. But West records about a third of the agreements
+its operational projects signed, and Southeast under 4%, so their missing
+dates meant nothing. Measuring each region's recording rate on operational
+projects, which all signed, and keeping only regions that record at least half,
+the share is 12.1% and coverage 46.9%. A larger uncertainty remains: this data
+release shows 12.0% of agreement-signers' capacity withdrawing where Berkeley
+Lab's 2026 edition shows 41%. If that gap is withdrawn signers losing their
+dates, the implied share is 61.1% and coverage 63.7%. Track 10 now reports the
+whole range, and the F13 retraction holds across all of it.
+
+**The exemption had been overstated roughly fourfold.** It was modeled as a
+random share of withdrawals. Modeled as the actual rules, in which a project is
+excused only if its own cost rose past a threshold before it left, PJM's
+Decision Point III rule excuses 6.4% of withdrawals and Order 2023's thresholds
+excuse 2.6%, moving coverage by under two points.
+
+**"Coverage" was ambiguous by a factor of four.** It measured penalties
+collected. CAISO's 2025 distribution sent 23.4% of forfeited funds to
+still-needed upgrades and the rest to its transmission revenue requirement;
+routed that way, 11.0% of the shift reaches the customers who bore it. Both are
+now reported, and a required caveat stops either being quoted alone.
+
+**A corroboration claim was withdrawn.** RELATED-WORK.md and F1 had presented
+Heidari's (2026) cascade amplification as independent support for the cost
+multiplier here. The two measure different things, withdrawals set off against
+cost borne by survivors, so the comparison proved nothing.
+
+**What the outside evidence confirmed.** SPP's DISIS-2024-001 stranded 63.9% of
+allocated cost with the projects that withdrew, against 65.1% here. PJM's
+Transition Cycle 1 reported post-decision cost increases of 1.58x and 1.75x,
+inside the model's 1.17x to 1.91x band. The same cycle's underfunded upgrades
+exceeded every forfeited deposit, consistent with coverage below full recovery.
+
+**What it failed.** Three mechanism checks fail and are published as failures in
+`results/external_validation.json`: real withdrawals are far burstier than the
+model's independent timing (monthly dispersion 75.9 in PJM against 12.1), the
+pooled agreement milestone understates current timelines, and this data release
+under-records withdrawals by agreement-signers. None of the three moves a
+headline by more than the ranges already reported; all three bound what the
+model can claim.
+
 ## The headline policy finding, rescoped, and one finding retracted
 
 This is the largest correction in the repository's history, and it came from

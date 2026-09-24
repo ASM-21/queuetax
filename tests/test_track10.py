@@ -138,17 +138,19 @@ def test_policy_document_maps_every_modeled_provision():
     assert "not represented at all" in text.lower()
 
 
-def test_the_exemption_is_labelled_an_upper_bound(results):
-    """FERC narrowed the exemption on rehearing and MISO struck its version, so
-    the sweep must not be presented as an expected case."""
+def test_the_exemption_is_framed_by_the_actual_rules(results):
+    """The exemption was once presented as a live threat, then as an upper
+    bound; it is now modeled as the actual rules, which excuse few withdrawals.
+    The docs must say that, and must keep the record of FERC narrowing it."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
     findings = " ".join((root / "FINDINGS.md").read_text().split())
-    assert "upper bound on a provision the Commission has narrowed" in findings
+    assert "overstates its reach" in findings
     policy = " ".join((root / "POLICY.md").read_text().split())
-    assert "declined to extend" in policy or "declined to allow" in policy
-    assert "exempt_25pct" in results["track10_penalty"]["sensitivities"]
+    assert "declined to count network system upgrade costs" in policy
+    sens = results["track10_penalty"]["sensitivities"]
+    assert "exempt_25pct" in sens and "exemption_rule_pjm" in sens
 
 def test_policy_records_a_real_instance_of_the_modeled_mechanism():
     """MISO reallocates withheld withdrawal payments pro rata per MW to the

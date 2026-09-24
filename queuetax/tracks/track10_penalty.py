@@ -92,6 +92,15 @@ class PenaltyConfig:
     #: only 9.3% of projects withdrawing after that milestone had signed one.
     #: Unsigned long-tenure withdrawals are charged the facilities-study tier.
     signed_share_long_tenure: float | None = None
+    #: Cost-increase exemption, applied as a rule rather than a random share.
+    #: None: no exemption triggers, which is the rule as clarified, since Order
+    #: No. 2023-A declined to count network upgrade costs toward the exemption
+    #: and this model's only moving cost is network upgrades.
+    #: "order2023_on_network": the 25% (restudy) and 100% (facilities)
+    #: thresholds applied to network upgrade increases; an upper bound.
+    #: "pjm": PJM's penalty-free exit at Decision Point III, a live rule keyed
+    #: on network upgrades: at least 35% AND more than $25,000/MW.
+    exemption_rule: str | None = None
     #: Multiplier on observed withdrawal tenures. Order 2023's readiness
     #: requirements are meant to push non-viable projects out earlier, so this
     #: is the lever the reform's other half pulls on.
@@ -132,6 +141,45 @@ def penalty_rate(phase: np.ndarray, tiers: dict | None = None) -> np.ndarray:
     for name, value in (tiers or PENALTY_TIERS).items():
         rate = np.where(phase == name, value, rate)
     return rate
+
+
+def _exempt_by_rule(mw, in_scope, withdrew, tenure, free, cost_of, initial,
+                    phases, post_scope, cfg) -> np.ndarray:
+    """Which leaving projects are excused because their own cost rose first.
+
+    A project's cost rises when projects ahead of it leave and the upgrade is
+    restudied. So the cascade can erode its own penalty base: the more others
+    leave, the more of the later leavers are excused. Measured here at the
+    moment each project leaves, against the members still in the study then.
+    """
+    from ..shared import evidence
+
+    n, k = initial.shape
+    exempt = np.zeros((n, k), dtype=bool)
+    for j in range(k):
+        leaving = post_scope[:, j]
+        if not leaving.any():
+            continue
+        present = in_scope & (~withdrew | (tenure >= tenure[:, [j]]))
+        need = np.clip((mw[None, :] * present).sum(axis=1) - free, 0.0, None)
+        at_exit = cost_of(need) * t2._shares(mw, present, free, cfg.rule)[:, j]
+        base = initial[:, j]
+        rise = np.divide(at_exit - base, base, out=np.zeros_like(base), where=base > 0)
+        if cfg.exemption_rule == "order2023_on_network":
+            thr = np.where(phases[:, j] == "restudy",
+                           evidence.value("order2023_exempt_cluster_restudy"),
+                           np.where(phases[:, j] == "facilities",
+                                    evidence.value("order2023_exempt_facilities"), np.inf))
+            hit = rise >= thr
+        elif cfg.exemption_rule == "pjm":
+            per_mw = (at_exit - base) / mw[j]
+            hit = ((rise >= evidence.value("pjm_dp3_exempt_pct"))
+                   & (per_mw > evidence.value("pjm_dp3_exempt_usd_per_mw"))
+                   & (phases[:, j] != "post_agreement"))
+        else:
+            raise ValueError(f"unknown exemption rule {cfg.exemption_rule!r}")
+        exempt[:, j] = leaving & hit
+    return exempt
 
 
 def simulate_group(
@@ -193,6 +241,12 @@ def simulate_group(
         phases = np.where((phases == "post_agreement") & ~signed, "facilities", phases)
     rate = penalty_rate(phases, cfg.tier_map)
     owed = rate * initial * post_scope
+    share_exempt_by_rule = 0.0
+    if cfg.exemption_rule is not None:
+        by_rule = _exempt_by_rule(mw, in_scope, withdrew, tenure, free, cost_of,
+                                  initial, phases, post_scope, cfg)
+        owed = owed * ~by_rule
+        share_exempt_by_rule = float(by_rule.sum() / max(post_scope.sum(), 1))
     if cfg.exempt_share > 0:
         exempt = rng.random((n, k)) < cfg.exempt_share
         owed = owed * ~exempt
@@ -207,6 +261,8 @@ def simulate_group(
         "penalties_collected_usd": float(collected.mean()),
         "share_of_draws_with_shift": float((shift > 0).mean()),
         "initial_survivor_usd": float((initial * survivor).sum(axis=1).mean()),
+        "post_scope_withdrawals": float(post_scope.sum() / n),
+        "share_exempt_by_rule": share_exempt_by_rule,
     }
 
 
@@ -244,6 +300,10 @@ def coverage(groups: pd.DataFrame) -> dict:
         "coverage_ratio": float(collected / shifted) if shifted > 0 else float("nan"),
         "shortfall_usd": float(shifted - collected),
         "share_of_groups_with_a_shift": float((groups["cost_shifted_usd"] > 0).mean()),
+        "share_of_withdrawals_exempt_by_rule": float(
+            (groups["share_exempt_by_rule"] * groups["post_scope_withdrawals"]).sum()
+            / max(groups["post_scope_withdrawals"].sum(), 1e-12)
+        ) if "share_exempt_by_rule" in groups else 0.0,
     }
 
 
@@ -555,6 +615,64 @@ def run(
         df, replace(sweep_cfg, signed_share_long_tenure=signed["upper_share"]), params
     )
     out["sensitivities"]["best_reporting_region_signed_share"] = coverage(upper)
+
+    # The signed share is the least certain input in this track. Report the
+    # headline and the instrument interaction across everything the data
+    # allows, so a reader can see where each conclusion holds.
+    sweep = []
+    for label, share in (
+        ("raw, including low-coverage regions", signed["raw_share"]),
+        ("coverage-corrected (default)", signed["share"]),
+        (f"best-recorded region ({signed['upper_region']})", signed["upper_share"]),
+        ("external anchor, differential missingness", signed["implied_share"]),
+        ("every late withdrawer signed (falsified)", None),
+    ):
+        cfg_now = replace(sweep_cfg, signed_share_long_tenure=share)
+        now = coverage(simulate(df, cfg_now, params))
+        early = coverage(simulate(df, replace(cfg_now, tenure_shift=0.6), params))
+        sweep.append({
+            "label": label, "signed_share": 1.0 if share is None else float(share),
+            "coverage_ratio": now["coverage_ratio"],
+            "uncovered_usd": now["shortfall_usd"],
+            "uncovered_usd_earlier_withdrawals": early["shortfall_usd"],
+            "instruments_cooperate": bool(early["shortfall_usd"] < now["shortfall_usd"]),
+        })
+    out["signed_share_sweep"] = sweep
+    out["cooperation_holds_up_to_signed_share"] = float(max(
+        (r["signed_share"] for r in sweep if r["instruments_cooperate"]), default=0.0))
+
+    # Exemptions as rules rather than a random share.
+    for rule in ("order2023_on_network", "pjm"):
+        out["sensitivities"][f"exemption_rule_{rule}"] = coverage(
+            simulate(df, replace(sweep_cfg, exemption_rule=rule), params)
+        )
+
+    # Where the collected money goes. Order No. 2023 routes penalty funds to
+    # the remaining customers' studies and shared upgrades; CAISO's recent
+    # practice sent most forfeitures to its transmission revenue requirement.
+    from ..shared import evidence
+
+    out["destination"] = {
+        "gross_coverage": out["headline"]["coverage_ratio"],
+        "caiso_2025_share_to_upgrades": evidence.destination_share(2025),
+        "caiso_2024_share_to_upgrades": evidence.destination_share(2024),
+        "net_coverage_at_caiso_2025": out["headline"]["coverage_ratio"]
+        * evidence.destination_share(2025),
+        "source": evidence.cite("caiso_2025_to_upgrades"),
+    }
+
+    # Agreement timing for current cohorts rather than the pooled median.
+    cohorts = milestones.agreement_timing_by_cohort(df)
+    recent = [c for c in cohorts if not c["right_censored"]][-1]
+    out["agreement_timing"] = {
+        "cohorts": cohorts,
+        "pooled_agreement_day": base.attrs["agreement_day"],
+        "recent_cohort": recent["cohort"],
+        "recent_cohort_agreement_day": recent["median_days"],
+        "coverage_at_recent_cohort_timing": coverage(
+            simulate(df, replace(sweep_cfg, agreement_day=recent["median_days"]), params)
+        )["coverage_ratio"],
+    }
 
     # Against the committed-upgrade treatment, where the shift is far larger.
     committed = simulate(df, replace(sweep_cfg, treatment="follows_upgrade"), params)

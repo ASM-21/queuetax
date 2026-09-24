@@ -1,0 +1,113 @@
+{
+  "checks": {
+    "stranded_share": {
+      "published": 0.6390728476821192,
+      "model": 0.6512864145772791,
+      "tolerance": 0.05,
+      "verdict": "pass",
+      "source": "Interconnection.fyi GridTracker (as above), 2026-06-09 (secondary): https://newsletter.interconnection.fyi/p/gridtracker-update-massive-spp-withdrawals",
+      "note": "SPP DISIS-2024-001 after Phase 1; a single cluster, secondary source."
+    },
+    "post_decision_cost_jumps": {
+      "published": [
+        1.577,
+        1.7530000000000001
+      ],
+      "model_band": [
+        1.17110284744535,
+        1.9114093827961507
+      ],
+      "verdict": "pass",
+      "source": "FERC Docket EL26-39-000 order (Troutman summary), 2026-05-21 (secondary): https://www.troutmanenergyreport.com/2026/05/ferc-denies-complaint-against-pjms-transition-cycle-no-1-process/",
+      "note": "Two projects, and PJM says the increases also reflect updated equipment costs, so a pass here does not isolate the cascade."
+    },
+    "penalties_short_of_shift": {
+      "published_underfunded_usd": 173233435.67,
+      "model_coverage": 0.4694648912289789,
+      "verdict": "pass",
+      "source": "Zero-Emission Grid summary of PJM IPS meeting 2026-05-26, 2026-05-26 (secondary): https://www.zeroemissiongrid.com/iso-rto-meeting-summaries/pjm-ips-05-26-26/",
+      "note": "PJM TC1 underfunding exceeded all forfeited deposits: coverage below 100%."
+    },
+    "post_agreement_withdrawal": {
+      "published": 0.41,
+      "this_release": 0.12048866444735093,
+      "verdict": "fail",
+      "source": "Berkeley Lab: Queued Up 2026 Edition (slide 38), 2026-06 (primary): https://eta-publications.lbl.gov/sites/default/files/2026-06/queued_up_2026_edition.pdf",
+      "note": "A DATA check, not a model check: this release records far fewer agreement-signers withdrawing than Berkeley Lab's 2026 edition. Either withdrawn signers lose their agreement dates in this release, or the 2025 withdrawal wave explains the gap. Track 10 brackets the consequence."
+    },
+    "agreement_timing": {
+      "published_2025_at_least_days": 1095.0,
+      "pooled_median_used": 792.0,
+      "recent_uncensored_cohort": {
+        "cohort": "2018-2020",
+        "median_days": 971.0,
+        "n": 641,
+        "right_censored": false
+      },
+      "verdict": "fail",
+      "source": "Berkeley Lab news release, 2026-07-01 (primary): https://emp.lbl.gov/news/backlog-power-plants-seeking-transmission-grid-connection-eased-somewhat-2025-amidst",
+      "note": "The pooled median understates current timing; the latest uncensored cohort is already later, and 2025 exceeded three years. Track 10 reports coverage at the recent-cohort timing."
+    },
+    "withdrawal_clustering": {
+      "real_range": [
+        2.743951475499216,
+        75.92826982145928
+      ],
+      "model_range": [
+        2.327824326938818,
+        12.052207156312456
+      ],
+      "published_range": [
+        5.0,
+        102.4
+      ],
+      "verdict": "fail",
+      "source": "Heidari (2026) arXiv:2609.10455, 2026-09-09 (primary): https://arxiv.org/abs/2609.10455",
+      "note": "Expected to fail: the model draws withdrawal timing independently, and real withdrawals arrive in bursts. Attack (j) sweeps within-group correlation; the burst structure in time is not modeled.",
+      "by_region": [
+        {
+          "region": "CAISO",
+          "real": 19.97984987022498,
+          "model": 5.835321538687417
+        },
+        {
+          "region": "ERCOT",
+          "real": 2.743951475499216,
+          "model": 3.226736408591484
+        },
+        {
+          "region": "ISO-NE",
+          "real": 4.259819184966678,
+          "model": 2.327824326938818
+        },
+        {
+          "region": "MISO",
+          "real": 27.391042545710267,
+          "model": 8.67847065959653
+        },
+        {
+          "region": "PJM",
+          "real": 75.92826982145928,
+          "model": 12.052207156312456
+        },
+        {
+          "region": "Southeast",
+          "real": 5.257635644987424,
+          "model": 7.0587625847189175
+        },
+        {
+          "region": "West",
+          "real": 19.40302762430939,
+          "model": 8.625492955396227
+        }
+      ]
+    }
+  },
+  "not_testable": {
+    "withdrawer_vs_stayer_costs": "SPP withdrawers' median 655 vs stayers' 244 $/kW. The cost model is blind to outcomes by design; track 5 inverts this gap instead.",
+    "status_conditional_costs": "Non-ISO withdrawn 671 vs complete 194 $/kW. Same reason."
+  },
+  "n_checks": 6,
+  "n_pass": 3,
+  "n_fail": 3
+}
