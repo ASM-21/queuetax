@@ -306,7 +306,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 207 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 210 tests cover the rest.
 - **It is checked against what actually happened, and the failures are
   published.** `results/external_validation.json` scores the mechanisms against
   2024-2026 cluster outcomes: three pass and three fail, and the failures bound
@@ -358,7 +358,7 @@ tools/               fetch_data.py, fetch_cost_data.py, fit_observed_costs.py,
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             eight figures
-tests/               207 tests
+tests/               210 tests
 ```
 
 ## Reproduce
