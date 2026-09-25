@@ -350,6 +350,12 @@ def _reject_quick_results() -> str | None:
     if not path.exists():
         return None
     mode = json.loads(path.read_text())
+    if mode.get("status") == "running":
+        return (
+            "results/ came from a pipeline run that did not finish, so some "
+            "files are from that run and some from an earlier one. "
+            "Run: python -m queuetax.run_all"
+        )
     if mode.get("quick"):
         return (
             "results/ was produced by a --quick run "

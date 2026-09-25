@@ -101,15 +101,18 @@ def main(argv: list[str] | None = None) -> None:
     # a reduced-draw run. Quick mode moves Monte Carlo numbers by more than the
     # guard's tolerances, which would otherwise surface as a confusing wall of
     # drifted claims rather than "you ran the fast pipeline".
-    _write(
-        "run_mode.json",
-        {
-            "quick": bool(args.quick),
-            "cascade_draws": draws,
-            "tracks": sorted(want),
-            "complete": args.tracks is None,
-        },
-    )
+    # Written twice: "running" now, "finished" only after the last track. An
+    # earlier version wrote the marker once, at the start, so a run killed
+    # partway through left results/ claiming a complete run that never
+    # happened, and the claims guard accepted it. That happened in practice.
+    mode = {
+        "quick": bool(args.quick),
+        "cascade_draws": draws,
+        "tracks": sorted(want),
+        "complete": args.tracks is None,
+        "status": "running",
+    }
+    _write("run_mode.json", mode)
 
     if "0" in want:
         _write("track0_data.json", run_track0(df))
@@ -259,6 +262,9 @@ def main(argv: list[str] | None = None) -> None:
             f"{payload['n_survived']}/{payload['n_attacks']} claims survived"
         )
 
+    mode["status"] = "finished"
+    mode["seconds"] = round(time.time() - t_start)
+    _write("run_mode.json", mode)
     print(f"total {time.time() - t_start:.0f}s")
 
 

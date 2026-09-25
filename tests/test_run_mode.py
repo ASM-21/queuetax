@@ -116,3 +116,26 @@ def test_ci_verifies_claims_against_a_full_run():
               for i in order]
     assert labels.index("pytest") > labels.index("collect_meta")
     assert labels.index("pytest") > labels.index("exponent_robustness")
+
+
+def test_an_unfinished_run_is_refused(tmp_path, monkeypatch):
+    """A run killed partway through leaves a mix of new and old results. The
+    marker used to be written only at the start, so such a run claimed to be
+    complete; this happened, and the guard accepted it."""
+    monkeypatch.setattr(check_claims, "RESULTS", tmp_path)
+    (tmp_path / "run_mode.json").write_text(json.dumps(
+        {"quick": False, "cascade_draws": 200, "tracks": ["0"], "complete": True,
+         "status": "running"}))
+    problem = check_claims._reject_quick_results()
+    assert problem is not None and "did not finish" in problem
+
+
+def test_the_marker_is_rewritten_at_the_end_of_a_run():
+    src = (ROOT / "queuetax" / "run_all.py").read_text()
+    assert src.count('_write("run_mode.json", mode)') == 2
+    assert 'mode["status"] = "finished"' in src
+
+
+def test_published_results_come_from_a_finished_run(results, full_run_only):
+    mode = json.loads((ROOT / "results" / "run_mode.json").read_text())
+    assert mode.get("status") == "finished"
