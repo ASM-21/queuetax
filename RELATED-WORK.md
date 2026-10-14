@@ -43,18 +43,29 @@ contribution is that withdrawals are temporally clustered, with dispersion
 indices of 5.0 to 102.4 across seven ISOs, and that co-withdrawal within
 cohorts is significant in four of seven regions. The clustering reproduces on
 this repository's own data: monthly dispersion indices from 2.7 in ERCOT to 75.9
-in PJM, against 2.3 to 12.1 from the model's independent-timing process. QueueTax drew withdrawals independently. That was not a
-considered choice, it was an unexamined default, and it is contradicted by
-evidence on the same dataset.
+in PJM, against 1.6 to 12.1 from the model's independent-timing process,
+computed on the same dated withdrawals. QueueTax drew withdrawals
+independently. That was not a considered choice, it was an unexamined default,
+and it is contradicted by evidence on the same dataset.
 
 Attack (j) in [FALSIFICATION.md](FALSIFICATION.md) was added in response.
 Imposing within-group correlation through a Gaussian copula, which leaves every
 measured marginal withdrawal rate exactly unchanged, moves the cascade from
-1.91x to 1.66x at a correlation of 0.4. Clustering makes the survivor cascade
+1.92x to 1.67x at a correlation of 0.4. Clustering makes the survivor cascade
 SMALLER, because it produces more groups where everyone leaves, and a group
 with no survivors strands its cost rather than shifting it. The headline
 survives, at a lower value, and the independence assumption is now a swept
 parameter rather than a silent one.
+
+F15 then takes Heidari's temporal clustering as an input rather than a
+critique. A burst share fitted to each region's dispersion, the share of
+withdrawals that leave on their cohort's shared date, reproduces it with about
+half of PJM's, MISO's and CAISO's withdrawals synchronized and none of
+ERCOT's. The consequence for the cascade has the same sign as attack (j):
+bursts widen the range, mostly downward, and do not lift its upper tail. What
+neither tests is Heidari's mechanism itself, cost reallocation that triggers
+further withdrawals, which needs costs that respond to who has left; this
+repository's withdrawals do not respond to cost (F8).
 
 ## On cost as a cause of withdrawal
 

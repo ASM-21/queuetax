@@ -16,5 +16,11 @@
   ],
   "complete": true,
   "status": "finished",
-  "seconds": 920
+  "input": {
+    "file": "LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx",
+    "bytes": 14071996,
+    "sha256": "d816467f629a13ef4013dee000129d61f8e4d7fcd8ba514c404a4e140dfec991",
+    "matches_pinned": true
+  },
+  "seconds": 1411
 }

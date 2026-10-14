@@ -78,7 +78,57 @@
       "this_release_post_agreement_withdrawal_by_capacity": 0.12048866444735093,
       "lbnl_2026_post_agreement_withdrawal_by_capacity": 0.41,
       "implied_relative_recording_rate_for_withdrawn_signers": 0.1971391611214455
-    }
+    },
+    "by_threshold": [
+      {
+        "min_coverage": 0.3,
+        "signed_share": 0.102742618920524,
+        "regions": [
+          "CAISO",
+          "ERCOT",
+          "MISO",
+          "West"
+        ],
+        "n": 935
+      },
+      {
+        "min_coverage": 0.5,
+        "signed_share": 0.12053243248518186,
+        "regions": [
+          "CAISO",
+          "ERCOT",
+          "MISO"
+        ],
+        "n": 797
+      },
+      {
+        "min_coverage": 0.7,
+        "signed_share": 0.12053243248518186,
+        "regions": [
+          "CAISO",
+          "ERCOT",
+          "MISO"
+        ],
+        "n": 797
+      },
+      {
+        "min_coverage": 0.84,
+        "signed_share": 0.17502628612620558,
+        "regions": [
+          "ERCOT",
+          "MISO"
+        ],
+        "n": 468
+      },
+      {
+        "min_coverage": 0.95,
+        "signed_share": 0.2109738923193587,
+        "regions": [
+          "ERCOT"
+        ],
+        "n": 181
+      }
+    ]
   },
   "policy": {
     "tiers": {
@@ -229,6 +279,14 @@
       "coverage_ratio": 0.46613896825051154,
       "uncovered_usd": 14324313961.120724,
       "uncovered_usd_earlier_withdrawals": 11663843350.851124,
+      "instruments_cooperate": true
+    },
+    {
+      "label": "recording rate at least 84% (ERCOT, MISO)",
+      "signed_share": 0.17502628612620558,
+      "coverage_ratio": 0.48388320375510896,
+      "uncovered_usd": 13848208785.331852,
+      "uncovered_usd_earlier_withdrawals": 11406951594.173973,
       "instruments_cooperate": true
     },
     {

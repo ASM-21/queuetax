@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "queuetax"
-version = "0.1.0"
+version = "0.2.0"
 description = "Who pays when an interconnection upgrade is triggered, and how much of that bill lands on whoever is still in the queue"
 readme = "README.md"
 requires-python = ">=3.10"

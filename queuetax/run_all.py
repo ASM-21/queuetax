@@ -59,6 +59,7 @@ def run_track0(df: pd.DataFrame) -> dict:
     from .shared import hazard, ingest, milestones
 
     payload = {
+        "input": ingest.input_fingerprint(),
         "n_requests": int(len(df)),
         "n_loci": int(df["locus"].nunique()),
         "n_regions": int(df["region"].nunique()),
@@ -94,8 +95,15 @@ def main(argv: list[str] | None = None) -> None:
         )
     t_start = time.time()
 
+    from .shared import ingest
+
     df = queue_frame(params)
-    print(f"loaded {len(df):,} interconnection requests")
+    source = ingest.input_fingerprint()
+    print(f"loaded {len(df):,} interconnection requests from {source['file']} "
+          f"(sha256 {source['sha256'][:12]})")
+    if not source["matches_pinned"]:
+        print("[warn] this is not the pinned workbook in data/queue_source.json; "
+              "documented figures will not verify against these results")
 
     # Recorded so check_claims can refuse to verify documented figures against
     # a reduced-draw run. Quick mode moves Monte Carlo numbers by more than the
@@ -111,6 +119,9 @@ def main(argv: list[str] | None = None) -> None:
         "tracks": sorted(want),
         "complete": args.tracks is None,
         "status": "running",
+        # Which workbook produced these results. The guard compares it with
+        # the pin, so results from any other file cannot verify the docs.
+        "input": source,
     }
     _write("run_mode.json", mode)
 
@@ -162,10 +173,19 @@ def main(argv: list[str] | None = None) -> None:
             "dollar_coverage": t2.dollar_coverage(df, light, params),
             "scope_day_sensitivity": t2.scope_day_sensitivity(df, light, params).to_dict("records"),
             "seed_uncertainty": t2.seed_uncertainty(df, light, params),
+            # ROADMAP 3.8. Twice the headline draws: the question is about a
+            # 95th percentile, and tails need more draws than means.
+            "withdrawal_bursts": t2.withdrawal_bursts(
+                df, t2.CascadeConfig(n_draws=2 * draws), params
+            ),
         }
         _write("track2_cascade.json", payload)
         plotting.fig_track2_cascade(by_surv, by_depth)
-        print("track 2 done")
+        plotting.fig_track2_bursts(payload["withdrawal_bursts"])
+        print(
+            "track 2 done; bursts move the system's 95th-percentile stranded share by "
+            f"{payload['withdrawal_bursts']['system_p95_rise'] * 100:+.1f} points"
+        )
 
     if "3" in want:
         t0 = time.time()

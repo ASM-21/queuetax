@@ -66,6 +66,7 @@ the comparison is withdrawn. See [RELATED-WORK.md](RELATED-WORK.md).
 share, which is exactly the `sunk_stays` treatment and sets the multiple to 1.0
 by construction. Also weakened, though not broken, by correlated withdrawals:
 attack (j) takes the multiple to 1.67x at a within-group correlation of 0.4.
+Timing bursts fitted to the real ones barely move it (F15).
 
 ## F3. Cluster study reassigns cost off 72.5% of projects and onto 17.0%
 
@@ -294,6 +295,12 @@ and if withdrawn signers lose their agreement dates more often than others,
 coverage could reach 63.7%. No reading the data supports reaches full recovery.
 See [FALSIFICATION.md](FALSIFICATION.md).
 
+**Where the bar sits moves the signed share, inside a narrow range.** Trusting
+regions that record at least half their agreements is a choice. Lowering the
+bar far enough to admit West gives 10.3%; the strictest bar, ERCOT alone,
+gives 21.1%. Berkeley Lab's 84% bar keeps ERCOT and MISO and gives 17.5%, at
+which coverage is 48.4%. No bar the data allows puts it above a quarter.
+
 **Two provisions bound it further.** Where an upgrade is already committed and
 cannot be re-scoped, the shift is five times larger and coverage falls to 9.9%.
 The cost-increase exemptions, applied as the actual rules, matter little: PJM's
@@ -386,6 +393,57 @@ model and would move with real data.
 withdrawals genuinely more damaging than early ones in a way this model omits,
 such as construction commitments that cannot be unwound, which is the
 committed-upgrade case where coverage is worst.
+
+## F15. Withdrawals arrive in bursts, and bursts widen the cascade's range without raising its top
+
+**Claim.** Real withdrawals are far burstier than independent timing allows:
+computed on the same projects, the monthly dispersion of withdrawal dates is
+75.9 in PJM against 12.1 from the headline model. One parameter per region, the
+share of withdrawing projects that leave on their study cohort's shared
+calendar date, reproduces each region's dispersion with 53% of PJM's
+withdrawals synchronized, 49% of MISO's, 44% of CAISO's, 29% of ISO-NE's and
+none of ERCOT's. Rerunning the cascade with those shares answers the question
+ROADMAP item 3.8 registered before the run: does the 95th-percentile stranded
+share rise by more than ten points? It does not, anywhere. The system's moves
+0.2 points down, and the largest regional rise is 1.5 points.
+
+**What bursts do instead.** They widen the range, mostly downward. MISO's band
+from the 5th to the 95th percentile of draws is 1.74 times as wide, and the
+dollar-weighted chance that a study group's bill strands nothing at all rises
+by 2.6 points. Synchronized timing moves a whole cohort to one side of its
+scoping date. A cohort that leaves together before its upgrade is written down
+strands nothing. One that leaves together after it strands everything, but
+small groups were already at that ceiling: a study group's own 95th percentile
+is about 99% under either model, which is also why that statistic cannot carry
+the comparison. The extra variance lands where there is room for it. How many
+projects leave after scoping does not change, by construction, and the
+headline moves 1.3%.
+
+**ERCOT is the control the data provided.** ERCOT studies requests
+individually rather than in clusters with shared decision points, and it is the
+only region whose withdrawals need no synchronization at all to match their
+dispersion. That is what decision points as the mechanism would predict, from
+one control region rather than a test.
+
+**Rests on.** Real request dates, and real withdrawal dates for the 91% to 100%
+of ISO withdrawals that carry one; a cohort defined as one queue operator's
+requests in one 12-month window; and up to 15 days either side of each shared
+date. The burst share is fitted to one statistic per region, which makes this a
+calibration, not a validation: matching the dispersion is the construction, and
+what is tested is its consequence for the cascade. Regions with under half their
+withdrawals dated (West, Southeast) or none (NYISO, SPP) run at the fitted
+regions' median of 0.44; holding them independent instead shrinks every effect.
+
+**Reproduce.** `results/track2_cascade.json`, key `withdrawal_bursts`;
+`figures/fig9_track2_bursts.png`.
+
+**Falsified by.** Burst dates tied to the study calendar. Here a cohort's
+shared date is drawn from the observed tenure distribution, independently of
+when its costs are scoped. Order No. 2023 places decision points directly after
+study results, so real bursts may fall systematically after scoping. That would
+raise the level of post-scope withdrawal, which this experiment holds fixed on
+purpose, and would make bursts harmful rather than merely noisy. Cohort study
+calendars from ISO reports would settle it; see ROADMAP item 6.
 
 ## Cross-track thread
 

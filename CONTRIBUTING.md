@@ -8,7 +8,7 @@ judged mostly on whether they keep that true.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-python tools/fetch_data.py      # downloads the LBNL workbook, about 14 MB
+python tools/fetch_data.py      # downloads and verifies the pinned LBNL workbook, about 14 MB
 python -m queuetax.run_all      # writes results/ and figures/, ~12 min
 python tools/exponent_robustness.py 0.70 0.90   # both cost-curve exponents
 python tools/anchor_sensitivity.py              # both published calibration anchors

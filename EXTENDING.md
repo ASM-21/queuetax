@@ -154,9 +154,10 @@ they were.
 
 ```bash
 pip install -e ".[dev]"
-python tools/fetch_data.py
-python -m queuetax.run_all                      # about thirteen minutes
+python tools/fetch_data.py                      # pinned workbook, SHA-256 checked
+python -m queuetax.run_all                      # about twenty-five minutes
 python tools/exponent_robustness.py 0.70 0.90
+python tools/anchor_sensitivity.py
 python tools/collect_meta.py
 pytest -q
 python tools/check_claims.py
@@ -164,3 +165,22 @@ python tools/check_claims.py
 
 `./verify.sh` does all of it in a throwaway virtual environment, which is how
 the published numbers were last checked.
+
+## 7. Running on a different queue release
+
+Berkeley Lab publishes a new "Queued Up" release every year, and the 2026
+edition records agreement dates far more completely than the one used here,
+which is what roadmap item 3.3 needs. To run on it, point `QUEUETAX_DATA` at
+the workbook and run the pipeline. Three things then happen by design:
+
+- the run records the new file's SHA-256 in `results/run_mode.json`, and warns
+  that it is not the pinned file;
+- the frame cache rebuilds, because its key includes the workbook's digest;
+- `tools/check_claims.py` refuses to verify the documented figures, because
+  they describe the pinned file, not yours.
+
+That refusal is the point: a different release is a different study. Check the
+new file's column names against `queuetax/shared/ingest.py` first, since
+Berkeley Lab renames columns between releases. To adopt a new release as this
+repository's input, change `data/queue_source.json` in the same commit as a
+full pipeline run and the document updates the guard asks for.

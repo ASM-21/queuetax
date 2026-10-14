@@ -162,6 +162,8 @@ def test_fetched_cost_data_can_never_be_committed(tmp_path):
 
     probe = ["data/costs/" + name for name in fetch_cost_data.REGIONS.values()]
     probe += ["data/costs/params.json", "data/LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx"]
+    # The partial file fetch_data.py writes before an atomic rename.
+    probe += ["data/LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx.part"]
     result = subprocess.run(
         ["git", "check-ignore", "--no-index", *probe],
         cwd=ROOT, capture_output=True, text=True,

@@ -202,9 +202,9 @@
       "p_value": 0.02220377319083983
     },
     "two_variable_fit": {
-      "intercept": 0.07618688866489788,
-      "coef_p_withdraw": 1.807282336271682,
-      "coef_mean_group_size": 0.10093222381618853,
+      "intercept": 0.07618688866489462,
+      "coef_p_withdraw": 1.807282336271684,
+      "coef_mean_group_size": 0.10093222381618845,
       "r_squared": 0.7741900831755468
     }
   },

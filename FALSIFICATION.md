@@ -358,6 +358,61 @@ under-records withdrawals by agreement-signers. None of the three moves a
 headline by more than the ranges already reported; all three bound what the
 model can claim.
 
+## What an audit of the inputs changed, October 2026
+
+Preparing the release for others to build on turned up three defects in how the
+repository handled its own input, one comparison that counted different events
+on its two sides, and an answer to a question registered in the roadmap.
+
+**The input was not pinned.** `tools/fetch_data.py` downloaded whatever the
+mirror's main branch held, so a commit to someone else's repository could have
+changed every documented figure without any change to this one, and nothing
+would have said why. The file is now pinned in `data/queue_source.json` by
+mirror commit, size and SHA-256. The fetch refuses anything else, and falls back
+to fetching the pinned commit with git when the tarball host is unreachable;
+every run records the digest of the file it read; the claims guard refuses
+results computed from a different file. The mirror's main branch has not moved
+since 18 May 2026, so the earlier runs used the pinned file, and the full
+pipeline rerun on it reproduces every documented figure.
+
+**The frame cache ignored its input.** The cached analysis frame was keyed on
+the cost parameters alone. Pointing `QUEUETAX_DATA` at another workbook, which
+the NOTICE invited readers to do, would have returned the frame built from the
+old one, and so would any edit to the ingest code. The key now covers the
+workbook's digest and the source of the modules that build the frame.
+
+**An interrupted download could have been committed.** The fetch writes through
+a `.part` file that the ignore rules did not match. They match it now, and the
+test that guards the ignore rules probes it.
+
+**A comparison counted different events on its two sides.** The clustering
+check simulated every withdrawn request but compared the result with the dated
+withdrawals only. Dispersion grows with the event count, so in West, where 7.5%
+of withdrawals carry a date, the model side counted about thirteen times the
+events of the series it was compared with. Both sides now use the dated
+withdrawals. The ISO figures barely move, dispersion is still 75.9 in PJM
+against 12.1, and the check still fails, as it should.
+
+**Roadmap item 3.8, answered no.** The question, registered before any run:
+drawing withdrawals with the observed burst structure, does the 95th-percentile
+stranded share rise by more than ten points? A burst share fitted to each
+region's dispersion raises no region's by more than 1.5 points and moves the
+system's 0.2 points down. Bursts widen the distribution instead, mostly
+downward; see F15. Three things changed after the first run and are recorded
+because each could have been chosen to flatter the answer. The draws were
+doubled to 400 for steadier tails. The study-group comparison moved from the
+95th percentile, which sits near 99% under either timing model and so cannot
+discriminate, to how often a group's bill is mostly or entirely stranded. And
+before the cascade was first run, West was dropped from fitting once it proved
+unmatchable at any burst share with 7.5% of its withdrawals dated. The answer
+to the registered question was the same before and after all three.
+
+**Roadmap item 3.3, partly answered.** It asks whether the share of late
+withdrawers that had signed exceeds 30%. No recording bar this release allows
+puts it above a quarter: 10.3% admitting West, 12.1% at the default, 17.5% at
+Berkeley Lab's 84% bar and 21.1% with ERCOT alone. The question stays open for
+Berkeley Lab's 2026 edition, which records far more agreement dates.
+
 ## The headline policy finding, rescoped, and one finding retracted
 
 This is the largest correction in the repository's history, and it came from

@@ -41,6 +41,9 @@ from .costgen import DEFAULT_PARAMS, CostParams, upgrade_cost_usd
 RULES = ("participant_funded", "postage_stamp", "hybrid")
 METHODS = ("serial", "cluster")
 
+#: Origin for StudyGroup.q_days.
+Q_DAY_ORIGIN = pd.Timestamp("2000-01-01")
+
 #: Share of an upgrade treated as directly assignable under the hybrid rule.
 HYBRID_DIRECT_SHARE = 0.40
 
@@ -103,6 +106,10 @@ class StudyGroup:
     free_headroom_mw: float
     need_mw: float
     q_year: int
+    #: Members' request dates, in days since 2000-01-01. Only the withdrawal
+    #: burst model reads them: a shared calendar date lands at a different
+    #: tenure for each member depending on when that member applied.
+    q_days: np.ndarray | None = None
 
     @property
     def size(self) -> int:
@@ -156,6 +163,7 @@ def enumerate_groups(
                     free_headroom_mw=free,
                     need_mw=need,
                     q_year=int(sub["q_year"].min()),
+                    q_days=(sub["q_date"] - Q_DAY_ORIGIN).dt.days.to_numpy(dtype=float),
                 )
             )
             capacity += sized

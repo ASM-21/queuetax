@@ -8,6 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402,F401
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -233,3 +234,62 @@ def fig_track10_penalty(payload: dict) -> Path:
         "share of the cost shift covered",
     )
     return _save(fig, "fig8_track10_penalty.png")
+
+
+def fig_track2_bursts(payload: dict) -> Path:
+    """Real withdrawals come in bursts; calibrated bursts widen the cascade's
+    spread without lifting its upper tail."""
+    calib = payload["calibration"]
+    rows = sorted(calib["by_region"], key=lambda r: r["real"], reverse=True)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11.5, 4.8))
+
+    y = np.arange(len(rows))
+    pooled = calib["pooled_omega"]
+    # The share each region actually runs at in the experiment: its own fit,
+    # or the pooled median where its timing is not measured.
+    used = [r["omega"] if r["calibrated"] else pooled for r in rows]
+    real = [r["real"] for r in rows]
+    indep = [r["independent"] for r in rows]
+    modeled = [float(np.interp(w, calib["grid"], r["curve"])) for w, r in zip(used, rows)]
+    left.scatter(indep, y, color=MUTED, s=28, label="independent timing (headline model)", zorder=3)
+    left.scatter(modeled, y, color=SECOND, s=28, marker="s",
+                 label="burst share used in the experiment", zorder=3)
+    left.scatter(real, y, color=ACCENT, s=34, marker="D", label="real withdrawal dates", zorder=4)
+    left.set_yticks(y)
+    left.set_yticklabels([
+        f"{r['region']}  (fitted {r['omega']:.2f})" if r["calibrated"]
+        else f"{r['region']}*  (pooled {pooled:.2f})"
+        for r in rows
+    ], fontsize=8)
+    left.invert_yaxis()
+    left.set_xscale("log")
+    ticks = [1, 2, 5, 10, 20, 50, 100, 200]
+    left.set_xticks(ticks)
+    left.set_xticklabels([str(t) for t in ticks])
+    left.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    left.legend(fontsize=7.5, loc="lower right", frameon=False)
+    _style(left, "Monthly withdrawal dispersion (variance / mean)", "dispersion index, log scale", "")
+    left.text(0.0, -0.16, "* under half of withdrawals dated: not used to fit, run at the pooled share",
+              transform=left.transAxes, fontsize=7, color=MUTED)
+
+    ind = payload["variants"]["independent"]["by_region"]
+    bur = payload["variants"]["bursts"]["by_region"]
+    regions = sorted(ind, key=lambda r: ind[r]["p50"])
+    yy = np.arange(len(regions))
+    for i, region in enumerate(regions):
+        a, b = ind[region], bur[region]
+        right.plot([a["p05"], a["p95"]], [i - 0.13, i - 0.13], color=MUTED, linewidth=4,
+                   solid_capstyle="butt")
+        right.plot([b["p05"], b["p95"]], [i + 0.13, i + 0.13], color=SECOND, linewidth=4,
+                   solid_capstyle="butt")
+        right.plot([b["p95"]], [i + 0.13], marker="|", color=INK, markersize=9)
+    right.plot([], [], color=MUTED, linewidth=4, label="independent timing")
+    right.plot([], [], color=SECOND, linewidth=4, label="fitted bursts")
+    right.set_yticks(yy)
+    right.set_yticklabels(regions, fontsize=8)
+    right.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    right.legend(fontsize=7.5, loc="lower right", frameon=False)
+    _style(right, "Region's stranded share, 5th to 95th percentile of draws",
+           "share of initially allocated upgrade cost stranded", "")
+    fig.tight_layout()
+    return _save(fig, "fig9_track2_bursts.png")

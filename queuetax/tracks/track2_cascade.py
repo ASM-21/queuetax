@@ -36,7 +36,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 import pandas as pd
 
-from ..shared import hazard
+from ..shared import bursts, hazard
 from ..shared.cost_model import StudyGroup, enumerate_groups
 from ..shared.costgen import DEFAULT_PARAMS, CostParams, locus_cost_factor
 
@@ -78,6 +78,15 @@ class CascadeConfig:
     #: in time and within technology categories. Marginal withdrawal rates are
     #: preserved exactly at any value.
     withdrawal_correlation: float = 0.0
+    #: Share of withdrawing projects that leave at their cohort's shared
+    #: calendar date rather than at their own tenure (shared.bursts). A float
+    #: applies everywhere; a dict gives one value per region. None, the
+    #: default, is the independent timing every headline figure uses.
+    burst_share: float | dict | None = None
+    burst_jitter_days: float = 15.0
+    #: Keep each draw's stranded and initial dollars, summed by region and
+    #: system-wide, so tails can be read off. Off by default; it costs memory.
+    keep_draws: bool = False
     treatments: tuple[str, ...] = field(default=TREATMENTS)
 
 
@@ -133,8 +142,17 @@ def simulate_group(
     sampler: hazard.TenureSampler,
     cfg: CascadeConfig,
     params: CostParams = DEFAULT_PARAMS,
+    burst_dates: np.ndarray | None = None,
+    burst_share: float = 0.0,
 ) -> dict | None:
-    """Monte Carlo one study group. Returns None if it never triggers an upgrade."""
+    """Monte Carlo one study group. Returns None if it never triggers an upgrade.
+
+    With `burst_dates` (one shared calendar date per draw, for this group's
+    cohort) and a positive `burst_share`, that share of members is moved onto
+    the shared date after the independent draws are made. The extra random
+    numbers are drawn only then, so the default path is bit-identical to the
+    version without bursts.
+    """
     mw = group.mw
     k = mw.size
     if k < cfg.min_group_size or group.need_mw <= 0:
@@ -156,6 +174,10 @@ def simulate_group(
     else:
         withdrew = rng.random((n, k)) < p_withdraw
     tenure = sampler.sample(n * k, rng).reshape(n, k)
+    if burst_dates is not None and burst_share > 0:
+        tenure = bursts.synchronize(
+            tenure, group.q_days, burst_dates, burst_share, rng, cfg.burst_jitter_days
+        )
 
     in_scope = ~(withdrew & (tenure <= cfg.scope_day))
     survivor = ~withdrew
@@ -202,7 +224,20 @@ def simulate_group(
         out[f"inflation_{name}"] = float(ratio[valid].mean()) if valid.any() else np.nan
         out[f"survivor_paid_{name}_usd"] = float(paid.mean())
     out["initial_survivor_usd"] = float(base.mean())
-    out["stranded_usd"] = float((cost0 - (final["sunk_stays"] * survivor).sum(axis=1)).mean())
+    stranded = cost0 - (final["sunk_stays"] * survivor).sum(axis=1)
+    out["stranded_usd"] = float(stranded.mean())
+    if cfg.keep_draws:
+        priced = cost0 > 0
+        share = np.divide(stranded, cost0, out=np.zeros_like(cost0), where=priced)
+        # A study group's own 95th percentile is close to 100% under any
+        # timing model: in a group of two or three, a bad draw strands the
+        # whole bill. It is kept to show that saturation, and the two
+        # frequencies below carry the group-level comparison instead.
+        out["stranded_share_p95"] = float(np.quantile(share[priced], 0.95)) if priced.any() else np.nan
+        out["p_majority_stranded"] = float((share[priced] > 0.5).mean()) if priced.any() else np.nan
+        out["p_none_stranded"] = float((share[priced] == 0.0).mean()) if priced.any() else np.nan
+        out["_draws_stranded"] = stranded
+        out["_draws_initial"] = cost0
     return out
 
 
@@ -216,14 +251,45 @@ def simulate(
     samplers, borrowed = hazard.region_tenure_samplers(df, shift=cfg.tenure_shift)
     groups = enumerate_groups(work, method="cluster", group_col=cfg.group_col, params=params)
 
+    if cfg.burst_share is not None and cfg.group_col != "cluster_key":
+        raise ValueError("burst timing needs the windowed cluster_key to find cohorts")
+    anchors = bursts.cohort_anchor_days(df) if cfg.burst_share is not None else {}
+    shared: dict[str, np.ndarray] = {}
+    totals: dict[str, np.ndarray] = {}
+
     rows = []
     for g in groups:
-        row = simulate_group(g, probs.get(g.region, 0.75), samplers[g.region], cfg, params)
+        omega, dates = 0.0, None
+        if cfg.burst_share is not None:
+            omega = float(
+                cfg.burst_share.get(g.region, 0.0)
+                if isinstance(cfg.burst_share, dict) else cfg.burst_share
+            )
+            if omega > 0:
+                cohort = bursts.cohort_of_group(g)
+                if cohort not in shared:
+                    shared[cohort] = bursts.cohort_dates(
+                        anchors[cohort], samplers[g.region], cfg.n_draws, cfg.seed, cohort
+                    )
+                dates = shared[cohort]
+        row = simulate_group(
+            g, probs.get(g.region, 0.75), samplers[g.region], cfg, params,
+            burst_dates=dates, burst_share=omega,
+        )
         if row is not None:
             row["timing_borrowed"] = g.region in borrowed
             row["p_withdraw"] = probs.get(g.region, 0.75)
+            if cfg.keep_draws:
+                stranded, initial = row.pop("_draws_stranded"), row.pop("_draws_initial")
+                for scope in ("system", g.region):
+                    acc = totals.setdefault(scope, np.zeros((2, cfg.n_draws)))
+                    acc[0] += stranded
+                    acc[1] += initial
             rows.append(row)
-    return pd.DataFrame(rows)
+    out = pd.DataFrame(rows)
+    if cfg.keep_draws:
+        out.attrs["draws"] = {k: {"stranded": v[0], "initial": v[1]} for k, v in totals.items()}
+    return out
 
 
 def headline(groups: pd.DataFrame, treatments: tuple[str, ...] = TREATMENTS) -> dict:
@@ -415,3 +481,121 @@ def by_region(groups: pd.DataFrame, treatments: tuple[str, ...] = TREATMENTS) ->
             row[f"median_inflation_{t}"] = float(block[f"inflation_{t}"].median())
         rows.append(row)
     return pd.DataFrame(rows).sort_values("weighted_inflation_follows_upgrade", ascending=False)
+
+
+def _tail_summary(groups: pd.DataFrame) -> dict:
+    """Means and tails of one cascade run, from its per-draw totals."""
+    head = headline(groups)
+    draws = groups.attrs["draws"]
+
+    def spread(totals: dict) -> dict:
+        share = totals["stranded"] / totals["initial"]
+        return {
+            "mean": float(share.mean()),
+            "p05": float(np.quantile(share, 0.05)),
+            "p50": float(np.quantile(share, 0.50)),
+            "p95": float(np.quantile(share, 0.95)),
+            "width_p05_p95": float(np.quantile(share, 0.95) - np.quantile(share, 0.05)),
+        }
+
+    return {
+        "weighted_inflation_restudy": head["weighted_inflation_restudy"],
+        "weighted_inflation_follows_upgrade": head["weighted_inflation_follows_upgrade"],
+        "stranded_share_of_initial": head["stranded_share_of_initial"],
+        # Marginal timing check: bursts move co-occurrence, not how many
+        # members leave after scoping. If this moved, a difference in the
+        # tails would be a level effect wearing a burst costume.
+        "post_scope_withdrawal_share": float(
+            np.average(groups["post_scope_withdrawal_share"], weights=groups["size"])
+        ),
+        "group_p95_weighted": float(np.average(
+            groups["stranded_share_p95"].fillna(0.0), weights=groups["initial_cost_usd"]
+        )),
+        # Dollar-weighted frequencies: how often a study group's bill ends up
+        # mostly stranded, and how often none of it is.
+        "group_p_majority_stranded": float(np.average(
+            groups["p_majority_stranded"].fillna(0.0), weights=groups["initial_cost_usd"]
+        )),
+        "group_p_none_stranded": float(np.average(
+            groups["p_none_stranded"].fillna(0.0), weights=groups["initial_cost_usd"]
+        )),
+        "system": spread(draws["system"]),
+        "by_region": {r: spread(t) for r, t in sorted(draws.items()) if r != "system"},
+    }
+
+
+def withdrawal_bursts(
+    df: pd.DataFrame, cfg: CascadeConfig | None = None, params: CostParams = DEFAULT_PARAMS
+) -> dict:
+    """ROADMAP 3.8: do withdrawals arriving in bursts fatten the cascade's tail?
+
+    The headline draws each project's withdrawal timing independently, and
+    the external validation shows real withdrawals are far burstier than that.
+    Here a burst share per region is fitted to the observed dispersion
+    (shared.bursts) and the cascade is rerun with it. Three runs share every
+    random draw except the synchronization itself:
+
+        independent                   the headline model
+        bursts                        fitted shares; unmeasured regions take
+                                      the median of the fitted ones
+        bursts_measured_regions_only  unmeasured regions stay independent,
+                                      a lower bound on the burst effect
+
+    The pre-registered question: does the 95th-percentile stranded share rise
+    by more than ten points? It is answered at two levels, because they need
+    not agree. A study group's own tail is what its members face; the
+    system's tail is what a region's or the country's ratepayers face, and
+    averaging over hundreds of cohorts can absorb what single groups feel.
+    """
+    cfg = cfg or CascadeConfig()
+    calibration = bursts.calibrate(df, seed=cfg.seed)
+    fitted = {r["region"]: r["omega"] for r in calibration["by_region"] if r["calibrated"]}
+    pooled = calibration["pooled_omega"]
+    regions = sorted(df["region"].astype(str).unique())
+    variants = {
+        "independent": None,
+        "bursts": {r: fitted.get(r, pooled) for r in regions},
+        "bursts_measured_regions_only": {r: fitted.get(r, 0.0) for r in regions},
+    }
+    runs = {
+        name: _tail_summary(simulate(df, replace(cfg, burst_share=share, keep_draws=True), params))
+        for name, share in variants.items()
+    }
+    ind, bur = runs["independent"], runs["bursts"]
+    system_rise = bur["system"]["p95"] - ind["system"]["p95"]
+    group_rise = bur["group_p95_weighted"] - ind["group_p95_weighted"]
+    widening = {
+        r: bur["by_region"][r]["width_p05_p95"] / ind["by_region"][r]["width_p05_p95"]
+        for r in ind["by_region"] if ind["by_region"][r]["width_p05_p95"] > 0
+    }
+    region_rise = {
+        r: bur["by_region"][r]["p95"] - ind["by_region"][r]["p95"] for r in ind["by_region"]
+    }
+    return {
+        "calibration": calibration,
+        "omega_used": variants["bursts"],
+        "variants": runs,
+        "criterion": "95th-percentile stranded share rises by more than 10 points",
+        "group_p95_rise": float(group_rise),
+        "system_p95_rise": float(system_rise),
+        "region_p95_rise": {r: float(v) for r, v in region_rise.items()},
+        "largest_region_p95_rise": max(region_rise.items(), key=lambda kv: kv[1])[0],
+        "criterion_met_group": bool(group_rise > 0.10),
+        "criterion_met_system": bool(system_rise > 0.10),
+        "criterion_met_any_region": bool(max(region_rise.values()) > 0.10),
+        "group_p95_saturated": bool(min(ind["group_p95_weighted"], bur["group_p95_weighted"]) > 0.95),
+        "group_majority_stranded_change": float(
+            bur["group_p_majority_stranded"] - ind["group_p_majority_stranded"]
+        ),
+        "group_none_stranded_change": float(
+            bur["group_p_none_stranded"] - ind["group_p_none_stranded"]
+        ),
+        "region_interval_widening": {r: float(v) for r, v in widening.items()},
+        "most_widened_region": max(widening.items(), key=lambda kv: kv[1])[0],
+        "mean_shift": {
+            k: float(bur[k] / ind[k] - 1.0)
+            for k in ("weighted_inflation_restudy", "weighted_inflation_follows_upgrade",
+                      "stranded_share_of_initial")
+        },
+        "n_draws": cfg.n_draws,
+    }

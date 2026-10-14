@@ -54,8 +54,8 @@
         75.92826982145928
       ],
       "model_range": [
-        2.327824326938818,
-        12.052207156312456
+        1.5881815998078306,
+        12.147929425919896
       ],
       "published_range": [
         5.0,
@@ -63,42 +63,49 @@
       ],
       "verdict": "fail",
       "source": "Heidari (2026) arXiv:2609.10455, 2026-09-09 (primary): https://arxiv.org/abs/2609.10455",
-      "note": "Expected to fail: the model draws withdrawal timing independently, and real withdrawals arrive in bursts. Attack (j) sweeps within-group correlation; the burst structure in time is not modeled.",
+      "note": "Expected to fail: the headline model draws withdrawal timing independently, and real withdrawals arrive in bursts. Track 2's withdrawal_bursts experiment calibrates a burst share to these dispersions and measures what it does to the cascade; matching the dispersion there is calibration, so it cannot turn this check into a pass.",
       "by_region": [
         {
           "region": "CAISO",
+          "n": 1629,
           "real": 19.97984987022498,
-          "model": 5.835321538687417
+          "model": 5.811876291512118
         },
         {
           "region": "ERCOT",
+          "n": 402,
           "real": 2.743951475499216,
-          "model": 3.226736408591484
+          "model": 3.0397825001387115
         },
         {
           "region": "ISO-NE",
+          "n": 648,
           "real": 4.259819184966678,
-          "model": 2.327824326938818
+          "model": 2.3851242188690747
         },
         {
           "region": "MISO",
+          "n": 948,
           "real": 27.391042545710267,
-          "model": 8.67847065959653
+          "model": 6.80317384496988
         },
         {
           "region": "PJM",
+          "n": 4630,
           "real": 75.92826982145928,
-          "model": 12.052207156312456
+          "model": 12.147929425919896
         },
         {
           "region": "Southeast",
+          "n": 748,
           "real": 5.257635644987424,
-          "model": 7.0587625847189175
+          "model": 3.3148358791030224
         },
         {
           "region": "West",
+          "n": 362,
           "real": 19.40302762430939,
-          "model": 8.625492955396227
+          "model": 1.5881815998078306
         }
       ]
     }

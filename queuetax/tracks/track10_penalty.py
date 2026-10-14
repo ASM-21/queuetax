@@ -557,6 +557,10 @@ def run(
 ) -> dict:
     """Coverage under the Order 2023 default, plus the sensitivities that matter."""
     signed = milestones.signed_share_after_agreement_milestone(df)
+    # Where the bar for trusting a region's agreement dates sits moves the
+    # estimate; the sweep below prices the strictest bar that keeps two regions.
+    signed["by_threshold"] = milestones.signed_share_by_threshold(df)
+    strict = [r for r in signed["by_threshold"] if r["min_coverage"] == 0.84][0]
     base_cfg = PenaltyConfig(n_draws=n_draws, signed_share_long_tenure=signed["share"])
     # The sweeps run at fewer draws than the headline. Track 2's seed study
     # puts Monte Carlo spread under half a percent, two orders of magnitude
@@ -623,6 +627,8 @@ def run(
     for label, share in (
         ("raw, including low-coverage regions", signed["raw_share"]),
         ("coverage-corrected (default)", signed["share"]),
+        (f"recording rate at least 84% ({', '.join(strict['regions'])})",
+         strict["signed_share"]),
         (f"best-recorded region ({signed['upper_region']})", signed["upper_share"]),
         ("external anchor, differential missingness", signed["implied_share"]),
         ("every late withdrawer signed (falsified)", None),

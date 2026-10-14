@@ -2,8 +2,8 @@
 # Build a throwaway environment, install QueueTax, run the pipeline, the tests
 # and the claims guard. This is what "it works" means for this repo.
 #
-#   ./verify.sh          full run, about 8 minutes
-#   ./verify.sh --quick  fewer Monte Carlo draws, about 4 minutes
+#   ./verify.sh          full run, about 35 minutes
+#   ./verify.sh --quick  fewer Monte Carlo draws, roughly half that
 set -euo pipefail
 
 MODE="${1:-}"

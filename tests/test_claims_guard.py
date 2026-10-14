@@ -97,3 +97,12 @@ def test_every_track_result_has_at_least_one_guarded_claim(results):
     prefixes = {c.key.split("_")[0] for c in claims}
     for track in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"):
         assert track in prefixes, f"no guarded claim reads results for {track}"
+
+
+def test_a_pattern_that_captures_punctuation_fails_cleanly():
+    """A greedy pattern once captured '12.1.' at the end of a sentence and the
+    guard died with a traceback that named no claim. It must report instead."""
+    claim = check_claims.Claim("greedy", r"against ([\d.]+)", lambda: 12.1, str)
+    ok, message = claim.check("dispersion is 75.9 in PJM against 12.1. Next sentence.")
+    assert ok is False
+    assert "not a number" in message and "tighten" in message

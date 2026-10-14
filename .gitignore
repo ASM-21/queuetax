@@ -5,6 +5,9 @@ __pycache__/
 .venv/
 data/cache/
 data/*.xlsx
+# tools/fetch_data.py writes through a .part file; an interrupted download
+# would otherwise leave 14 MB of Berkeley Lab data that `git add -A` commits.
+data/*.part
 # Berkeley Lab's cost workbooks and the parameters fitted to them. The NOTICE
 # says this data is not redistributed, and `data/*.xlsx` above only matches one
 # directory level, so without this line `git add -A` after running

@@ -6,6 +6,11 @@ which is a property of the sandbox and not of Berkeley Lab, so the file
 is obtained from the GitHub mirror keanuhea/interconnection-queue-analysis and
 cached under data/. Nothing is re-cleaned: the sheet is read as published.
 
+The exact file is pinned in data/queue_source.json: the mirror commit, the
+byte count and the SHA-256. tools/fetch_data.py refuses anything else, the
+pipeline records the digest of the file it actually read, and the claims guard
+refuses results computed from a different one.
+
 Two ingest traps are load-bearing and both are pinned by tests:
 
 1. Dates are Excel serial day numbers with origin 1899-12-30. Parsing them with
@@ -19,7 +24,10 @@ Two ingest traps are load-bearing and both are pinned by tests:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -28,11 +36,16 @@ import pandas as pd
 from . import schema
 
 SHEET = "03. Complete Queue Data"
-DEFAULT_FILE = "LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx"
-MIRROR_TARBALL = (
-    "https://codeload.github.com/keanuhea/interconnection-queue-analysis/"
-    "tar.gz/refs/heads/main"
-)
+SOURCE_PIN = Path(__file__).resolve().parents[2] / "data" / "queue_source.json"
+
+
+@lru_cache(maxsize=1)
+def pinned_source() -> dict:
+    """The input file the documented results were computed from."""
+    return json.loads(SOURCE_PIN.read_text())
+
+
+DEFAULT_FILE = pinned_source()["file"]
 
 #: Dataset closes at the end of 2024; pending projects are censored here.
 DATA_END = pd.Timestamp("2024-12-31")
@@ -49,6 +62,38 @@ def data_path(filename: str = DEFAULT_FILE) -> Path:
         return Path(env)
     here = Path(__file__).resolve().parents[2]
     return here / "data" / filename
+
+
+def require_data(path: Path) -> Path:
+    """Fail with instructions, not a bare traceback, when the workbook is missing."""
+    if not path.exists():
+        pin = pinned_source()
+        raise FileNotFoundError(
+            f"{path} not found. Run tools/fetch_data.py, which downloads it from "
+            f"{pin['mirror']['repository']} at commit {pin['mirror']['commit'][:12]} "
+            "and checks its SHA-256."
+        )
+    return path
+
+
+def file_sha256(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def input_fingerprint(path: str | Path | None = None) -> dict:
+    """Which file a run actually read, and whether it is the pinned one."""
+    path = require_data(Path(path) if path is not None else data_path())
+    digest = file_sha256(path)
+    return {
+        "file": path.name,
+        "bytes": int(path.stat().st_size),
+        "sha256": digest,
+        "matches_pinned": digest == pinned_source()["sha256"],
+    }
 
 
 def parse_excel_serial(series: pd.Series) -> pd.Series:
@@ -76,12 +121,7 @@ def load_queue(
     generation_only: bool = True,
 ) -> pd.DataFrame:
     """Read the LBNL workbook and return the canonical project frame."""
-    path = Path(path) if path is not None else data_path()
-    if not path.exists():
-        raise FileNotFoundError(
-            f"{path} not found. Run tools/fetch_data.py, which downloads the "
-            f"GitHub mirror tarball ({MIRROR_TARBALL})."
-        )
+    path = require_data(Path(path) if path is not None else data_path())
     raw = pd.read_excel(path, sheet_name=SHEET, skiprows=1)
     return normalize(raw, min_year=min_year, generation_only=generation_only)
 

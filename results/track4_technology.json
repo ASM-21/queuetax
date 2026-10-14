@@ -279,33 +279,33 @@
   "interaction_test": {
     "n": 32493,
     "n_loci": 3662,
-    "intercept_usd_per_kw": -0.3513139058660221,
+    "intercept_usd_per_kw": -0.3513139058660224,
     "coefficients_usd_per_kw": {
-      "Gas": -0.6041851236311813,
-      "Offshore Wind": 0.3571941412454588,
-      "Other": -0.5737490136643396,
-      "Solar": 0.252321219243408,
-      "Solar+Battery": 1.202494575169267,
-      "Wind": 0.15832181745558693
+      "Gas": -0.6041851236311803,
+      "Offshore Wind": 0.3571941412454583,
+      "Other": -0.5737490136643388,
+      "Solar": 0.2523212192434084,
+      "Solar+Battery": 1.2024945751692653,
+      "Wind": 0.15832181745558743
     },
-    "f_stat": 1.0772409297575112,
-    "f_pvalue": 0.3735465652922204,
-    "r_squared": 3.244167329685688e-05,
+    "f_stat": 1.0772409297575052,
+    "f_pvalue": 0.3735465652922242,
+    "r_squared": 3.244167329641279e-05,
     "reference_technology": "Battery"
   },
   "regime_interaction_test": {
     "n": 32493,
     "n_loci": 3662,
     "coefficients_usd_per_kw": {
-      "Gas": 73.1035742844604,
-      "Offshore Wind": 57.0273012127668,
+      "Gas": 73.10357428446059,
+      "Offshore Wind": 57.027301212766666,
       "Other": 182.21917817596258,
-      "Solar": -74.62899319203254,
-      "Solar+Battery": -29.436731893401014,
-      "Wind": 16.948280686077236
+      "Solar": -74.62899319203251,
+      "Solar+Battery": -29.436731893400907,
+      "Wind": 16.948280686077325
     },
-    "f_stat": 6.167867783628437,
-    "f_pvalue": 1.8906890138174177e-06,
+    "f_stat": 6.167867783628423,
+    "f_pvalue": 1.8906890138174813e-06,
     "reference_technology": "Battery",
     "by_technology": [
       {

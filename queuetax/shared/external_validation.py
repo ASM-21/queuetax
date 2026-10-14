@@ -16,17 +16,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from . import evidence, hazard
-
-
-def dispersion_index(dates: pd.Series) -> float:
-    """Variance over mean of monthly event counts. Independent arrivals give 1."""
-    months = dates.dt.to_period("M")
-    counts = months.value_counts()
-    full = counts.reindex(
-        pd.period_range(counts.index.min(), counts.index.max(), freq="M"), fill_value=0
-    )
-    return float(full.var() / full.mean()) if full.mean() > 0 else float("nan")
+from . import bursts, evidence, hazard
+from .bursts import dispersion_index  # noqa: F401  (one definition, re-exported)
 
 
 def withdrawal_clustering(df: pd.DataFrame, seed: int = 20260904) -> dict:
@@ -37,19 +28,25 @@ def withdrawal_clustering(df: pd.DataFrame, seed: int = 20260904) -> dict:
     dates gives the dispersion the model implies. Comparing it with the real
     withdrawal dates tests the independence assumption directly, and the
     expectation, per Heidari (2026), is that the model fails.
+
+    Both sides are computed on the same projects: withdrawn requests that
+    report a withdrawal date. An earlier version simulated every withdrawn
+    request but compared it with the dated ones only. Dispersion grows with
+    the event count, so in West (7.5% dated) and Southeast (33%) the model
+    side was inflated against the series it was compared with.
     """
     rng = np.random.default_rng(seed)
     samplers, _ = hazard.region_tenure_samplers(df)
     rows = []
-    for region, g in df[df["outcome"] == "withdrawn"].groupby("region"):
-        real = g["wd_date"].dropna()
-        if real.dt.to_period("M").nunique() < 24:
+    for region, w in bursts.dated_withdrawals(df).groupby("region"):
+        if w["wd_date"].dt.to_period("M").nunique() < bursts.MIN_MONTHS:
             continue
-        tenure = samplers[region].sample(len(g), rng)
-        simulated = g["q_date"] + pd.to_timedelta(tenure, unit="D")
+        tenure = samplers[region].sample(len(w), rng)
+        simulated = w["q_date"] + pd.to_timedelta(tenure, unit="D")
         rows.append({
             "region": str(region),
-            "real": dispersion_index(real),
+            "n": int(len(w)),
+            "real": dispersion_index(w["wd_date"]),
             "model": dispersion_index(simulated),
         })
     table = pd.DataFrame(rows)
@@ -133,10 +130,12 @@ def scorecard(df: pd.DataFrame, track2: dict, track10: dict) -> dict:
         "published_range": clustering["published_range"],
         "verdict": "fail" if clustering["model_understates_clustering"] else "pass",
         "source": clustering["source"],
-        "note": ("Expected to fail: the model draws withdrawal timing "
-                 "independently, and real withdrawals arrive in bursts. Attack "
-                 "(j) sweeps within-group correlation; the burst structure in "
-                 "time is not modeled."),
+        "note": ("Expected to fail: the headline model draws withdrawal "
+                 "timing independently, and real withdrawals arrive in bursts. "
+                 "Track 2's withdrawal_bursts experiment calibrates a burst "
+                 "share to these dispersions and measures what it does to the "
+                 "cascade; matching the dispersion there is calibration, so it "
+                 "cannot turn this check into a pass."),
         "by_region": clustering["by_region"],
     }
 

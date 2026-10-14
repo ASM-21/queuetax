@@ -118,7 +118,9 @@ def post_agreement_withdrawal_share(df: pd.DataFrame) -> dict:
 
 
 def signed_share_after_agreement_milestone(
-    df: pd.DataFrame, agreement_day: float | None = None
+    df: pd.DataFrame,
+    agreement_day: float | None = None,
+    min_coverage: float = MIN_AGREEMENT_DATE_COVERAGE,
 ) -> dict:
     """Of projects that withdrew after the agreement milestone, how many had signed?
 
@@ -159,7 +161,7 @@ def signed_share_after_agreement_milestone(
         c = coverage.get(str(region), 0.0)
         observed = float(g["ia_date"].notna().mean())
         corrected = min(observed / c, 1.0) if c > 0 else float("nan")
-        informative = c >= MIN_AGREEMENT_DATE_COVERAGE
+        informative = c >= min_coverage
         by_region[str(region)] = {
             "n": int(len(g)), "observed": observed, "coverage": c,
             "corrected": corrected, "informative": bool(informative),
@@ -200,6 +202,35 @@ def signed_share_after_agreement_milestone(
             "implied_relative_recording_rate_for_withdrawn_signers": float(relative_recording),
         },
     }
+
+
+#: Recording rates at which a region's agreement dates are trusted. 0.84 is
+#: the lowest rate Berkeley Lab's 2026 edition reports among the regions it
+#: calls well recorded (CAISO); this release's own rates are lower for CAISO,
+#: so the thresholds are read against this file, not that one.
+COVERAGE_THRESHOLDS = (0.30, 0.50, 0.70, 0.84, 0.95)
+
+
+def signed_share_by_threshold(
+    df: pd.DataFrame, thresholds: tuple[float, ...] = COVERAGE_THRESHOLDS
+) -> list[dict]:
+    """How the signed share moves with the recording rate a region must clear.
+
+    The default trusts regions recording at least half of signed agreements.
+    A stricter bar drops regions and moves the estimate; a looser one admits
+    regions whose missing dates are mostly recording gaps. The sweep shows
+    which conclusion depends on where the bar sits.
+    """
+    rows = []
+    for threshold in thresholds:
+        est = signed_share_after_agreement_milestone(df, min_coverage=threshold)
+        rows.append({
+            "min_coverage": float(threshold),
+            "signed_share": est["share"],
+            "regions": est["informative_regions"],
+            "n": est["n"],
+        })
+    return rows
 
 
 def agreement_timing_by_cohort(df: pd.DataFrame) -> list[dict]:

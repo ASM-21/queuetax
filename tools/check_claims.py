@@ -54,7 +54,12 @@ class Claim:
             return False, f"claim text not found in the docs: /{self.pattern}/"
         expected = self.value()
         for raw in found:
-            quoted = float(str(raw).replace(",", "").replace("%", "").replace("x", ""))
+            try:
+                quoted = float(str(raw).replace(",", "").replace("%", "").replace("x", ""))
+            except ValueError:
+                # A pattern that captures trailing punctuation used to crash
+                # the whole guard with a traceback naming no claim.
+                return False, f"pattern captured {raw!r}, not a number; tighten /{self.pattern}/"
             if abs(quoted - expected) > self.tolerance:
                 return (
                     False,
@@ -82,6 +87,14 @@ def build_claims() -> list[Claim]:
     t10 = _load("track10_penalty")
     anchor = _load("anchor_sensitivity")
     ext = _load("external_validation")
+    bursts = t2["withdrawal_bursts"]
+
+    def _region(rows: list, name: str) -> dict:
+        return [r for r in rows if r["region"] == name][0]
+
+    def _threshold(track10: dict, bar: float) -> float:
+        rows = track10["signed_share_measurement"]["by_threshold"]
+        return [r for r in rows if r["min_coverage"] == bar][0]["signed_share"]
 
     pct = lambda v: f"{v:.1f}%"  # noqa: E731
     mult = lambda v: f"{v:.2f}x"  # noqa: E731
@@ -186,6 +199,8 @@ def build_claims() -> list[Claim]:
         # block's alignment collapses to single spaces here.
         Claim("meta_tests_layout", r"tests/ ([\d]+) tests",
               lambda: float(meta["n_tests"]), plain),
+        Claim("meta_figures_layout", r"figures/ ([\d]+) figures",
+              lambda: float(meta["n_figures"]), plain),
         Claim("t9_spread", r"([\d.]+)x between the highest and lowest of 65 utilities",
               lambda: d("spread", "ratio_max_over_min", source=t9), mult, 0.01),
         Claim("t9_null_spread", r"produces a spread of ([\d.]+)x on its own",
@@ -265,6 +280,46 @@ def build_claims() -> list[Claim]:
               plain, 0.05),
         Claim("t8_survived", r"([\d]+) of ten attacks",
               lambda: float(t8["n_survived"]), plain),
+        # --- withdrawal bursts (F15) and the signed-share threshold sweep ---
+        Claim("ext_pjm_dispersion_real", r"(\d+(?:\.\d+)?) in PJM against",
+              lambda: _region(ext["checks"]["withdrawal_clustering"]["by_region"], "PJM")["real"],
+              plain, 0.05),
+        Claim("ext_pjm_dispersion_model", r"in PJM against (\d+(?:\.\d+)?)",
+              lambda: _region(ext["checks"]["withdrawal_clustering"]["by_region"], "PJM")["model"],
+              plain, 0.05),
+        # Fitted burst shares, quoted as whole percentages, hence the tolerance.
+        *[
+            Claim(f"burst_omega_{region}", rf"(\d+)% of {re.escape(region)}'s",
+                  (lambda r=region: _region(bursts["calibration"]["by_region"], r)["omega"] * 100),
+                  pct, 0.5)
+            for region in ("PJM", "MISO", "CAISO", "ISO-NE")
+        ],
+        Claim("burst_pooled", r"fitted regions' median of ([\d.]+)",
+              lambda: bursts["calibration"]["pooled_omega"], plain, 0.005),
+        Claim("burst_system_p95", r"The system's moves ([\d.]+) points down",
+              lambda: -bursts["system_p95_rise"] * 100, plain, 0.05),
+        Claim("burst_largest_region",
+              r"(?:largest regional rise is|rises by more than) ([\d.]+) points",
+              lambda: max(bursts["region_p95_rise"].values()) * 100, plain, 0.05),
+        Claim("burst_miso_widening", r"(?:is|MISO's) ([\d.]+) times as wide",
+              lambda: bursts["region_interval_widening"]["MISO"], plain, 0.005),
+        Claim("burst_none_stranded", r"strands nothing at all rises by ([\d.]+) points",
+              lambda: bursts["group_none_stranded_change"] * 100, plain, 0.05),
+        Claim("burst_group_p95", r"own 95th percentile\s+is about ([\d.]+)%",
+              lambda: min(v["group_p95_weighted"] for v in bursts["variants"].values()) * 100,
+              pct, 1.0),
+        Claim("burst_headline_shift", r"the headline moves ([\d.]+)%",
+              lambda: abs(bursts["mean_shift"]["weighted_inflation_follows_upgrade"]) * 100,
+              pct, 0.05),
+        Claim("t10_threshold_west", r"admit West gives ([\d.]+)%",
+              lambda: _threshold(t10, 0.30) * 100, pct, 0.05),
+        Claim("t10_threshold_ercot", r"ERCOT alone,\s+gives ([\d.]+)%",
+              lambda: _threshold(t10, 0.95) * 100, pct, 0.05),
+        Claim("t10_threshold_84", r"keeps ERCOT and MISO and gives ([\d.]+)%",
+              lambda: _threshold(t10, 0.84) * 100, pct, 0.05),
+        Claim("t10_threshold_84_coverage", r"at\s+which coverage is ([\d.]+)%",
+              lambda: [r for r in t10["signed_share_sweep"] if "84%" in r["label"]][0][
+                  "coverage_ratio"] * 100, pct, 0.05),
     ]
 
 
@@ -291,6 +346,9 @@ REQUIRED_CAVEATS = [
      "F12's revision history must stay attached to its headline"),
     ("Collected is not delivered",
      "coverage must never be quoted without the destination caveat"),
+    ("calibration, not a validation",
+     "F15's burst share is fitted to the dispersion it reproduces; matching it is "
+     "not evidence"),
 ]
 
 #: Phrasings that overstate what a nine-region, one-country, modeled-cost study
@@ -362,6 +420,21 @@ def _reject_quick_results() -> str | None:
             f"({mode.get('cascade_draws')} Monte Carlo draws). Documented "
             "figures come from the full pipeline and will not match. "
             "Run: python -m queuetax.run_all"
+        )
+    pin = json.loads((ROOT / "data" / "queue_source.json").read_text())
+    used = mode.get("input")
+    if used is None:
+        print(
+            "[warn] results/ does not record which queue workbook it was computed "
+            "from, so it cannot be confirmed as the pinned one. Rerun the pipeline "
+            "to record it."
+        )
+    elif used.get("sha256") != pin["sha256"]:
+        return (
+            "results/ was computed from a queue workbook with SHA-256 "
+            f"{str(used.get('sha256'))[:16]}..., not the pinned file the documented "
+            f"figures refer to ({pin['sha256'][:16]}...). "
+            "Run: python tools/fetch_data.py, then python -m queuetax.run_all"
         )
     if not mode.get("complete", True):
         # Not fatal: a partial run is the normal way to iterate on one track,

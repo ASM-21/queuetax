@@ -65,7 +65,10 @@ it would settle:
    agreement dates for 92% of MISO, 98% of SPP and 95% of ERCOT requests. Rerun
    `signed_share_after_agreement_milestone` against it. Is the share of late
    withdrawals that had signed above 30%, and does coverage move more than ten
-   points? Track 10's sweep says what each answer would imply.
+   points? Track 10's sweep says what each answer would imply. Partly answered
+   in October 2026 for this release: no recording bar it allows puts the share
+   above a quarter (10.3% to 21.1%, `signed_share_measurement.by_threshold`).
+   The 2026 edition is still the real test.
 4. **Proportional impact against per-MW allocation**, for the pending PJM
    compliance proceeding. When the largest distribution-factor contributor to
    a shared upgrade withdraws, is the survivor multiplier under proportional
@@ -82,10 +85,16 @@ it would settle:
    Where large loads are studied alongside generators, would withdrawal of a
    300 MW load strand at least 10% of the shared upgrade cost assigned to
    co-studied generators?
-8. **Withdrawal bursts.** The external validation fails on clustering: real
-   monthly dispersion reaches 75.9 in PJM against 12.1 from the model. Does
-   drawing withdrawals with the observed burst structure raise the 95th
-   percentile stranded share by more than ten points?
+8. **Withdrawal bursts. Answered no, October 2026 (F15).** The external
+   validation fails on clustering: real monthly dispersion reaches 75.9 in PJM
+   against 12.1 from the model. Does drawing withdrawals with the observed burst
+   structure raise the 95th percentile stranded share by more than ten points?
+   Fitted to each region's dispersion, bursts raise no region's by more than
+   1.5 points; they widen the range, mostly downward. The follow-up the answer
+   points to: tie each cohort's burst to its study calendar. Order No. 2023
+   puts decision points directly after study results, which would move bursts
+   systematically after scoping and change how many projects leave late, not
+   just when they leave together. That needs the study dates in item 6.
 
 ## 4. Explain the cost escalation the model cannot
 
@@ -112,7 +121,9 @@ agreement dates rather than asserted, but the bracket is wide: the cascade runs
 1.48x to 2.14x across it, which is most of the headline's uncertainty. System
 impact study completion dates, which is when the cost estimate actually lands,
 would close it. Those exist in ISO queue postings and study reports, not in the
-LBNL file.
+LBNL file. They now matter twice: F15's burst experiment draws a cohort's
+shared withdrawal date independently of when its costs are scoped, while real
+decision points follow study results by design.
 
 ## 7. Withdrawal timing where it is not reported
 

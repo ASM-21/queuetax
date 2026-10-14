@@ -1,0 +1,15 @@
+{
+  "description": "The one input file every documented figure was computed from. tools/fetch_data.py downloads it and refuses it unless its SHA-256 matches; the pipeline records the digest of the file it actually read; tools/check_claims.py refuses results computed from any other file. Change this only together with a full pipeline run.",
+  "dataset": "Lawrence Berkeley National Laboratory, Queued Up: 2025 Edition, data file through 2024 (v2)",
+  "publisher_page": "https://emp.lbl.gov/queues",
+  "file": "LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx",
+  "bytes": 14071996,
+  "sha256": "d816467f629a13ef4013dee000129d61f8e4d7fcd8ba514c404a4e140dfec991",
+  "mirror": {
+    "repository": "https://github.com/keanuhea/interconnection-queue-analysis",
+    "commit": "e630d9ca74da4f2c64c31b83d0c802218500eff4",
+    "commit_date": "2026-05-18",
+    "path": "data/LBNL_Ix_Queue_Data_File_thru2024_v2.xlsx",
+    "git_blob": "4772faa3293972b57ae11d1b467d32705ac5542b"
+  }
+}

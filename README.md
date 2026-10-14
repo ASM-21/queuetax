@@ -94,7 +94,9 @@ exceeded every forfeited deposit. Three checks fail and are reported as
 failures, in `results/external_validation.json`: withdrawal timing is more
 bursty than the model allows, current agreement timelines are later than the
 pooled median it uses, and this data release under-records withdrawals by
-agreement-signers.
+agreement-signers. The first of those became an experiment. With bursts fitted
+to the observed ones, the cascade's range widens but its upper tail does not
+rise, and the headline moves 1.3% (finding F15).
 
 ## Building on this
 
@@ -244,6 +246,21 @@ inflation ranges from 1.58x in ERCOT to 2.24x across the nine regions, with PJM
 sixth of nine. Regional variation is mostly one variable wearing a regional
 label: it correlates with the regional withdrawal rate at r = 0.74 (p = 0.02).
 
+**Withdrawals come in bursts, and bursts widen the cascade's range rather than
+raise its top.** Real monthly withdrawal counts are far more dispersed than
+independent timing produces, 75.9 in PJM against 12.1. Fitting the share of
+withdrawals that leave on their study cohort's shared date reproduces each
+region's burstiness with about half synchronized in PJM, MISO and CAISO, and
+none in ERCOT, the one region that studies requests individually rather than in
+clusters with shared decision points. Rerun with those shares, no region's
+95th-percentile stranded share rises by more than 1.5 points, against the ten
+points the question was registered with. The bands widen instead, mostly
+downward, with MISO's 1.74 times as wide: a cohort that leaves together before
+its upgrade is scoped strands nothing, while small groups were already at the
+ceiling when they leave together after it.
+
+![Withdrawal bursts: real dispersion, and the cascade's range with and without them](figures/fig9_track2_bursts.png)
+
 **A technology-neutral rule is not a technology-neutral outcome.** Switching
 between cost causation and postage stamping inside a cluster moves almost
 nothing, for an arithmetic reason: at a saturated locus the two rules are the
@@ -272,6 +289,13 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 - **Provenance is separated.** Real records and modeled dollars are labelled at
   the schema level ([`schema.py`](queuetax/shared/schema.py)) and in every
   results file.
+- **The input is pinned, end to end.** `data/queue_source.json` names the one
+  workbook every figure here was computed from: the mirror commit, the size and
+  the SHA-256. `tools/fetch_data.py` refuses any other file, every run records
+  the digest of the file it actually read, and the claims guard refuses results
+  computed from a different one. Before October 2026 the fetch took whatever
+  the mirror's main branch held; the full pipeline was rerun on the pinned file
+  and every documented figure reproduced.
 - **Two ingest traps are pinned by tests.** LBNL dates are Excel serials needing
   the 1899-12-30 origin, and outcomes must come from status: only 50.8% of
   withdrawn projects report a withdrawal date, so a date-based rule would
@@ -306,7 +330,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 210 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 244 tests cover the rest.
 - **It is checked against what actually happened, and the failures are
   published.** `results/external_validation.json` scores the mechanisms against
   2024-2026 cluster outcomes: three pass and three fail, and the failures bound
@@ -329,7 +353,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   committed results under different numpy, scipy and scikit-learn versions,
   including the Cox model and the signed-rank test.
 - **Attacks are on the record.** [FALSIFICATION.md](FALSIFICATION.md) documents
-  nine deliberate attempts to break these claims, what survived, what got
+  ten deliberate attempts to break these claims, what survived, what got
   rescoped, and the three statistical traps caught during the build.
 
 ## What this cannot tell you
@@ -349,24 +373,26 @@ doubling of assigned cost; queue congestion and exposure alone produce only
 
 ```
 queuetax/shared/     schema, LBNL ingest, cost synthesis, allocation engine,
-                     withdrawal hazard, observed milestones, held-out
-                     validation, the observed-cost substitution seam
+                     withdrawal hazard, withdrawal bursts, observed
+                     milestones, held-out and external validation, the
+                     observed-cost substitution seam
 queuetax/tracks/     ten independent tracks, one question each
 tools/               fetch_data.py, fetch_cost_data.py, fit_observed_costs.py,
                      calibrate_costs.py, exponent_robustness.py,
                      anchor_sensitivity.py, collect_meta.py, check_claims.py
 results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
-figures/             eight figures
-tests/               210 tests
+figures/             9 figures
+data/                queue_source.json (the input pin) and external/evidence.csv
+tests/               244 tests
 ```
 
 ## Reproduce
 
 ```bash
 pip install -e ".[dev]"
-python tools/fetch_data.py         # LBNL workbook, ~14 MB, from the GitHub mirror
-python -m queuetax.run_all         # ~6 min; --quick for fewer draws
+python tools/fetch_data.py         # LBNL workbook, ~14 MB, pinned and SHA-256 checked
+python -m queuetax.run_all         # ~25 min from a cold cache; --quick for fewer draws
 pytest -q
 python tools/check_claims.py
 ```
@@ -393,6 +419,9 @@ peers.
 ## Data and license
 
 Code is Apache-2.0. The LBNL workbook is not redistributed here;
-`tools/fetch_data.py` downloads it, and [NOTICE](NOTICE) records the provenance,
-what is not Berkeley Lab's, and the terms the data keeps. If you use QueueTax,
-cite Berkeley Lab for the queue data.
+`tools/fetch_data.py` downloads it from a public mirror pinned to one commit
+and checks its SHA-256, and [NOTICE](NOTICE) records the provenance, what is
+not Berkeley Lab's, and the terms the data keeps. If you have Berkeley Lab's
+own copy, `python tools/fetch_data.py --from-file <path>` says whether it is
+byte-identical to the file the results came from. If you use QueueTax, cite
+Berkeley Lab for the queue data.

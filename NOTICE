@@ -17,8 +17,12 @@ The workbook is NOT redistributed here. tools/fetch_data.py downloads it at
 build time from the public GitHub mirror
 https://github.com/keanuhea/interconnection-queue-analysis, which was used
 because the build environment's network allowlist does not include Berkeley
-Lab's hosts. If you can reach emp.lbl.gov, prefer the original source and point
-QUEUETAX_DATA at your copy.
+Lab's hosts. The download is pinned to one commit of that mirror and checked
+against the SHA-256 recorded in data/queue_source.json; any other file is
+refused, and results computed from one will not verify. If you can reach
+emp.lbl.gov, Berkeley Lab's own copy is the authoritative source:
+`python tools/fetch_data.py --from-file <your copy>` reports whether it is
+byte-identical to the pinned file the documented results were computed from.
 
 If you use QueueTax, cite Berkeley Lab for the queue data as well as this
 repository. The queue records, capacities, technologies, locations, request
