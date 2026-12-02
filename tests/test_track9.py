@@ -111,12 +111,22 @@ def test_raw_spread_comparison_would_have_been_misleading(results):
 def test_worked_example_reports_rank_not_just_a_number(results):
     """A single utility's exposure means nothing without its position among
     peers, given how much of the spread is noise."""
-    ppl = results["track9_utility"]["worked_example_ppl"]
-    assert ppl["available"]
-    assert ppl["region"] == "PJM"
-    rank, total = ppl["rank_in_region"]
+    ex = results["track9_utility"]["worked_example"]
+    assert ex["available"]
+    assert ex["region"] == "PJM"
+    rank, total = ex["rank_in_region"]
     assert 1 <= rank <= total
-    assert abs(ppl["weighted_inflation"] - ppl["region_median_inflation"]) < 0.2
+    assert abs(ex["weighted_inflation"] - ex["region_median_inflation"]) < 0.2
+
+
+def test_worked_example_is_picked_by_rule_not_by_result(results):
+    """The example must be the PJM owner with the most study groups, so nobody
+    can choose a utility because its number tells a convenient story."""
+    payload = results["track9_utility"]
+    pjm = [r for r in payload["table"] if r["region"] == "PJM"]
+    largest = max(pjm, key=lambda r: r["n_groups"])
+    assert payload["worked_example"]["utility"] == largest["utility"]
+    assert payload["worked_example"]["n_groups"] == largest["n_groups"]
 
 
 def test_variance_decomposition_sums_to_one(results):

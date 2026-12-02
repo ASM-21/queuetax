@@ -169,7 +169,9 @@ def fig_track9_utility(payload: dict) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4), width_ratios=[2, 1])
 
     values = table["weighted_inflation"].to_numpy(float)
-    colors = [ACCENT if u.upper() == "PPL" else MUTED for u in table["utility"]]
+    ex = payload.get("worked_example", {})
+    colors = [ACCENT if (u, r) == (ex.get("utility"), ex.get("region")) else MUTED
+              for u, r in zip(table["utility"], table["region"])]
     axes[0].bar(range(len(values)), values, color=colors, width=0.9)
     axes[0].axhline(np.median(values), color=SECOND, linewidth=1.2, linestyle="--",
                     label="median utility")

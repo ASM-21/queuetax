@@ -208,9 +208,25 @@ def compare_to_regional_spread(table: pd.DataFrame, regional_table: pd.DataFrame
     return out
 
 
-def worked_example(table: pd.DataFrame, utility: str = "PPL") -> dict:
-    """One utility's own exposure, in the terms its interconnection team uses."""
-    match = table[table["utility"].str.upper() == utility.upper()]
+def example_utility(table: pd.DataFrame, region: str = "PJM") -> str:
+    """The worked example is picked by a fixed rule, not by its result: the
+    transmission owner with the most study groups in the region, which is also
+    the one whose number rests on the most data."""
+    block = table[table["region"] == region]
+    return str(block.sort_values(["n_groups", "utility"], ascending=[False, True])
+               .iloc[0]["utility"])
+
+
+def worked_example(table: pd.DataFrame, utility: str | None = None,
+                   region: str = "PJM") -> dict:
+    """One utility's own exposure, in the terms its interconnection team uses.
+
+    Matched on region as well as name: some owners (AEP, for one) report
+    in more than one region, and each region is a separate row."""
+    if utility is None:
+        utility = example_utility(table, region)
+    match = table[(table["utility"].str.upper() == utility.upper())
+                  & (table["region"] == region)]
     if match.empty:
         return {"available": False, "utility": utility}
     row = match.iloc[0]
@@ -255,5 +271,5 @@ def run(
         "permutation_null": permutation_null(labelled, table, n_permutations=n_permutations),
         "variance_decomposition": variance_decomposition(table),
         "versus_regional": compare_to_regional_spread(table, regional_table),
-        "worked_example_ppl": worked_example(table, "PPL"),
+        "worked_example": worked_example(table),
     }

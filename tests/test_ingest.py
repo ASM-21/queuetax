@@ -71,7 +71,7 @@ def test_hybrid_capacity_is_summed_across_mw_columns():
             "mw3": [np.nan],
             "region": ["PJM"],
             "entity": ["PJM"],
-            "utility": ["PPL"],
+            "utility": ["AEP"],
             "cluster": [None],
             "service": ["NRIS"],
             "project_type": ["Generation"],

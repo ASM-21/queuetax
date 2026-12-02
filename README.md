@@ -410,11 +410,11 @@ summary statistics. No non-public, internal, confidential or
 commercially sensitive information appears anywhere in this repository or its
 history.
 
-That matters most for track 9, which reports exposure by transmission owner and
-uses one PJM transmission owner as its worked example. Those figures are derived
-entirely from the public LBNL queue, and given that track's own finding, that
-utility's number is statistically indistinguishable from the median of its
-peers.
+Track 9 reports exposure by transmission owner. Its worked example is picked by
+rule, not by result: the PJM owner with the most study groups (AEP). Those
+figures are derived entirely from the public LBNL queue, and given that track's
+own finding, that utility's number is statistically indistinguishable from the
+median of its peers.
 
 ## Data and license
 
