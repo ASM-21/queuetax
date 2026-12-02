@@ -716,17 +716,17 @@
     },
     "west_exceeds_cross_region": true
   },
-  "worked_example_ppl": {
+  "worked_example": {
     "available": true,
-    "utility": "PPL",
+    "utility": "AEP",
     "region": "PJM",
-    "n_groups": 98,
-    "n_projects": 349,
-    "weighted_inflation": 1.797056618041088,
-    "stranded_share_of_initial": 0.6050654895933012,
-    "mean_survivor_mw_share": 0.26230108380551875,
+    "n_groups": 267,
+    "n_projects": 868,
+    "weighted_inflation": 1.7455991108448161,
+    "stranded_share_of_initial": 0.6081649385146042,
+    "mean_survivor_mw_share": 0.26231278664580554,
     "rank_in_region": [
-      7,
+      11,
       16
     ],
     "region_median_inflation": 1.7736734989380674

@@ -330,7 +330,7 @@ doubling of assigned cost; queue congestion and exposure alone produce only
   failures are published, not fixed by re-fitting.
 - **The claims are guarded.** `tools/check_claims.py` pairs every figure in this
   file with the results that produce it, fails on drift, requires the caveats to
-  stay, and rejects overclaiming phrasings. 244 tests cover the rest.
+  stay, and rejects overclaiming phrasings. 245 tests cover the rest.
 - **It is checked against what actually happened, and the failures are
   published.** `results/external_validation.json` scores the mechanisms against
   2024-2026 cluster outcomes: three pass and three fail, and the failures bound
@@ -384,7 +384,7 @@ results/             one JSON per track plus validation.json, meta.json and
                      run_mode.json, which is what check_claims verifies against
 figures/             9 figures
 data/                queue_source.json (the input pin) and external/evidence.csv
-tests/               244 tests
+tests/               245 tests
 ```
 
 ## Reproduce
@@ -410,11 +410,11 @@ summary statistics. No non-public, internal, confidential or
 commercially sensitive information appears anywhere in this repository or its
 history.
 
-That matters most for track 9, which reports exposure by transmission owner and
-uses one PJM transmission owner as its worked example. Those figures are derived
-entirely from the public LBNL queue, and given that track's own finding, that
-utility's number is statistically indistinguishable from the median of its
-peers.
+Track 9 reports exposure by transmission owner. Its worked example is picked by
+rule, not by result: the PJM owner with the most study groups (AEP). Those
+figures are derived entirely from the public LBNL queue, and given that track's
+own finding, that utility's number is statistically indistinguishable from the
+median of its peers.
 
 ## Data and license
 

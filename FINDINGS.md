@@ -246,11 +246,12 @@ on the standard deviation), and the region explains 23.3% of utility-level
 variance against 42.0% under random labels, so utilities do differ, by roughly a
 quarter of what the raw numbers suggest.
 
-**Worked example.** PPL Electric Utilities carries 98 study groups and 349
-projects in this population, with survivors exposed to 1.80x and 60.5% of scoped
-cost stranded under a sunk-cost rule. That is seventh of sixteen PJM utilities
-and within 0.03x of the PJM median, which given the null is the honest reading:
-indistinguishable from typical.
+**Worked example.** The example is picked by rule rather than by result: the
+PJM transmission owner with the most study groups, which is AEP. It carries 267
+study groups and 868 projects in this population, with survivors exposed to
+1.75x and 60.8% of scoped cost stranded under a sunk-cost rule. That is eleventh
+of sixteen PJM utilities and within 0.03x of the PJM median, which given the
+null is the honest reading: indistinguishable from typical.
 
 **Rests on.** Real transmission owner labels for 89.7% of study groups. Loci
 where the modal owner holds under half the reported labels are dropped rather

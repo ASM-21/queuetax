@@ -214,8 +214,11 @@ def build_claims() -> list[Claim]:
         Claim("t9_null_between", r"against ([\d.]+)% under random labels",
               lambda: d("permutation_null", "null_between_region_share_mean", source=t9) * 100,
               pct, 0.05),
-        Claim("t9_ppl", r"survivors exposed to ([\d.]+)x",
-              lambda: d("worked_example_ppl", "weighted_inflation", source=t9), mult, 0.01),
+        Claim("t9_example", r"survivors exposed to ([\d.]+)x",
+              lambda: d("worked_example", "weighted_inflation", source=t9), mult, 0.01),
+        Claim("t9_example_stranded", r"1\.\d+x and ([\d.]+)% of scoped cost stranded",
+              lambda: d("worked_example", "stranded_share_of_initial", source=t9) * 100,
+              pct, 0.05),
         Claim("t10_coverage", r"come to ([\d.]+)% of the cost shifted",
               lambda: d("headline", "coverage_ratio", source=t10) * 100, pct, 0.05),
         # Two phrasings, each anchored so it cannot capture a neighbouring bound:
