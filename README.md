@@ -1,5 +1,7 @@
 # QueueTax
 
+**Rule tested:** FERC Order 2023's withdrawal penalty makes a project that leaves the queue pay for the cost it shifts. **Verdict: Narrower than claimed.**
+
 ## The question
 
 When a power plant gives up on connecting to the grid, it usually leaves behind
