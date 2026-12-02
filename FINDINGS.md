@@ -456,7 +456,7 @@ F2), depth changes how exposed each member is to the others leaving (F2),
 regional variation is mostly variation in how fast the pool empties (F4), and
 the technology gradient is a gradient in who shares pools with whom (F5). The
 allocation rule matters far less than the population dynamics it is applied to,
-which is the same shape of conclusion as grid-lab's finding that locational
+which is the same shape of conclusion as [gatingfactor](https://github.com/ASM-21/gatingfactor)'s finding that locational
 facts dominate control sophistication.
 
 F12 and F14 carry that thread into the policy. The harm a withdrawal causes is

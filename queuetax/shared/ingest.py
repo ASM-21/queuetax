@@ -233,7 +233,7 @@ def cohort_outcome_rates(df: pd.DataFrame, mature_through: int = 2018) -> pd.Dat
 
     Mature = requested in or before `mature_through`, so the cohort has had
     time to resolve. Rates computed over recent cohorts are dominated by
-    still-active projects and are not comparable to grid-lab's published
+    still-active projects and are not comparable to gatingfactor's published
     figures.
     """
     mature = df[df["q_year"] <= mature_through]

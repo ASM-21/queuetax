@@ -106,7 +106,7 @@ def test_real_cluster_key_only_where_published(full_frame):
 
 
 def test_mature_cohort_rates_reproduce_grid_lab_pjm(full_frame):
-    # grid-lab track 1 reported PJM withdrawal at 68% and completion at 24%.
+    # gatingfactor track 1 reported PJM withdrawal at 68% and completion at 24%.
     # Recomputed here on mature cohorts rather than imported blindly: the
     # numbers land close, and the small gap is a cohort-window difference, not
     # a data disagreement.
