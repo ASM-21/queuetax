@@ -402,16 +402,16 @@ Every finding above has a one-line reproduce command in
 
 ## Independence
 
-QueueTax is an independent personal research project. It is not affiliated
-with, endorsed by, or produced on behalf of PPL Electric Utilities or any other
-employer, and it represents no employer's position. It uses public data only:
+QueueTax is an independent personal research project. This is independent
+personal work, done on my own time. It is not connected to my employer and uses
+no employer data, information or resources. It uses public data only:
 Berkeley Lab's published "Queued Up" release, FERC orders and published
 summary statistics. No non-public, internal, confidential or
 commercially sensitive information appears anywhere in this repository or its
 history.
 
 That matters most for track 9, which reports exposure by transmission owner and
-uses PPL Electric Utilities as its worked example. Those figures are derived
+uses one PJM transmission owner as its worked example. Those figures are derived
 entirely from the public LBNL queue, and given that track's own finding, that
 utility's number is statistically indistinguishable from the median of its
 peers.
