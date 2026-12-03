@@ -1,0 +1,28 @@
+{
+  "title": "QueueTax: interconnection cost allocation and the withdrawal cascade",
+  "upload_type": "software",
+  "description": "QueueTax measures how interconnection network upgrade cost is redistributed across a real queue population under different study methodologies and cost-causation rules, and quantifies how much of a withdrawn project's assigned cost lands on the projects still waiting behind it, and whether the withdrawal penalty FERC set in Order No. 2023 covers that shift. Ten independent tracks, each answering one falsifiable question, with a held-out validation scorecard, checks against 2024-2026 cluster outcomes and a ten-attack falsification harness. The input workbook is pinned by commit and SHA-256, and results computed from any other file do not verify. The queue population, capacities, technologies, locations, cluster labels, statuses and withdrawal timing are real, from Berkeley Lab's \"Queued Up\" dataset. The dollar figures are modeled, because Berkeley Lab's public project-level cost workbooks sit on a host outside the build environment's network allowlist; tools/fetch_cost_data.py retrieves them from an unrestricted network and the pipeline re-runs on measured dollars.",
+  "creators": [
+    {
+      "name": "Morrissey, Andrew",
+      "orcid": "0009-0004-8758-2687"
+    }
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "keywords": [
+    "interconnection queue",
+    "cost allocation",
+    "FERC Order 2023",
+    "network upgrades",
+    "power systems"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ASM-21/queuetax",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "This is independent personal work, done on my own time. It is not connected to my employer and uses no employer data, information or resources."
+}
