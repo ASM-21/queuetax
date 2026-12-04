@@ -183,7 +183,7 @@ dollar moves. The substitution itself is stated at the top of
 | 7 | Does the headline survive an independently written engine? | same inputs | second implementation, no shared allocation code | agrees to within 0.34% |
 | 8 | Can the headlines be broken on purpose? | ten attacks | falsification harness | 10 of ten attacks left the claims standing, one rescoped |
 | 9 | Is the balancing authority the right unit, or does exposure vary more between utilities inside one? | real transmission owner labels | per-utility exposure against a within-region permutation null | mostly a null: three quarters of the apparent utility spread is slicing noise |
-| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset, and what would a schedule keyed to the harm look like? | the rule's own tiers, materiality test and exemption, and which withdrawing projects actually signed | penalties collected against cost shifted; then each withdrawal's marginal contribution to what the others pay | 45.5% as written; the harm-keyed schedule is flat near 21% where the rule escalates 4x |
+| 10 | Does the Order 2023 withdrawal penalty cover the cost shift it exists to offset, and what would a schedule keyed to the harm look like? | the rule's own tiers, materiality test and exemption, and which withdrawing projects actually signed | penalties collected against cost shifted; then each withdrawal's marginal contribution to what the others pay | 46.9% as written; the harm-keyed schedule is flat near 21% where the rule escalates 4x |
 
 ## Findings
 
