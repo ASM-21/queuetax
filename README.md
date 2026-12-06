@@ -1,5 +1,7 @@
 # QueueTax
 
+[![DOI](https://zenodo.org/badge/1422638253.svg)](https://zenodo.org/badge/latest-doi/1422638253)
+
 **Rule tested:** FERC Order 2023's withdrawal penalty makes a project that leaves the queue pay for the cost it shifts. **Verdict: Narrower than claimed.**
 
 ## The question
