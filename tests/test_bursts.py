@@ -102,7 +102,10 @@ def test_the_calibration_recovers_a_planted_burst_share(full_frame):
     q = (w["q_date"] - Q_DAY_ORIGIN).dt.days.to_numpy(float)
     tenure = np.where(rng.random(len(w)) < planted,
                       np.maximum(shared - q + rng.uniform(-15, 15, len(w)), 1.0), own)
-    region.loc[w.index, "wd_date"] = w["q_date"] + pd.to_timedelta(tenure, unit="D")
+    # Floor to whole seconds: pandas 3 stores these columns at microsecond
+    # resolution and refuses a lossy nanosecond assignment.
+    planted_dates = (w["q_date"] + pd.to_timedelta(tenure, unit="D")).dt.floor("s")
+    region.loc[w.index, "wd_date"] = planted_dates
 
     fitted = bursts.calibrate(region, reps=6)["by_region"][0]
     assert abs(fitted["omega"] - planted) < 0.2, fitted["omega"]

@@ -131,24 +131,24 @@ def normalize(
 ) -> pd.DataFrame:
     """Map the published sheet onto the canonical schema."""
     df = pd.DataFrame(index=raw.index)
-    df["q_id"] = raw["q_id"].astype(str)
-    df["region"] = raw["region"].astype(str)
-    df["entity"] = raw["entity"].astype(str)
-    df["utility"] = raw["utility"].astype(str)
-    df["state"] = raw["state"].astype(str)
-    df["county"] = raw["county_state_pairs"].astype(str)
-    df["poi_name"] = raw["poi_name"].astype(str)
-    df["technology"] = raw["type_clean"].astype(str)
+    df["q_id"] = schema.as_text(raw["q_id"])
+    df["region"] = schema.as_text(raw["region"])
+    df["entity"] = schema.as_text(raw["entity"])
+    df["utility"] = schema.as_text(raw["utility"])
+    df["state"] = schema.as_text(raw["state"])
+    df["county"] = schema.as_text(raw["county_state_pairs"])
+    df["poi_name"] = schema.as_text(raw["poi_name"])
+    df["technology"] = schema.as_text(raw["type_clean"])
     df["mw"] = _total_mw(raw)
     df["q_date"] = parse_excel_serial(raw["q_date"])
     df["q_year"] = pd.to_numeric(raw["q_year"], errors="coerce")
     df["wd_date"] = parse_excel_serial(raw["wd_date"])
     df["on_date"] = parse_excel_serial(raw["on_date"])
     df["ia_date"] = parse_excel_serial(raw["ia_date"])
-    df["status"] = raw["q_status"].astype(str).str.lower()
+    df["status"] = schema.as_text(raw["q_status"]).str.lower()
     df["cluster"] = raw["cluster"]
     df["service"] = raw["service"]
-    df["project_type"] = raw["project_type"].astype(str)
+    df["project_type"] = schema.as_text(raw["project_type"])
 
     # Outcome from STATUS. See module docstring, trap 2.
     df["outcome"] = df["status"].map(schema.STATUS_TO_OUTCOME).fillna("pending")
@@ -219,11 +219,11 @@ def real_cluster_key(df: pd.DataFrame) -> pd.Series:
     has = df["cluster"].notna()
     key = pd.Series(pd.NA, index=df.index, dtype="object")
     key[has] = (
-        df.loc[has, "entity"].astype(str)
+        schema.as_text(df.loc[has, "entity"])
         + " | "
-        + df.loc[has, "cluster"].astype(str)
+        + schema.as_text(df.loc[has, "cluster"])
         + " | "
-        + df.loc[has, "county"].astype(str)
+        + schema.as_text(df.loc[has, "county"])
     )
     return key
 

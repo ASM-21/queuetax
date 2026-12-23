@@ -27,6 +27,7 @@ from scipy import stats
 
 from ..shared.cost_model import RULES, run_study
 from ..shared.costgen import DEFAULT_PARAMS, CostParams
+from ..shared.schema import as_text
 
 
 def paired_frame(
@@ -137,7 +138,7 @@ def real_cluster_check(
         return {"available": False}
     entities = sorted(have["entity"].unique())
     sub = df[df["entity"].isin(entities)].copy()
-    sub["mixed_cluster_key"] = sub["real_cluster_key"].fillna(sub["cluster_key"]).astype(str)
+    sub["mixed_cluster_key"] = as_text(sub["real_cluster_key"].fillna(sub["cluster_key"]))
 
     window = paired_test(paired_frame(sub, rule=rule, group_col="cluster_key", params=params))
     real = paired_test(paired_frame(sub, rule=rule, group_col="mixed_cluster_key", params=params))

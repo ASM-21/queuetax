@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from ..shared import ingest
+from ..shared.schema import as_text
 from ..shared.costgen import DEFAULT_PARAMS, CostParams
 from . import track1_cluster_vs_serial as t1
 from . import track2_cascade as t2
@@ -324,7 +325,7 @@ def attack_narrower_locus(
     """
     narrow = df.copy()
     poi = narrow["poi_name"].replace({"nan": None, "": None})
-    narrow["locus"] = narrow["entity"] + " | POI:" + poi.fillna(narrow["county"]).astype(str)
+    narrow["locus"] = narrow["entity"] + " | POI:" + as_text(poi.fillna(narrow["county"]))
     months = (narrow["q_date"].dt.year - 2000) * 12 + (narrow["q_date"].dt.month - 1)
     narrow["cluster_key"] = narrow["locus"] + " | W" + (months // 12).astype(int).astype(str)
     from ..shared.costgen import locus_headroom_mw
