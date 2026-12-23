@@ -104,7 +104,9 @@ def fit_readiness(
 
     x_cal, y_cal = design(cal, fit=True), (cal["outcome"] == "withdrawn").to_numpy(int)
     x_ev, y_ev = design(ev), (ev["outcome"] == "withdrawn").to_numpy(int)
-    model = LogisticRegression(max_iter=2000, C=1.0).fit(x_cal, y_cal)
+    # Regularization stays at the default strength (C = 1). scikit-learn 1.10
+    # deprecates passing C and removes it in 1.14, so it is not passed.
+    model = LogisticRegression(max_iter=2000).fit(x_cal, y_cal)
 
     p_ev = model.predict_proba(x_ev)[:, 1]
     return {
