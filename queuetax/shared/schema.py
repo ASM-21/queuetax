@@ -105,3 +105,17 @@ def check_schema(df, required=("project_id", "region", "mw", "q_date", "outcome"
     if missing:
         raise KeyError(f"frame is missing canonical columns: {missing}")
     return True
+
+
+def as_text(series):
+    """Cast a column to text the way pandas 2's ``astype(str)`` did.
+
+    Missing values become the literal string ``"nan"`` (``pd.NA`` becomes
+    ``"<NA>"``). pandas 3 changed ``astype(str)`` to keep missing values
+    missing, which silently turned every locus with no reported county into
+    NaN and dropped those projects from every groupby. Several call sites also
+    test for the ``"nan"`` sentinel on purpose (track 8's POI fallback, track
+    9's unknown-utility filter), so the documented figures depend on it. Use
+    this instead of ``astype(str)`` wherever the column can hold a gap.
+    """
+    return series.astype(object).map(str).astype(object)

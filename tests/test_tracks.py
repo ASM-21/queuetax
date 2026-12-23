@@ -174,6 +174,17 @@ def test_track2_headline_states_what_share_of_the_money_it_covers(results):
 
 # --- track 3 -----------------------------------------------------------------
 
+def test_track3_fit_uses_no_deprecated_scikit_learn_argument(small_frame):
+    """Passing ``C`` warns from scikit-learn 1.10 and fails from 1.14, which
+    would stop the whole pipeline at track 3."""
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", FutureWarning)
+        fit = t3.fit_readiness(small_frame)
+    assert 0.5 < fit["auc_out_of_sample"] <= 1.0
+
+
 def test_track3_readiness_signal_is_fitted_out_of_sample(results):
     fit = results["track3_readiness"]["readiness_fit"]
     assert fit["auc_out_of_sample"] < fit["auc_in_sample"]

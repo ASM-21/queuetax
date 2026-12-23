@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 from .costgen import DEFAULT_PARAMS, CostParams, upgrade_cost_usd
+from .schema import as_text
 
 RULES = ("participant_funded", "postage_stamp", "hybrid")
 METHODS = ("serial", "cluster")
@@ -139,7 +140,7 @@ def enumerate_groups(
             members = [(pid, sub) for pid, sub in block.groupby("project_id", sort=False)]
             members.sort(key=lambda kv: (kv[1]["q_date"].iloc[0], kv[0]))
         else:
-            keys = block[group_col].astype(str)
+            keys = as_text(block[group_col])
             order = (
                 block.assign(_k=keys)
                 .groupby("_k", sort=False)["q_date"]
@@ -224,7 +225,7 @@ def run_study(
             groups = [(pid, sub) for pid, sub in block.groupby("project_id", sort=False)]
             groups.sort(key=lambda kv: (kv[1]["q_date"].iloc[0], kv[0]))
         else:
-            keys = block[group_col].astype(str)
+            keys = as_text(block[group_col])
             order = (
                 block.assign(_k=keys)
                 .groupby("_k", sort=False)["q_date"]

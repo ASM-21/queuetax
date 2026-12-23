@@ -179,6 +179,19 @@ def test_the_frame_cache_is_keyed_on_the_code_that_builds_it(monkeypatch):
     assert {"ingest.py", "costgen.py", "schema.py"} <= set(data.FRAME_MODULES)
 
 
+def test_the_frame_cache_is_keyed_on_the_pandas_version(monkeypatch):
+    """The defect: the cache is a pickle, and a frame pickled under pandas 3
+    cannot be read by pandas 2 (it crashed the test suite), while one pickled
+    under pandas 2 hands pandas 3 a frame built with pandas 2's semantics."""
+    from queuetax.shared import data
+    from queuetax.shared.costgen import DEFAULT_PARAMS
+
+    monkeypatch.setattr(data.pd, "__version__", "2.3.3")
+    before = data._cache_key(DEFAULT_PARAMS, 12, "a" * 64)
+    monkeypatch.setattr(data.pd, "__version__", "3.1.2")
+    assert data._cache_key(DEFAULT_PARAMS, 12, "a" * 64) != before
+
+
 def test_the_local_workbook_is_the_pinned_one():
     from queuetax.shared import ingest
 

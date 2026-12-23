@@ -82,6 +82,50 @@ def test_hybrid_capacity_is_summed_across_mw_columns():
     assert out["mw"].iloc[0] == 150.0
 
 
+def test_a_project_with_no_reported_county_keeps_its_locus():
+    """pandas 3 changed ``astype(str)`` to leave missing values missing, which
+    made the locus of the 123 projects with no reported county NaN, so their
+    cluster key was NaN and every groupby dropped them. The documented figures
+    were computed with them in, keyed as ``"<entity> | nan"``."""
+    raw = pd.DataFrame(
+        {
+            "q_id": ["A", "B"],
+            "q_status": ["withdrawn", "active"],
+            "q_date": [43511, 43600],
+            "prop_date": [np.nan, np.nan],
+            "on_date": [np.nan, np.nan],
+            "wd_date": [np.nan, np.nan],
+            "ia_date": [np.nan, np.nan],
+            "county_state_pairs": [np.nan, "Berks, PA"],
+            "state": ["PA", "PA"],
+            "poi_name": [np.nan, "X"],
+            "type_clean": ["Solar", "Wind"],
+            "mw1": [100.0, 50.0],
+            "mw2": [np.nan, np.nan],
+            "mw3": [np.nan, np.nan],
+            "region": ["PJM", "PJM"],
+            "entity": ["PJM", "PJM"],
+            "utility": [np.nan, "AEP"],
+            "cluster": ["C1", None],
+            "service": ["NRIS", "NRIS"],
+            "project_type": ["Generation", "Generation"],
+            "q_year": [2019, 2019],
+        }
+    )
+    out = ingest.normalize(raw)
+    assert out["locus"].tolist() == ["PJM | nan", "PJM | Berks, PA"]
+    assert out["utility"].iloc[0] == "nan"  # track 9 filters on this sentinel
+    keys = ingest.assign_cluster_windows(out)
+    assert keys.notna().all()
+    assert ingest.real_cluster_key(out).iloc[0] == "PJM | C1 | nan"
+
+
+def test_as_text_matches_the_pandas_2_cast():
+    s = pd.Series(["a", np.nan, None, pd.NA], dtype=object)
+    assert schema.as_text(s).tolist() == ["a", "nan", "None", "<NA>"]
+    assert schema.as_text(pd.Series([1, 2])).tolist() == ["1", "2"]
+
+
 def test_tenure_is_censored_not_invented(full_frame):
     w = full_frame[full_frame["outcome"] == "withdrawn"]
     assert w["tenure_observed"].mean() < 0.7

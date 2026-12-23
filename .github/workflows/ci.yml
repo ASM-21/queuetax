@@ -7,8 +7,15 @@ on:
 
 jobs:
   test:
-    name: tests (reduced draws)
+    # pandas 3 changed astype(str) on missing values and pickle compatibility,
+    # and which major pip picks depends on other packages' caps (lifelines
+    # 0.30.3 caps pandas below 3, 0.30.0 does not), so both are tested.
+    name: tests (reduced draws, pandas ${{ matrix.pandas }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pandas: ["2", "3"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -18,7 +25,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev]" "pandas==${{ matrix.pandas }}.*"
       - name: Fetch LBNL queue data
         run: python tools/fetch_data.py
       - name: Run the pipeline
@@ -30,8 +37,12 @@ jobs:
     # Documented figures are only reproducible from a full run, so this job
     # cannot share the fast job's reduced-draw results. check_claims refuses to
     # verify against a --quick run rather than reporting drifted numbers.
-    name: documented claims (full pipeline)
+    name: documented claims (full pipeline, pandas ${{ matrix.pandas }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pandas: ["2", "3"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -41,7 +52,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev]" "pandas==${{ matrix.pandas }}.*"
       - name: Fetch LBNL queue data
         run: python tools/fetch_data.py
       - name: Run the full pipeline

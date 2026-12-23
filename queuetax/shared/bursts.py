@@ -34,6 +34,7 @@ import pandas as pd
 
 from . import hazard
 from .cost_model import Q_DAY_ORIGIN
+from .schema import as_text
 
 WINDOW_MARK = " | W"
 #: Decision deadlines spread withdrawals over a few weeks, not one day.
@@ -57,8 +58,8 @@ def dispersion_index(dates: pd.Series) -> float:
 
 def cohort_of(df: pd.DataFrame) -> pd.Series:
     """Queue operator by cluster window, read off the study-group key."""
-    window = df["cluster_key"].astype(str).str.rsplit(WINDOW_MARK, n=1).str[1]
-    return df["entity"].astype(str) + "|W" + window
+    window = as_text(df["cluster_key"]).str.rsplit(WINDOW_MARK, n=1).str[1]
+    return as_text(df["entity"]) + "|W" + window
 
 
 def cohort_of_group(group) -> str:

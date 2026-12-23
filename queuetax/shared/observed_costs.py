@@ -64,6 +64,7 @@ import numpy as np
 import pandas as pd
 
 from .costgen import DEFAULT_PARAMS, CostParams
+from .schema import as_text
 
 #: Column spellings seen in published cost tables, mapped to canonical names.
 COLUMN_ALIASES = {
@@ -110,8 +111,8 @@ def load_observed_costs(path: str | Path) -> pd.DataFrame:
         )
     if unrecognized:
         print(f"[observed_costs] ignoring unrecognized columns: {unrecognized}")
-    costs["entity"] = costs["entity"].astype(str).str.strip()
-    costs["q_id"] = costs["q_id"].astype(str).str.strip()
+    costs["entity"] = as_text(costs["entity"]).str.strip()
+    costs["q_id"] = as_text(costs["q_id"]).str.strip()
     for col in ("network_cost_usd", "poi_cost_usd", "mw"):
         if col in costs.columns:
             costs[col] = pd.to_numeric(costs[col], errors="coerce")
@@ -126,8 +127,8 @@ def join_to_queue(queue: pd.DataFrame, costs: pd.DataFrame) -> tuple[pd.DataFram
     providers, which is why the entity is part of the key.
     """
     left = queue.copy()
-    left["_entity"] = left["entity"].astype(str).str.strip()
-    left["_q_id"] = left["q_id"].astype(str).str.strip()
+    left["_entity"] = as_text(left["entity"]).str.strip()
+    left["_q_id"] = as_text(left["q_id"]).str.strip()
     right = costs.rename(columns={"entity": "_entity", "q_id": "_q_id"})
     right = right.drop_duplicates(subset=["_entity", "_q_id"], keep="first")
 
