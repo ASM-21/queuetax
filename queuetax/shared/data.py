@@ -8,8 +8,9 @@ of the workbook actually read, and the source of the modules that build it.
 An earlier version keyed the cache on the cost parameters alone. Pointing
 QUEUETAX_DATA at a different workbook, which the data notes invited readers to
 do, silently returned the frame built from the old one, and so did any change
-to the ingest code. The cache is a disposable local artifact; deleting it only
-costs time.
+to the ingest code. The key also carries the pandas version: a pickle written by
+pandas 3 crashed pandas 2 on read. The cache is a disposable local artifact;
+deleting it only costs time.
 """
 
 from __future__ import annotations
@@ -42,6 +43,10 @@ def _cache_key(params: CostParams, window_months: int, input_sha256: str) -> str
     payload = (
         repr(sorted(asdict(params).items()))
         + f"|w{window_months}|in:{input_sha256}|code:{_code_digest()}"
+        # The cache is a pickle, which pandas does not promise to read across
+        # versions, and pandas 2 and 3 build different frames from the same
+        # code if a cast is left version-dependent.
+        + f"|pandas:{pd.__version__}"
     )
     return hashlib.blake2b(payload.encode(), digest_size=8).hexdigest()
 
